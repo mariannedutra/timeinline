@@ -1,15 +1,9 @@
 import type { Metadata } from "next";
-import { Schibsted_Grotesk, Instrument_Serif, Geist_Mono } from "next/font/google";
+import { Epilogue, JetBrains_Mono } from "next/font/google";
 import "./globals.css";
 
-const sans = Schibsted_Grotesk({ variable: "--font-schibsted", subsets: ["latin"] });
-const serif = Instrument_Serif({
-  variable: "--font-instrument",
-  weight: "400",
-  style: ["italic"],
-  subsets: ["latin"],
-});
-const mono = Geist_Mono({ variable: "--font-geist-mono", subsets: ["latin"] });
+const sans = Epilogue({ variable: "--font-epilogue", subsets: ["latin"] });
+const mono = JetBrains_Mono({ variable: "--font-jetbrains", subsets: ["latin"] });
 
 export const metadata: Metadata = {
   title: "Timeinline",
@@ -18,10 +12,7 @@ export const metadata: Metadata = {
 
 export default function RootLayout({ children }: LayoutProps<"/">) {
   return (
-    <html
-      lang="pt-BR"
-      className={`${sans.variable} ${serif.variable} ${mono.variable} h-full antialiased`}
-    >
+    <html lang="pt-BR" className={`${sans.variable} ${mono.variable} h-full antialiased`}>
       <body className="min-h-full flex flex-col">{children}</body>
     </html>
   );

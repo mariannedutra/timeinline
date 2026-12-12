@@ -10,7 +10,7 @@ const sizes = {
   lg: "text-display",
   md: "text-title",
 } as const;
-const tones = { default: "text-ink", signal: "text-signal-ink", muted: "text-muted" } as const;
+const tones = { default: "text-ink", gold: "text-gold-ink", muted: "text-muted" } as const;
 
 const fmt = new Intl.NumberFormat("pt-BR", { minimumFractionDigits: 2, maximumFractionDigits: 2 });
 

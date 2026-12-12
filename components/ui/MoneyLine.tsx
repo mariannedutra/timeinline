@@ -48,7 +48,7 @@ export function MoneyLine({
       <div
         aria-hidden
         data-fill
-        className="absolute left-6 right-6 top-[calc(1rem+1.25rem)] h-0.5 origin-left bg-signal"
+        className="absolute left-6 right-6 top-[calc(1rem+1.25rem)] h-0.5 origin-left bg-gold"
         style={{ transform: "scaleX(0)" }}
       />
       <ol className="relative flex justify-between">
@@ -61,9 +61,9 @@ export function MoneyLine({
               <span
                 data-dot
                 aria-hidden
-                className="absolute inset-0 grid place-items-center rounded-full bg-signal opacity-0"
+                className="absolute inset-0 grid place-items-center rounded-full bg-gold opacity-0"
               >
-                <span className="size-2.5 rounded-full bg-on-signal" />
+                <span className="size-2.5 rounded-full bg-on-gold" />
               </span>
             </span>
             <span className="font-mono text-label uppercase text-ink">{label}</span>

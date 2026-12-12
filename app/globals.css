@@ -1,35 +1,37 @@
 @import "tailwindcss";
 
 :root {
-  --paper: #f4f1ea;
-  --surface: #fbfaf6;
-  --ink: #0e0f0c;
-  --muted: #5b5d55;
-  --line: #d9d4c7;
-  --signal: #c6f432;
-  --signal-ink: #2f5200;
-  --ok: #1f9d55;
-  --ok-ink: #146c3a;
-  --warn: #e8a317;
-  --warn-ink: #8a5a00;
-  --risk: #e5484d;
-  --risk-ink: #b42318;
+  --paper: #0c0a08;
+  --surface: #181512;
+  --ink: #f5efe2;
+  --muted: #a39a88;
+  --line: #2b2620;
+  --gold: #c9a45a;
+  --gold-ink: #d9b66c;
+  --ok: #3dd68c;
+  --ok-ink: #3dd68c;
+  --warn: #f5b83d;
+  --warn-ink: #f5b83d;
+  --risk: #ff6369;
+  --risk-ink: #ff6369;
+  --brand-light: #f6f1e7;
+  --brand-dark: #0c0a08;
 }
 
-@media (prefers-color-scheme: dark) {
+@media (prefers-color-scheme: light) {
   :root {
-    --paper: #0d0e0b;
-    --surface: #17181a;
-    --ink: #edebe4;
-    --muted: #9a9c92;
-    --line: #2a2c27;
-    --signal-ink: #c6f432;
-    --ok: #3dd68c;
-    --ok-ink: #3dd68c;
-    --warn: #f5b83d;
-    --warn-ink: #f5b83d;
-    --risk: #ff6369;
-    --risk-ink: #ff6369;
+    --paper: #f6f1e7;
+    --surface: #fffdf8;
+    --ink: #0c0a08;
+    --muted: #6b6253;
+    --line: #e2d9c6;
+    --gold-ink: #7a5a12;
+    --ok: #1f9d55;
+    --ok-ink: #146c3a;
+    --warn: #e8a317;
+    --warn-ink: #8a5a00;
+    --risk: #e5484d;
+    --risk-ink: #b42318;
   }
 }
 
@@ -39,9 +41,10 @@
   --color-ink: var(--ink);
   --color-muted: var(--muted);
   --color-line: var(--line);
-  --color-signal: var(--signal);
-  --color-signal-ink: var(--signal-ink);
-  --color-on-signal: #0e0f0c; /* texto sobre signal é sempre escuro */
+  --color-gold: var(--gold);
+  --color-gold-ink: var(--gold-ink);
+  --color-on-gold: #0c0a08; /* texto sobre gold é sempre escuro */
+  --color-cream: #f3e6c4; /* só no mascote */
   --color-ok: var(--ok);
   --color-ok-ink: var(--ok-ink);
   --color-warn: var(--warn);
@@ -49,28 +52,27 @@
   --color-risk: var(--risk);
   --color-risk-ink: var(--risk-ink);
 
-  --font-sans: var(--font-schibsted), system-ui, sans-serif;
-  --font-serif: var(--font-instrument), Georgia, serif;
-  --font-mono: var(--font-geist-mono), ui-monospace, monospace;
+  --font-sans: var(--font-epilogue), system-ui, sans-serif;
+  --font-mono: var(--font-jetbrains), ui-monospace, monospace;
 
   --text-money: clamp(3.5rem, 14vw, 7.5rem);
   --text-money--line-height: 1;
-  --text-money--letter-spacing: -0.03em;
-  --text-display: clamp(2.25rem, 7vw, 4.5rem);
-  --text-display--line-height: 1.02;
-  --text-display--letter-spacing: -0.03em;
+  --text-money--letter-spacing: -0.04em;
+  --text-display: clamp(2.5rem, 8vw, 5.5rem);
+  --text-display--line-height: 1;
+  --text-display--letter-spacing: -0.045em;
   --text-title: clamp(1.5rem, 4vw, 2rem);
   --text-title--line-height: 1.15;
-  --text-title--letter-spacing: -0.02em;
+  --text-title--letter-spacing: -0.03em;
   --text-body: 1rem;
   --text-body--line-height: 1.6;
   --text-label: 0.75rem;
   --text-label--line-height: 1.4;
   --text-label--letter-spacing: 0.08em;
 
-  --radius-sm: 6px;
-  --radius-md: 10px;
-  --radius-lg: 16px;
+  --radius-sm: 4px;
+  --radius-md: 8px;
+  --radius-lg: 12px;
 }
 
 body {
@@ -80,8 +82,16 @@ body {
 }
 
 :focus-visible {
-  outline: 2px solid var(--color-ink);
+  outline: 2px solid var(--color-gold);
   outline-offset: 2px;
+}
+
+/* Fundos fixos das amostras de marca em /design, iguais nos dois temas */
+.brand-bg-light {
+  background: var(--brand-light);
+}
+.brand-bg-dark {
+  background: var(--brand-dark);
 }
 
 @media (prefers-reduced-motion: reduce) {
