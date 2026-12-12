@@ -31,6 +31,7 @@ export function popBubble(el: HTMLElement, on: boolean, delay = 0) {
   if ((el.dataset.on === "1") === on) return;
   el.dataset.on = on ? "1" : "0";
   const { text, mist, drips } = parts(el);
+  utils.remove([text, mist, ...drips]); // stop a half-done pop, or its mist keyframes outlive the fade-out
   if (!on) {
     animate([text, mist, ...drips], { opacity: 0, duration: 120, ease: "outQuad" });
     return;

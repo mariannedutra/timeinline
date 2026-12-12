@@ -4,12 +4,13 @@ import { Logo } from "@/components/ui/Logo";
 import { Mascot } from "@/components/ui/Mascot";
 import { Baton } from "./landing/Baton";
 import { ChapterAddon, ChapterAsk, ChapterCrown, ChapterCut, ChapterVault } from "./landing/Chapters";
+import { Close } from "./landing/Close";
 import { Faq } from "./landing/Faq";
 import { Hero } from "./landing/Hero";
 import { Reveals } from "./landing/Reveals";
 import { Slogan } from "./landing/Slogan";
 import { Scrubber } from "./landing/Scrubber";
-import { PROPOSAL_HREF, primary, wrap } from "./landing/styles";
+import { wrap } from "./landing/styles";
 
 const DESCRIPTOR = "Crypto escrow for freelancers. Paid in USDC, guarded by the Rat King.";
 
@@ -32,22 +33,7 @@ export default function Home() {
 
       <Slogan />
 
-      <section id="close" className="border-t border-line">
-        <div className={`${wrap} grid min-h-svh content-center gap-8 py-14 md:grid-cols-12 md:items-start md:py-20`}>
-          <div className="flex flex-col items-start md:col-span-8">
-            <h2 data-cut className="mb-4 text-balance font-comic text-4xl font-normal md:text-6xl tracking-normal">
-              Be a rat. Be a king.
-            </h2>
-            <p data-cut className="mb-8 max-w-xl text-body text-muted">
-              Send your first proposal. Your editor sees the price for each cut.
-            </p>
-            <Link data-hop="in-6" href={PROPOSAL_HREF} className={primary}>
-              Send a proposal
-            </Link>
-          </div>
-          <Mascot state="idle" className="mx-auto w-40 md:col-span-4 md:w-56" />
-        </div>
-      </section>
+      <Close />
 
       <section className={`${wrap} border-t border-line flex min-h-svh flex-col justify-center gap-8 py-14 md:py-20`}>
         <div className="flex items-center gap-4">
