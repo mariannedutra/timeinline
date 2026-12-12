@@ -24,6 +24,7 @@ As cenas ficam em `app/trailer/` (rota só de dev; em produção dá 404). Uma t
 pnpm dev                                        # em outro terminal
 node scripts/trailer/render.mjs --fps 2         # prévia (~2,5 min)
 node scripts/trailer/render.mjs --fps 30        # final (~35 min), junta docs/trailer/out/trailer-music.wav
+node scripts/trailer/render.mjs --format 9x16 --fps 30   # vertical 1080×1920 para Reels (mesmos cortes e música)
 ```
 
-A saída fica em `docs/trailer/out/timeinline-trailer.mp4` (fora do Git). Para conferir um instante, abra `http://localhost:3000/trailer?t=12.3`.
+`--format 16x9` (padrão) ou `9x16`. A saída fica em `docs/trailer/out/timeinline-trailer.mp4` (16:9) ou `timeinline-trailer-9x16.mp4` (fora do Git). A página aceita `?format=9x16`; no vertical, nada essencial fica nos 220 px de cima nem nos 380 px de baixo (zonas seguras do Instagram). Para conferir um instante, abra `http://localhost:3000/trailer?t=12.3`.

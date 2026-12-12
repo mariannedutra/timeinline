@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useRef } from "react";
+import { useEffect, useRef, useSyncExternalStore } from "react";
 import { Bubble } from "@/components/ui/Bubble";
 import { Logo } from "@/components/ui/Logo";
 import { Money } from "@/components/ui/Money";
@@ -12,7 +12,7 @@ import { gsap } from "../landing/gsap";
 // Every time below is from docs/trailer/cues.md, section "Imagem v2".
 declare global {
   interface Window {
-    __trailer?: { duration: number; seek: (t: number) => void; ready: boolean };
+    __trailer?: { duration: number; seek: (t: number) => void; ready: boolean; size: { w: number; h: number } };
   }
 }
 
@@ -30,19 +30,23 @@ const SPLIT = 20.5; // same split as app/landing/Intro.tsx
 // Baseline reveal: the text rises out of an overflow-hidden slot.
 function Line({ id, size, children, className = "" }: { id: string; size: string; children: string; className?: string }) {
   return (
-    <div className="overflow-hidden px-8 pb-[0.14em] pt-[0.04em]">
-      <span data-r={id} className={`block ${big} ${size} ${className}`}>
-        {children}
-      </span>
+    <div>
+      {children.split("\n").map((l) => (
+        <div key={l} className="overflow-hidden px-8 pb-[0.14em] pt-[0.04em]">
+          <span data-r={id} className={`block text-center ${big} ${size} ${className}`}>
+            {l}
+          </span>
+        </div>
+      ))}
     </div>
   );
 }
 
 // The contract card. `close` = the 13.5-16 close-up, where the total enters on beat (14.0). `sweep` = the single light band at 6.0.
-function Contract({ close, sweep }: { close?: boolean; sweep?: boolean }) {
+function Contract({ v, close, sweep }: { v: boolean; close?: boolean; sweep?: boolean }) {
   const tot = close ? { "data-ctot": "" } : {};
   return (
-    <div data-card className={`${card} relative w-[1200px] overflow-hidden p-16`}>
+    <div data-card className={`${card} relative ${v ? "w-[960px] p-12" : "w-[1200px] p-16"} overflow-hidden`}>
       <div className="flex items-center justify-between">
         <span className="font-mono text-[30px] uppercase tracking-[0.08em] text-muted">Contract · Video edit</span>
         <span className="[zoom:2]">
@@ -80,8 +84,38 @@ function Contract({ close, sweep }: { close?: boolean; sweep?: boolean }) {
   );
 }
 
+// The declined add-on: "+$70 · 4th cut" turns muted and "Declined" appears (opacity driven by the timeline).
+function AddOn({ v }: { v?: boolean }) {
+  return (
+    <div className={`${card} absolute left-0 top-0 grid gap-4 ${v ? "px-6 py-9" : "px-14 py-9"} text-center ${v ? "-translate-y-1/2" : "-translate-x-1/2"}`}>
+      <span className={`grid whitespace-nowrap font-mono leading-none tracking-[-0.03em] ${v ? "text-[72px]" : "text-[64px]"}`}>
+        <span data-amt="ink" className="col-start-1 row-start-1 text-ink">
+          +$70 · 4th cut
+        </span>
+        <span data-amt="muted" className="col-start-1 row-start-1 text-muted opacity-0">
+          +$70 · 4th cut
+        </span>
+      </span>
+      <span data-declined className={`font-mono ${v ? "text-[56px]" : "text-[48px]"} uppercase leading-none tracking-[0.08em] text-risk-ink opacity-0`}>
+        Declined
+      </span>
+    </div>
+  );
+}
+
+const noSub = () => () => {};
+// null on the server and during hydration, then the real format: the stage is only built once the format is known.
+const readV = () => new URLSearchParams(location.search).get("format") === "9x16";
+
 export function Trailer() {
+  const v = useSyncExternalStore(noSub, readV, () => null);
+  return v === null ? null : <Stage v={v} />;
+}
+
+function Stage({ v }: { v: boolean }) {
   const root = useRef<HTMLDivElement>(null);
+  const W = v ? 1080 : 1920;
+  const H = v ? 1920 : 1080;
 
   useEffect(() => {
     let dead = false;
@@ -113,7 +147,7 @@ export function Trailer() {
       const s0 = $("[data-s=s0]");
       cut(s0, 0, 5.6);
       push(s0, 0, 5.6);
-      tl.fromTo($("[data-ph]"), { x: 0 }, { x: 1920, duration: 5.6, ease: "none" }, 0);
+      tl.fromTo($("[data-ph]"), { x: 0 }, { x: W, duration: 5.6, ease: "none" }, 0);
       cut($("[data-p=a]"), 0.8, 2.8);
       cut($("[data-p=b]"), 3, 5);
       rise("a", 0.8);
@@ -124,7 +158,7 @@ export function Trailer() {
       cut(s1, 6, 9);
       push($("[data-push=s1]"), 6, 9);
       tl.fromTo($("[data-s=s1] [data-card]"), { rotateX: 28 }, { rotateX: 0, duration: 2.5, ease: "power3.out" }, 6)
-        .fromTo($("[data-sweep]"), { x: -300 }, { x: 1500, duration: 1.6, ease: "power2.inOut" }, 6.3);
+        .fromTo($("[data-sweep]"), { x: -300 }, { x: v ? 1200 : 1500, duration: 1.6, ease: "power2.inOut" }, 6.3);
 
       // ---- 9.0-12.0 type only ----
       const s2 = $("[data-s=s2]");
@@ -142,7 +176,7 @@ export function Trailer() {
       // ---- 13.5-16.0 close of the card, total enters on 14.0 ----
       const s4 = $("[data-s=s4]");
       cut(s4, 13.5, 16);
-      push($("[data-push=s4]"), 13.5, 16, 1.55);
+      push($("[data-push=s4]"), 13.5, 16, v ? 1.15 : 1.55);
       wipe($("[data-ctot]"), 14, 0.7);
 
       // ---- 16.0-20.0 payment row: one token pill per beat ----
@@ -160,21 +194,23 @@ export function Trailer() {
       cut(s6, 20, 28);
       push(s6, 20, 28);
       const dot = $("[data-money]");
-      tl.fromTo(dot, { scale: 0, x: 0 }, { scale: 1, duration: 0.4 }, 20)
-        .to(dot, { x: 672, duration: 1.6, ease: "power2.inOut" }, 20.4)
+      tl.fromTo(dot, { scale: 0, x: 0, y: 0 }, { scale: 1, duration: 0.4 }, 20)
+        .to(dot, { ...(v ? { y: 480 } : { x: 672 }), duration: 1.6, ease: "power2.inOut" }, 20.4)
         .to(dot, { scale: 1.35, duration: 0.12, ease: "power2.out" }, 22)
         .to(dot, { scale: 1, duration: 0.3, ease: "power2.out" }, 22.12)
         .fromTo($("[data-vnode]"), { scale: 1 }, { scale: 1.12, duration: 0.12, ease: "power2.out" }, 22)
         .to($("[data-vnode]"), { scale: 1, duration: 0.3, ease: "power2.out" }, 22.12);
       wipe($("[data-margin]"), 23, 0.7);
       const addon = $("[data-addon]");
-      tl.fromTo($("[data-link]"), { scaleY: 0 }, { scaleY: 1, duration: 0.5 }, 24)
+      tl.fromTo($("[data-link]"), v ? { scaleX: 0 } : { scaleY: 0 }, { ...(v ? { scaleX: 1 } : { scaleY: 1 }), duration: 0.5 }, 24)
         .fromTo(addon, { y: -30, opacity: 0 }, { y: 0, opacity: 1, duration: 0.7 }, 24.1)
         .to($("[data-amt=ink]"), { opacity: 0, duration: 0.2, ease: "none" }, 26)
         .to($("[data-amt=muted]"), { opacity: 1, duration: 0.2, ease: "none" }, 26)
         .to($("[data-declined]"), { opacity: 1, duration: 0.15, ease: "none" }, 26)
         .to($("[data-link]"), { opacity: 0, duration: 0.15, ease: "none" }, 26.15)
-        .to(addon, { y: 600, rotation: 16, opacity: 0, duration: 1, ease: "power2.in" }, 26.3);
+        .to(addon, { ...(v ? {} : { y: 600 }), rotation: v ? 18 : 16, opacity: 0, duration: 1, ease: "power2.in" }, 26.3);
+      // portrait: slide right first (clears the FREELANCER label), then drop
+      if (v) tl.to(addon, { x: 700, duration: 0.7, ease: "power2.out" }, 26.3).to(addon, { y: 640, duration: 1, ease: "power2.in" }, 26.5);
 
       // ---- 28.0-32.0 montage: one word per beat ----
       const s7 = $("[data-s=s7]");
@@ -232,7 +268,7 @@ export function Trailer() {
         if (dead) return;
         const at = Number(new URLSearchParams(location.search).get("t"));
         if (at > 0) seek(at);
-        window.__trailer = { duration: DURATION, seek, ready: true };
+        window.__trailer = { duration: DURATION, seek, ready: true, size: { w: W, h: H } };
       });
     }, root);
 
@@ -241,65 +277,65 @@ export function Trailer() {
       delete window.__trailer;
       ctx.revert();
     };
-  }, []);
+  }, [v, W, H]);
 
   return (
-    <div ref={root} className="relative h-[1080px] w-[1920px] overflow-hidden bg-paper">
+    <div ref={root} className="relative overflow-hidden bg-paper" style={{ width: W, height: H }}>
       {/* 0-5.6 cold open */}
       <div data-s="s0" className={scene}>
         <div className={`${center} absolute inset-0`}>
           <div data-p="a" className="invisible absolute">
-            <Line id="a" size="text-[190px]">
-              You did the work.
+            <Line id="a" size={v ? "text-[170px]" : "text-[190px]"}>
+              {v ? "You did\nthe work." : "You did the work."}
             </Line>
           </div>
           <div data-p="b" className="invisible absolute">
-            <Line id="b" size="text-[190px]">
-              They ghosted.
+            <Line id="b" size={v ? "text-[200px]" : "text-[190px]"}>
+              {v ? "They\nghosted." : "They ghosted."}
             </Line>
           </div>
         </div>
-        <div className="absolute inset-x-0 bottom-[110px] h-px bg-line" />
-        <div data-ph className="absolute bottom-[90px] left-0 h-[41px] w-[2px] bg-ink" />
+        <div className={`absolute inset-x-0 h-px bg-line ${v ? "bottom-[420px]" : "bottom-[110px]"}`} />
+        <div data-ph className={`absolute left-0 ${v ? "bottom-[400px]" : "bottom-[90px]"} h-[41px] w-[2px] bg-ink`} />
       </div>
 
       {/* 6-9 contract card, tilted into the plane */}
       <div data-s="s1" className={`${scene} ${center}`}>
         <div data-push="s1" style={{ perspective: 1800 }}>
-          <Contract sweep />
+          <Contract v={v} sweep />
         </div>
       </div>
 
       {/* 9-12 */}
       <div data-s="s2" className={`${scene} flex flex-col items-center justify-center gap-10`}>
-        <Line id="intro" size="text-[170px]">
-          Introducing Timeinline.
+        <Line id="intro" size={v ? "text-[150px]" : "text-[170px]"}>
+          {v ? "Introducing\nTimeinline." : "Introducing Timeinline."}
         </Line>
-        <Line id="sub" size="text-[64px] font-medium! tracking-[-0.03em]! text-muted!">
-          Crypto escrow for freelancers.
+        <Line id="sub" size={`${v ? "text-[76px]" : "text-[64px]"} font-medium! tracking-[-0.03em]! text-muted!`}>
+          {v ? "Crypto escrow\nfor freelancers." : "Crypto escrow for freelancers."}
         </Line>
       </div>
 
       {/* 12-13.5 */}
       <div data-s="s3" className={`${scene} ${center}`}>
-        <Line id="price" size="text-[210px]">
-          Name your price.
+        <Line id="price" size={v ? "text-[270px]" : "text-[210px]"}>
+          {v ? "Name\nyour\nprice." : "Name your price."}
         </Line>
       </div>
 
       {/* 13.5-16 close of the card */}
       <div data-s="s4" className={`${scene} ${center}`}>
-        <div data-push="s4" className="scale-[1.55]">
-          <Contract close />
+        <div data-push="s4" className={v ? "scale-[1.15]" : "scale-[1.55]"}>
+          <Contract v={v} close />
         </div>
       </div>
 
       {/* 16-20 payment row */}
       <div data-s="s5" className={`${scene} ${center}`}>
-        <div className={`${card} flex w-[1640px] flex-col gap-14 p-16`}>
+        <div className={`${card} flex flex-col ${v ? "w-[960px] gap-12 p-12" : "w-[1640px] gap-14 p-16"}`}>
           <span className="font-mono text-[36px] uppercase tracking-[0.08em] text-muted">Pay with any token</span>
-          <div className="flex items-center justify-between">
-            <div className="relative h-[280px] w-[860px]">
+          <div className={v ? "flex flex-col items-center gap-10" : "flex items-center justify-between"}>
+            <div className={`relative ${v ? "h-[300px] w-full shrink-0" : "h-[280px] w-[860px]"}`}>
               {TOKENS.map((t, i) => (
                 <span
                   key={i}
@@ -310,14 +346,14 @@ export function Trailer() {
                 </span>
               ))}
             </div>
-            <div className="flex flex-col items-end gap-8">
-              <span className="[zoom:3.2] origin-right">
+            <div className={`flex flex-col gap-8 ${v ? "items-center" : "items-end"}`}>
+              <span className={`[zoom:3.2] ${v ? "mt-10 shrink-0 origin-center" : "origin-right"}`}>
                 <Signal level="ok" />
               </span>
               <span className="font-mono text-[36px] uppercase tracking-[0.08em] text-muted">Prices by CoinGecko</span>
             </div>
           </div>
-          <p data-usdc className="mt-8 font-mono text-[72px] leading-none tracking-[-0.03em] text-ink">
+          <p data-usdc className={`mt-8 font-mono ${v ? "text-[60px]" : "text-[72px]"} leading-none tracking-[-0.03em] text-ink`}>
             <span className="text-gold-ink">$300</span> → USDC, locked
           </p>
         </div>
@@ -325,43 +361,53 @@ export function Trailer() {
 
       {/* 20-28 timeline */}
       <div data-s="s6" className={scene}>
-        <div className="absolute inset-x-0 top-[400px]">
-          <div aria-hidden className="absolute left-[288px] right-[288px] top-[48px] h-1 bg-line" />
-          <ol className="relative flex justify-between px-[168px]">
-            {["Client", "Vault", "Freelancer"].map((l, i) => (
-              <li key={l} className="flex w-[240px] flex-col items-center gap-6">
-                <span {...(i === 1 ? { "data-vnode": "" } : {})} className="size-24 rounded-full border-4 border-line bg-surface" />
-                <span className="font-mono text-[44px] uppercase tracking-[0.08em] text-ink">{l}</span>
-              </li>
-            ))}
-          </ol>
-          <span data-money aria-hidden className="absolute left-[260px] top-5 size-14 rounded-full bg-gold" />
-          <p data-margin className="absolute left-[460px] top-[-150px] w-[1000px] text-center font-mono text-[56px] tracking-[-0.02em] text-ink">
-            + safety margin 5%
-          </p>
-          <span data-link aria-hidden className="absolute left-[1295px] top-24 h-[170px] w-1 origin-top bg-line" />
-          <div data-addon className="absolute left-[1296px] top-[266px] w-0 opacity-0">
-            <div className={`${card} absolute left-0 top-0 grid -translate-x-1/2 gap-4 px-14 py-9 text-center`}>
-              <span className="grid whitespace-nowrap font-mono text-[64px] leading-none tracking-[-0.03em]">
-                <span data-amt="ink" className="col-start-1 row-start-1 text-ink">
-                  +$70 · 4th cut
-                </span>
-                <span data-amt="muted" className="col-start-1 row-start-1 text-muted opacity-0">
-                  +$70 · 4th cut
-                </span>
-              </span>
-              <span data-declined className="font-mono text-[48px] uppercase leading-none tracking-[0.08em] text-risk-ink opacity-0">
-                Declined
-              </span>
+        {v ? (
+          <>
+            <div aria-hidden className="absolute left-[378px] top-1/4 h-1/2 w-1 bg-line" />
+            <ol>
+              {["Client", "Vault", "Freelancer"].map((l, i) => (
+                <li key={l} className="absolute left-[320px] flex -translate-y-1/2 items-center gap-8" style={{ top: `${25 + 25 * i}%` }}>
+                  <span {...(i === 1 ? { "data-vnode": "" } : {})} className="size-[120px] rounded-full border-4 border-line bg-surface" />
+                  <span className="font-mono text-[56px] uppercase tracking-[0.08em] text-ink">{l}</span>
+                </li>
+              ))}
+            </ol>
+            <span data-money aria-hidden className="absolute size-[72px] rounded-full bg-gold" style={{ left: 344, top: 444 }} />
+            <p data-margin className="absolute left-[410px] top-[720px] -translate-y-1/2 font-mono text-[56px] tracking-[-0.02em] text-ink">
+              + safety margin 5%
+            </p>
+            <span data-link aria-hidden className="absolute left-[380px] top-[1200px] h-1 w-[50px] origin-left bg-line" />
+            <div data-addon className="absolute left-[430px] top-[1200px] w-0 opacity-0">
+              <AddOn v />
+            </div>
+          </>
+        ) : (
+          <div className="absolute inset-x-0 top-[400px]">
+            <div aria-hidden className="absolute left-[288px] right-[288px] top-[48px] h-1 bg-line" />
+            <ol className="relative flex justify-between px-[168px]">
+              {["Client", "Vault", "Freelancer"].map((l, i) => (
+                <li key={l} className="flex w-[240px] flex-col items-center gap-6">
+                  <span {...(i === 1 ? { "data-vnode": "" } : {})} className="size-24 rounded-full border-4 border-line bg-surface" />
+                  <span className="font-mono text-[56px] uppercase tracking-[0.08em] text-ink">{l}</span>
+                </li>
+              ))}
+            </ol>
+            <span data-money aria-hidden className="absolute left-[260px] top-5 size-14 rounded-full bg-gold" />
+            <p data-margin className="absolute left-[460px] top-[-150px] w-[1000px] text-center font-mono text-[56px] tracking-[-0.02em] text-ink">
+              + safety margin 5%
+            </p>
+            <span data-link aria-hidden className="absolute left-[1295px] top-24 h-[170px] w-1 origin-top bg-line" />
+            <div data-addon className="absolute left-[1296px] top-[266px] w-0 opacity-0">
+              <AddOn />
             </div>
           </div>
-        </div>
+        )}
       </div>
 
       {/* 28-32 */}
       <div data-s="s7" className={`${scene} ${center}`}>
         {WORDS.map((w, i) => (
-          <p key={i} data-word className={`${big} invisible absolute text-[360px]`}>
+          <p key={i} data-word className={`${big} invisible absolute ${v ? "text-[200px]" : "text-[360px]"}`}>
             {w}
           </p>
         ))}
@@ -369,10 +415,10 @@ export function Trailer() {
 
       {/* 32-35.6 */}
       <div data-s="s8" className={`${scene} flex flex-col items-center justify-center gap-16`}>
-        <Line id="rel" size="text-[72px] font-medium! tracking-[-0.03em]! text-muted!">
+        <Line id="rel" size={`${v ? "text-[84px]" : "text-[72px]"} font-medium! tracking-[-0.03em]! text-muted!`}>
           Releasing
         </Line>
-        <div className="h-4 w-[1100px] overflow-hidden rounded-full bg-line">
+        <div className={`h-4 overflow-hidden rounded-full bg-line ${v ? "w-[864px]" : "w-[1100px]"}`}>
           <div data-fill className="h-full origin-left bg-ink" style={{ transform: "scaleX(0)" }} />
         </div>
         <p data-pct className="font-mono text-[120px] leading-none tabular-nums text-ink">
@@ -382,18 +428,18 @@ export function Trailer() {
 
       {/* 36-41 */}
       <div data-s="s9" className={`${scene} flex flex-col items-center justify-center gap-12`}>
-        <p data-paid-box className="font-mono text-[460px] font-semibold leading-none tracking-[-0.06em] tabular-nums text-gold-ink">
+        <p data-paid-box className={`font-mono ${v ? "text-[420px]" : "text-[460px]"} font-semibold leading-none tracking-[-0.06em] tabular-nums text-gold-ink`}>
           $<span data-paid-n>0</span>
         </p>
-        <p data-fee className="font-mono text-[52px] text-muted">
+        <p data-fee className="text-center font-mono text-[52px] text-muted">
           Fee $6 (2%) · paid in USDC
         </p>
       </div>
 
       {/* 41-46 end card */}
       <div data-s="s10" className={scene}>
-        <div className="absolute inset-x-0 top-[170px] flex justify-center">
-          <div data-lockup className="relative h-[280px]" style={{ aspectRatio: "477 / 100" }}>
+        <div className={`absolute inset-x-0 flex justify-center ${v ? "top-[480px]" : "top-[170px]"}`}>
+          <div data-lockup className={`relative ${v ? "h-[196px]" : "h-[280px]"}`} style={{ aspectRatio: "477 / 100" }}>
             <div className="absolute inset-0" style={{ clipPath: `inset(-10% -10% -10% ${SPLIT}%)` }}>
               <div data-word-logo className="h-full">
                 <Logo variant="horizontal" className="h-full w-auto" />
@@ -404,12 +450,12 @@ export function Trailer() {
             </div>
           </div>
         </div>
-        <div data-b="tail" className="invisible absolute inset-x-0 top-[540px] flex justify-center">
-          <Bubble size="display" className="[&_[data-spray=text]]:text-[120px]! [&_[data-spray=text]]:max-w-[16ch]! [&_[data-spray=mist]]:hidden">
+        <div data-b="tail" className={`invisible absolute inset-x-0 flex justify-center ${v ? "top-[780px]" : "top-[540px]"}`}>
+          <Bubble size="display" className={`${v ? "[&_[data-spray=text]]:text-[156px]!" : "[&_[data-spray=text]]:text-[120px]!"} [&_[data-spray=text]]:max-w-[16ch]! [&_[data-spray=mist]]:hidden`}>
             Every rat has a long tail.
           </Bubble>
         </div>
-        <p data-fine className="absolute inset-x-0 top-[900px] text-center font-mono text-[30px] tracking-[0.08em] text-muted">
+        <p data-fine className={`absolute text-center font-mono ${v ? "text-[34px]" : "text-[30px]"} tracking-[0.08em] text-muted ${v ? "inset-x-[50px] top-[1230px]" : "inset-x-0 top-[900px]"}`}>
           Demo on Solana devnet · Prices by CoinGecko · Long Tail hackathon
         </p>
       </div>

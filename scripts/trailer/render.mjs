@@ -1,6 +1,6 @@
 // Renders the /trailer page frame by frame (deterministic: the page's GSAP timeline is paused and seeked per frame),
 // then muxes the music. Needs `pnpm dev` running and Chrome installed.
-// Usage: node scripts/trailer/render.mjs [--fps 30] [--from 0] [--to 46] [--url http://localhost:3000/trailer]
+// Usage: node scripts/trailer/render.mjs [--format 16x9|9x16] [--fps 30] [--from 0] [--to 46] [--url http://localhost:3000/trailer]
 import { spawn, spawnSync } from "node:child_process";
 import { existsSync, mkdirSync, rmSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
@@ -11,9 +11,13 @@ const arg = (k, d) => {
   return i > 0 ? process.argv[i + 1] : d;
 };
 const fps = +arg("fps", 30);
-const url = arg("url", "http://localhost:3000/trailer");
+const format = arg("format", "16x9");
+if (!["16x9", "9x16"].includes(format)) throw new Error("--format must be 16x9 or 9x16");
+const vert = format === "9x16";
+const [W, H] = vert ? [1080, 1920] : [1920, 1080];
+const url = arg("url", `http://localhost:3000/trailer${vert ? "?format=9x16" : ""}`);
 const out = "docs/trailer/out";
-const frames = join(tmpdir(), "timeinline-trailer-frames");
+const frames = join(tmpdir(), `timeinline-trailer-frames-${format}`);
 const chromePath = process.env.CHROME ?? "C:/Program Files/Google/Chrome/Application/chrome.exe";
 rmSync(frames, { recursive: true, force: true });
 mkdirSync(frames, { recursive: true });
@@ -22,7 +26,7 @@ mkdirSync(out, { recursive: true });
 const port = 9334;
 const chrome = spawn(chromePath, [
   "--headless=new", `--remote-debugging-port=${port}`, `--user-data-dir=${join(frames, "profile")}`,
-  "--hide-scrollbars", "--mute-audio", "--window-size=1920,1080", "--force-color-profile=srgb", "about:blank",
+  "--hide-scrollbars", "--mute-audio", `--window-size=${W},${H}`, "--force-color-profile=srgb", "about:blank",
 ], { stdio: "ignore" });
 const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
 let info;
@@ -47,7 +51,7 @@ const S = (m, p) => send(m, p, sessionId);
 const ev = async (expression) => (await S("Runtime.evaluate", { expression, awaitPromise: true, returnByValue: true })).result.result?.value;
 
 await S("Runtime.enable");
-await S("Emulation.setDeviceMetricsOverride", { width: 1920, height: 1080, deviceScaleFactor: 1, mobile: false });
+await S("Emulation.setDeviceMetricsOverride", { width: W, height: H, deviceScaleFactor: 1, mobile: false });
 await S("Emulation.setEmulatedMedia", { features: [{ name: "prefers-color-scheme", value: "dark" }, { name: "prefers-reduced-motion", value: "no-preference" }] });
 await S("Page.navigate", { url });
 for (let i = 0; i < 100 && !(await ev("!!window.__trailer?.ready")); i++) await sleep(200);
@@ -71,7 +75,7 @@ ws.close();
 chrome.kill();
 
 const music = join(out, "trailer-music.wav");
-const video = join(out, "timeinline-trailer.mp4");
+const video = join(out, vert ? "timeinline-trailer-9x16.mp4" : "timeinline-trailer.mp4");
 const ff = ["-y", "-loglevel", "error", "-framerate", String(fps), "-i", join(frames, "%05d.png")];
 if (existsSync(music) && from === 0) ff.push("-ss", "0", "-t", String(to), "-i", music, "-c:a", "aac", "-b:a", "192k", "-shortest");
 ff.push("-c:v", "libx264", "-preset", "slow", "-crf", "18", "-pix_fmt", "yuv420p", "-movflags", "+faststart", video);
