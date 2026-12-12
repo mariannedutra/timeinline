@@ -70,6 +70,16 @@ web_modules/
 .env.*
 !.env.example
 
+# Solana: chaves de carteira nunca entram no Git
+*keypair*.json
+id.json
+wallets/
+
+# Agentes
+.claude/settings.local.json
+graphify-out/
+!.env.example
+
 # parcel-bundler cache (https://parceljs.org/)
 .cache
 .parcel-cache
