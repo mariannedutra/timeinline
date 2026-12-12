@@ -144,3 +144,28 @@ body {
 .street-vignette {
   background: radial-gradient(ellipse 120% 100% at 50% 50%, transparent 60%, color-mix(in oklab, var(--brand-dark) 35%, transparent));
 }
+
+/* Brand intro (app/landing/Intro.tsx): hidden unless the inline script marks a first, full-motion visit.
+   The 4 s fallback hides it even if the GSAP timeline never runs. */
+.intro {
+  display: none;
+}
+[data-intro="play"] .intro {
+  display: flex;
+  animation: intro-gone 0s 4s forwards;
+}
+/* start states before hydration: symbol not there yet, lockup centred on it, wordmark tucked behind it (SPLIT = 20.5%) */
+[data-intro="play"] .intro [data-sym] {
+  transform: scale(0);
+}
+[data-intro="play"] .intro [data-lockup] {
+  transform: translateX(39.75%);
+}
+[data-intro="play"] .intro [data-word] {
+  transform: translateX(-79.5%);
+}
+@keyframes intro-gone {
+  to {
+    visibility: hidden;
+  }
+}

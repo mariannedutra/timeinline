@@ -10,6 +10,7 @@ import { Mascot } from "@/components/ui/Mascot";
 import { NetworkTag } from "@/components/ui/NetworkTag";
 import { Runner } from "@/components/ui/Runner";
 import { dur, ease, FULL, ms } from "@/lib/motion";
+import { INTRO_S } from "./Intro";
 import { hideBubble, popBubble, showBubble } from "./bubble";
 import { gsap } from "./gsap";
 import { Ruler } from "./Ruler";
@@ -41,7 +42,9 @@ export function Hero() {
       const q = <T extends Element>(s: string) => r.querySelector<T>(s)!;
       const mm = gsap.matchMedia();
       mm.add(FULL, () => {
+        const late = document.documentElement.dataset.intro === "play" ? INTRO_S : 0; // wait for the brand intro curtain
         gsap.from("[data-reveal]", {
+          delay: late,
           opacity: 0,
           y: 12,
           duration: dur.base,
@@ -55,14 +58,14 @@ export function Hero() {
         animate(split.chars, {
           opacity: 1,
           translateY: [16, 0],
-          delay: stagger(24),
+          delay: stagger(24, { start: late * 1000 }),
           duration: ms(dur.base),
           ease: "outCubic",
         });
 
         const bubble = q<HTMLElement>("[data-bubble]");
         hideBubble(bubble);
-        popBubble(bubble, true, 1400);
+        popBubble(bubble, true, 1400 + late * 1000);
 
         const slot = q<HTMLElement>("[data-runner-slot]");
         const tc = q<HTMLElement>("[data-tc]");

@@ -15,7 +15,8 @@ export const metadata: Metadata = {
 
 export default function RootLayout({ children }: LayoutProps<"/">) {
   return (
-    <html lang="en" className={`${sans.variable} ${mono.variable} ${comic.variable} h-full antialiased`}>
+    // suppressHydrationWarning: the landing intro script sets html[data-intro] before hydration
+    <html lang="en" suppressHydrationWarning className={`${sans.variable} ${mono.variable} ${comic.variable} h-full antialiased`}>
       <body className="min-h-full flex flex-col">{children}</body>
     </html>
   );

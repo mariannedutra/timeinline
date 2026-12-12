@@ -6,6 +6,7 @@ import { Close } from "./landing/Close";
 import { Faq } from "./landing/Faq";
 import { Footer } from "./landing/Footer";
 import { Hero } from "./landing/Hero";
+import { Intro, IntroScript } from "./landing/Intro";
 import { Reveals } from "./landing/Reveals";
 import { Slogan } from "./landing/Slogan";
 import { Scrubber } from "./landing/Scrubber";
@@ -22,6 +23,8 @@ export const metadata: Metadata = {
 export default function Home() {
   return (
     <main style={{ backgroundColor: "color-mix(in srgb, var(--paper), var(--surface) calc(var(--tone, 0) * 100%))" }}>
+      <IntroScript />
+      <Intro />
       <Scrubber />
       <Hero />
       <ChapterAsk />
