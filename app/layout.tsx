@@ -6,13 +6,13 @@ const sans = Epilogue({ variable: "--font-epilogue", subsets: ["latin"] });
 const mono = JetBrains_Mono({ variable: "--font-jetbrains", subsets: ["latin"] });
 
 export const metadata: Metadata = {
-  title: "Timeinline",
-  description: "Freelancer recebe em USDC. Cliente paga no token que tem.",
+  title: "Timeinline — Get paid like a king.",
+  description: "Crypto escrow for freelancers. Paid in USDC, guarded by the Rat King.",
 };
 
 export default function RootLayout({ children }: LayoutProps<"/">) {
   return (
-    <html lang="pt-BR" className={`${sans.variable} ${mono.variable} h-full antialiased`}>
+    <html lang="en" className={`${sans.variable} ${mono.variable} h-full antialiased`}>
       <body className="min-h-full flex flex-col">{children}</body>
     </html>
   );

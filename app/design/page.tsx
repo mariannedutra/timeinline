@@ -27,7 +27,7 @@ const colors = [
   ["risk-ink", "bg-risk-ink", "#B42318", "#FF6369"],
 ] as const;
 
-// [arquivo, fundo]: cada peça aparece sobre o fundo para o qual foi feita
+// [file, background]: each piece shows on the background it was made for
 const brand: [string, "light" | "dark"][] = [
   ["simbolo.svg", "dark"],
   ["simbolo.svg", "light"],
@@ -43,6 +43,32 @@ const brand: [string, "light" | "dark"][] = [
   ["mascote-preto.svg", "light"],
   ["mascote-branco.svg", "dark"],
   ["avatar.png", "dark"],
+];
+
+const signatures = [
+  ["We are the rats.", "hero, opening video, launch post"],
+  ["Be a rat. Be a king.", "create the first proposal"],
+  ["Rats ship. Kings get paid.", "delivery and release"],
+  ["No rug. Just rats.", "trust section, how the vault works"],
+  ["The king guards the bag.", "deposit confirmed"],
+  ["Ship the work. Claim the crown.", "freelancer steps"],
+  ["Every rat has a long tail.", "footer, README, hackathon post"],
+  ["From the sewer to the throne.", "product story, end of video"],
+];
+
+// [moment, title, support line]
+const microcopy = [
+  ["Proposal sent", "Proposal sent.", "The client sees three cuts and one price each."],
+  ["Deposit waiting for RPC", "Waiting for Solana…", "Nothing moves until the network confirms."],
+  ["Deposit confirmed", "The king guards the bag.", "$300.00 locked on devnet, plus a safety margin set by the token's 30-day volatility."],
+  ["Delivery made", "Rats ship.", "Preview delivered. One revision round left."],
+  ["Payment released", "Crown claimed.", "$294.00 USDC is yours. Fee: $6.00 (2%)."],
+  ["Add-on refused", "Add-on cut loose.", "The original scope stays untouched."],
+  ["Signal green", "Steady token.", "Safe to hold for this deadline."],
+  ["Signal yellow", "Watch this one.", "Bigger margin locked to cover the swings."],
+  ["Signal red", "Too shaky for the vault.", "Pay in a steadier token or in USDC."],
+  ["Empty state", "No deals yet.", "Be a rat. Be a king. Send your first proposal."],
+  ["404", "Wrong sewer.", "This page doesn't exist. Head back home."],
 ];
 
 function Section({ n, label, children }: { n: string; label: string; children: ReactNode }) {
@@ -63,20 +89,23 @@ export default function DesignPage() {
       <header className="grid items-center gap-8 py-16 md:grid-cols-[1fr_auto] md:py-24">
         <div>
           <Logo variant="horizontal" className="mb-8 h-8 w-auto" />
-          <h1 className="text-display font-medium">Design system do Timeinline</h1>
+          <h1 className="text-display font-medium">Get paid like a king.</h1>
           <p className="mt-6 max-w-xl text-body text-muted">
-            O rei do cofre guarda o dinheiro e só abre na hora da entrega. Preto quente, ouro só onde o dinheiro se move.
+            Crypto escrow for freelancers. Paid in USDC, guarded by the Rat King.
+          </p>
+          <p className="mt-4 max-w-xl text-label uppercase text-muted">
+            Timeinline design system. Warm black, gold only where money moves.
           </p>
         </div>
-        <Mascot state="parado" className="w-40 md:w-64" />
+        <Mascot state="idle" className="w-40 md:w-64" />
       </header>
 
-      <Section n="01" label="MARCA">
+      <Section n="01" label="BRAND">
         <ul className="grid grid-cols-2 gap-3 md:grid-cols-3">
           {brand.map(([file, bg]) => (
             <li key={`${file}-${bg}`} className="overflow-hidden rounded-lg border border-line bg-surface">
               <div className={`h-40 p-6 ${bg === "light" ? "brand-bg-light" : "brand-bg-dark"}`}>
-                {/* eslint-disable-next-line @next/next/no-img-element -- amostra estática */}
+                {/* eslint-disable-next-line @next/next/no-img-element -- static sample */}
                 <img src={`/brand/${file}`} alt={file} className="h-full w-full object-contain" />
               </div>
               <p className="p-3 text-label uppercase">{file}</p>
@@ -85,11 +114,41 @@ export default function DesignPage() {
         </ul>
       </Section>
 
-      <Section n="02" label="MASCOTE">
+      <Section n="02" label="MASCOT">
         <MascotDemo />
       </Section>
 
-      <Section n="03" label="CORES">
+      <Section n="03" label="VOICE">
+        <div className="flex flex-col gap-10">
+          <div>
+            <p className="text-display font-medium">Get paid like a king.</p>
+            <p className="mt-4 max-w-xl text-body text-muted">
+              Crypto escrow for freelancers. Paid in USDC, guarded by the Rat King.
+            </p>
+            <p className="mt-2 text-label uppercase text-muted">Footer: Every rat has a long tail.</p>
+          </div>
+          <ul className="grid gap-2 md:grid-cols-2">
+            {signatures.map(([phrase, where]) => (
+              <li key={phrase} className="rounded-lg border border-line bg-surface p-4">
+                <p className="font-medium">{phrase}</p>
+                <p className="text-label uppercase text-muted">{where}</p>
+              </li>
+            ))}
+          </ul>
+          <div className="grid gap-2">
+            {microcopy.map(([moment, title, line]) => (
+              <div key={moment} className="grid gap-1 border-b border-line py-3 md:grid-cols-[12rem_1fr]">
+                <p className="text-label uppercase text-muted">{moment}</p>
+                <p>
+                  <span className="font-medium">{title}</span> <span className="text-muted">{line}</span>
+                </p>
+              </div>
+            ))}
+          </div>
+        </div>
+      </Section>
+
+      <Section n="04" label="COLORS">
         <ul className="grid grid-cols-2 gap-3 md:grid-cols-4">
           {colors.map(([name, bg, light, dark]) => (
             <li key={name} className="overflow-hidden rounded-lg border border-line bg-surface">
@@ -97,20 +156,20 @@ export default function DesignPage() {
               <div className="p-3">
                 <p className="font-mono text-label uppercase">{name}</p>
                 <p className="font-mono text-label text-muted">{light}</p>
-                <p className="font-mono text-label text-muted">escuro {dark}</p>
+                <p className="font-mono text-label text-muted">dark {dark}</p>
               </div>
             </li>
           ))}
         </ul>
       </Section>
 
-      <Section n="04" label="TIPOGRAFIA">
+      <Section n="05" label="TYPOGRAPHY">
         <div className="flex flex-col gap-8">
           {[
-            ["text-money", "text-money font-mono tabular-nums", "US$ 300"],
-            ["text-display", "text-display font-medium", "Proposta em três cortes"],
-            ["text-title", "text-title font-medium", "Cofre com margem de volatilidade"],
-            ["text-body", "text-body", "O cliente paga no token que tem e o freelancer recebe em USDC."],
+            ["text-money", "text-money font-mono tabular-nums", "$300"],
+            ["text-display", "text-display font-medium", "Proposal in three cuts"],
+            ["text-title", "text-title font-medium", "Vault with a volatility margin"],
+            ["text-body", "text-body", "The client pays in the token they hold. The freelancer gets USDC."],
             ["text-label", "text-label uppercase font-mono", "Devnet · tx 4kQ9…z7"],
           ].map(([name, cls, sample]) => (
             <div key={name}>
@@ -121,7 +180,7 @@ export default function DesignPage() {
         </div>
       </Section>
 
-      <Section n="05" label="DINHEIRO">
+      <Section n="06" label="MONEY">
         <div className="flex flex-col gap-6">
           <Money value={300} size="hero" />
           <Money value={294} size="lg" tone="gold" />
@@ -131,7 +190,7 @@ export default function DesignPage() {
         </div>
       </Section>
 
-      <Section n="06" label="SEMÁFORO">
+      <Section n="07" label="SIGNAL">
         <div className="flex flex-wrap gap-3">
           <Signal level="ok" />
           <Signal level="warn" />
@@ -139,28 +198,28 @@ export default function DesignPage() {
         </div>
       </Section>
 
-      <Section n="07" label="REDE">
+      <Section n="08" label="NETWORK">
         <div className="flex flex-wrap items-center gap-3">
           <NetworkTag network="devnet" />
           <NetworkTag network="mainnet" />
-          <span className="text-label uppercase text-muted">Dados de preço: CoinGecko</span>
+          <span className="text-label uppercase text-muted">Prices by CoinGecko</span>
         </div>
       </Section>
 
-      <Section n="08" label="BOTÕES">
+      <Section n="09" label="BUTTONS">
         <div className="flex flex-wrap gap-3">
-          <Button>Primário</Button>
-          <Button variant="gold">Depositar</Button>
-          <Button variant="ghost">Fantasma</Button>
-          <Button disabled>Desabilitado</Button>
+          <Button>Primary</Button>
+          <Button variant="gold">Deposit $300</Button>
+          <Button variant="ghost">Ghost</Button>
+          <Button disabled>Disabled</Button>
         </div>
       </Section>
 
-      <Section n="09" label="LINHA DO DINHEIRO">
+      <Section n="10" label="MONEY LINE">
         <LineDemo />
       </Section>
 
-      <Section n="10" label="MOVIMENTO">
+      <Section n="11" label="MOTION">
         <div className="grid gap-2 font-mono text-body">
           {[...Object.entries(dur).map(([k, v]) => [`dur.${k}`, `${v} s`]), ...Object.entries(ease).map(([k, v]) => [`ease.${k}`, v])].map(
             ([k, v]) => (

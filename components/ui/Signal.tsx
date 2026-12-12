@@ -1,7 +1,7 @@
 const levels = {
-  ok: { dot: "bg-ok", text: "text-ok-ink", word: "Seguro" },
-  warn: { dot: "bg-warn", text: "text-warn-ink", word: "Atenção" },
-  risk: { dot: "bg-risk", text: "text-risk-ink", word: "Risco" },
+  ok: { dot: "bg-ok", text: "text-ok-ink", word: "Steady" },
+  warn: { dot: "bg-warn", text: "text-warn-ink", word: "Watch" },
+  risk: { dot: "bg-risk", text: "text-risk-ink", word: "Risky" },
 } as const;
 
 export function Signal({ level }: { level: keyof typeof levels }) {

@@ -9,8 +9,8 @@ O Timeinline tem um guardião: um rato de rua, invocado e leal, com uma coroa de
 
 - **Preto quente e ouro.** O fundo é um preto de esgoto aquecido. O ouro é a coroa, a chave e o dinheiro. Nada de roxo, neon, vidro fosco ou gradiente "cripto".
 - **Ouro é dinheiro.** Na interface, o ouro aparece **só onde dinheiro se move ou foi confirmado**: o trecho da linha percorrido, o valor liberado, o botão que deposita. No mascote, ele é a cor do personagem.
-- **Números são o herói.** Valores em dólar ficam enormes, em mono tabular. US$ 300, US$ 294 e a taxa são lidos a dois metros do celular.
-- **Rua com precisão.** O personagem é cartum de traço grosso. A interface ao redor é precisa: grade, fios finos, rótulos técnicos em mono caixa-alta (`DEVNET`, `MAINNET · SÓ LEITURA`, hash). O contraste entre os dois é a identidade.
+- **Números são o herói.** Valores em dólar ficam enormes, em mono tabular. $300, $294 e a taxa são lidos a dois metros do celular.
+- **Rua com precisão.** O personagem é cartum de traço grosso. A interface ao redor é precisa: grade, fios finos, rótulos técnicos em mono caixa-alta (`DEVNET`, `MAINNET · READ ONLY`, hash). O contraste entre os dois é a identidade.
 - **A linha é o caminho do dinheiro.** Cliente → cofre → freelancer. Aparece no cofre, na lista de etapas e no recibo.
 
 Direção escolhida com as skills `distinctive-web-direction` e `design-taste-frontend` (tipo de página: software/fintech). O mascote é original: inspirado na vibe de "rei rato de rua", sem copiar nenhum personagem existente.
@@ -56,7 +56,7 @@ Tokens em `app/globals.css`. Use as classes do Tailwind geradas por `@theme` (`b
 
 - O escuro é o padrão da marca e da demo. O claro segue `prefers-color-scheme: light` e precisa funcionar igual.
 - Variante sem `-ink` é preenchimento. Variante `-ink` é texto. Assim o contraste fica AA nos dois modos.
-- Semáforo nunca depende só da cor: sempre bolinha + palavra (`Seguro`, `Atenção`, `Risco`).
+- Semáforo nunca depende só da cor: sempre bolinha + palavra (`Steady`, `Watch`, `Risky`).
 
 ## Tipografia
 
@@ -67,7 +67,7 @@ Tokens em `app/globals.css`. Use as classes do Tailwind geradas por `@theme` (`b
 
 - Títulos em peso 500, texto em 400, botões e rótulos em 500. Frase com só a primeira letra maiúscula.
 - Título grande com `tracking-[-0.045em]`.
-- Todo valor monetário usa `<Money>`: mono tabular, "US$" menor, cor certa.
+- Todo valor monetário usa `<Money>`: mono tabular, "$" menor, cor certa.
 
 | Token | Tamanho | Uso |
 |---|---|---|
@@ -101,7 +101,7 @@ Tokens em `lib/motion.ts`. Use sempre esses nomes, nunca número solto.
 **Regras:**
 1. **Só anima estado real.** Cada animação corresponde a uma resposta do servidor. Nunca animar "pago" antes do RPC confirmar (AGENTS.md, seção 5).
 2. **Três momentos de assinatura**, e só eles ganham coreografia: (a) dinheiro percorrendo a linha até o cofre e depois até o freelancer; (b) o adicional recusado se soltando da linha e caindo; (c) o ponteiro do medidor de risco assentando. O resto é transição curta.
-3. **O mascote reage, não decora.** Estados: `parado`, `guardando` (depósito confirmado), `liberando` (pagamento liberado), `recusando` (adicional recusado). Versão animada no Rive quando existir; até lá, SVG com GSAP. Nada de loop decorativo.
+3. **O mascote reage, não decora.** Estados: `idle`, `guarding` (depósito confirmado), `releasing` (pagamento liberado), `refusing` (adicional recusado). Versão animada no Rive quando existir; até lá, SVG com GSAP. Nada de loop decorativo.
 4. **Números contam**, não trocam: quando um valor muda, ele rola de um para o outro em `dur.slow`.
 5. **Microinterações:** botão sobe 1 px no hover e afunda no clique; cartão com link sobe 2 px; sublinhado se desenha. Nada inclina.
 6. **`prefers-reduced-motion`:** todo GSAP passa por `gsap.matchMedia()`. Com redução ativa, só opacidade em `dur.fast`.
@@ -112,11 +112,11 @@ Tokens em `lib/motion.ts`. Use sempre esses nomes, nunca número solto.
 | Componente | Faz |
 |---|---|
 | `Logo` | `variant="simbolo" \| "horizontal" \| "vertical"`, escolhe sozinho a versão clara ou escura pelo tema. |
-| `Mascot` | o rei no cofre, `state="parado" \| "guardando" \| "liberando" \| "recusando"`. |
+| `Mascot` | o rei no cofre, `state="idle" \| "guarding" \| "releasing" \| "refusing"`. |
 | `Button` | `variant="primary"` (tinta), `"gold"` (só para ação que move dinheiro), `"ghost"`. Alvo de toque ≥ 44 px, foco visível. |
-| `Money` | valor em US$ ou token, mono tabular, `size="hero" \| "lg" \| "md"`, `tone="default" \| "gold" \| "muted"`, conta ao mudar. |
+| `Money` | valor em $ ou token, mono tabular, `size="hero" \| "lg" \| "md"`, `tone="default" \| "gold" \| "muted"`, conta ao mudar. |
 | `Signal` | semáforo: `level="ok" \| "warn" \| "risk"`, bolinha + palavra. |
-| `NetworkTag` | rótulo mono `DEVNET` ou `MAINNET · SÓ LEITURA`. |
+| `NetworkTag` | rótulo mono `DEVNET` ou `MAINNET · READ ONLY`. |
 | `MoneyLine` | a linha do dinheiro: cliente → cofre → freelancer, com `stage` controlando até onde o ouro pintou. Base do cofre da LT-18. |
 
 ## Acessibilidade e responsividade (não negociável)
@@ -124,7 +124,7 @@ Tokens em `lib/motion.ts`. Use sempre esses nomes, nunca número solto.
 - Celular primeiro: desenhe em 390 px e depois abra. Confira em 320, 390, 768, 1024 e 1440.
 - Contraste AA em todo texto. Foco visível: anel de 2 px em `gold` com afastamento de 2 px.
 - Alvo de toque ≥ 44 × 44 px.
-- `lang="pt-BR"` e textos em português. Logo e mascote com `alt` descritivo.
+- `lang="en"`, interface em inglês conforme `docs/brand-voice.md`. Logo e mascote com `alt` descritivo.
 - Crédito à CoinGecko ao lado de todo preço, liquidez e volatilidade (AGENTS.md, seção 4), em `text-label muted`.
 
 ## Proibido

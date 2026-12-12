@@ -7,7 +7,7 @@ import { dur, ease, FULL, REDUCED } from "@/lib/motion";
 
 export function MoneyLine({
   stage,
-  labels = ["Cliente", "Cofre", "Freelancer"],
+  labels = ["Client", "Vault", "Freelancer"],
 }: {
   stage: 0 | 1 | 2;
   labels?: [string, string, string];
@@ -67,7 +67,7 @@ export function MoneyLine({
               </span>
             </span>
             <span className="font-mono text-label uppercase text-ink">{label}</span>
-            <span className="sr-only">{(i === 0 ? stage > 0 : i <= stage) ? "concluído" : "pendente"}</span>
+            <span className="sr-only">{(i === 0 ? stage > 0 : i <= stage) ? "done" : "pending"}</span>
           </li>
         ))}
       </ol>
