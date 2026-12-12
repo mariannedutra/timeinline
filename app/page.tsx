@@ -7,6 +7,7 @@ import { ChapterAddon, ChapterAsk, ChapterCrown, ChapterCut, ChapterVault } from
 import { Faq } from "./landing/Faq";
 import { Hero } from "./landing/Hero";
 import { Reveals } from "./landing/Reveals";
+import { Slogan } from "./landing/Slogan";
 import { Scrubber } from "./landing/Scrubber";
 import { PROPOSAL_HREF, primary, wrap } from "./landing/styles";
 
@@ -28,6 +29,8 @@ export default function Home() {
       <ChapterCut />
       <ChapterAddon />
       <ChapterCrown />
+
+      <Slogan />
 
       <section id="close" className="border-t border-line">
         <div className={`${wrap} grid min-h-svh content-center gap-8 py-14 md:grid-cols-12 md:items-start md:py-20`}>

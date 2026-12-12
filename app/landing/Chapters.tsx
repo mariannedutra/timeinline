@@ -144,7 +144,7 @@ export function ChapterVault() {
           </div>
         </div>
         <div className="relative order-1 flex flex-col items-center md:order-2 md:col-span-7">
-          <div className="mb-4 md:absolute md:-left-12 md:top-0 md:z-10 md:mb-0">
+          <div className="mb-4 md:absolute md:-right-6 md:top-[14%] md:z-10 md:mb-0">
             <Bubble>Mine now. Safe till you ship.</Bubble>
           </div>
           <VaultScene className="h-[30svh] w-auto md:h-[72svh]" />

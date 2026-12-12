@@ -1,17 +1,22 @@
-// Balão de fala do rei. A única peça que usa a fonte `font-comic` (Luckiest Guy).
-// Não inclina: a entrada é um pop de escala feito por quem usa (app/landing/bubble.ts).
-export function Bubble({ children, tail = "bottom", className = "" }: { children: string; tail?: "bottom" | "left"; className?: string }) {
-  const t =
-    tail === "bottom"
-      ? "-bottom-[12px] left-1/2 -translate-x-1/2 border-b-[3px] border-r-[3px]"
-      : "-left-[12px] top-1/2 -translate-y-1/2 border-b-[3px] border-l-[3px]";
+// Fala do rei como grafite no muro. A única peça (com frases-assinatura) que usa `font-comic` (Sedgwick Ave Display).
+// Preenchimento `ink` (creme no tema escuro, preto no claro) garante AA; a rosa é só decoração.
+// A entrada é feita por quem usa (app/landing/bubble.ts), por isso o texto, a névoa e os pingos levam data-spray.
+const drips = ["left-[30%] h-5", "left-[52%] h-8", "left-[69%] h-4"]; // near the middle: balanced text is narrower than the box
+
+export function Bubble({ children, size = "title", className = "" }: { children: string; size?: "title" | "display"; className?: string }) {
+  const sz = size === "display" ? "text-display max-w-[16ch]" : "max-w-[17rem] text-title md:text-[2.5rem]";
   return (
-    <div
-      data-bubble
-      className={`relative inline-block max-w-[17rem] rounded-lg border-[3px] border-brand-dark bg-cream px-4 py-2.5 text-center font-comic text-title leading-tight text-brand-dark ${className}`}
-    >
-      {children}
-      <span aria-hidden className={`absolute size-5 rotate-45 border-brand-dark bg-cream ${t}`} />
+    <div data-bubble className={`relative inline-block -rotate-3 text-center ${className}`}>
+      <span aria-hidden data-spray="mist" className="pointer-events-none absolute -inset-x-6 -inset-y-3 rounded-full bg-clip-rose opacity-35 blur-2xl" />
+      <span
+        data-spray="text"
+        className={`relative block text-balance font-comic leading-[1.05] tracking-normal text-ink [paint-order:stroke_fill] [-webkit-text-stroke:3px_var(--brand-dark)] [text-shadow:3px_4px_0_var(--color-clip-rose)] ${sz}`}
+      >
+        {children}
+      </span>
+      {drips.map((d) => (
+        <span key={d} aria-hidden data-spray="drip" className={`absolute top-[88%] w-1.5 origin-top rounded-b-full bg-ink ${d}`} />
+      ))}
     </div>
   );
 }

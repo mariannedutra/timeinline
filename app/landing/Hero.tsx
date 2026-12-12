@@ -10,7 +10,7 @@ import { Mascot } from "@/components/ui/Mascot";
 import { NetworkTag } from "@/components/ui/NetworkTag";
 import { Runner } from "@/components/ui/Runner";
 import { dur, ease, FULL, ms } from "@/lib/motion";
-import { hideBubble, popBubble } from "./bubble";
+import { hideBubble, popBubble, showBubble } from "./bubble";
 import { gsap } from "./gsap";
 import { Ruler } from "./Ruler";
 import { HeroCurves } from "./HeroCurves";
@@ -107,8 +107,7 @@ export function Hero() {
           document.removeEventListener("visibilitychange", sync);
           loops.forEach((l) => l.revert());
           split.revert();
-          bubble.dataset.on = "1";
-          utils.set(bubble, { scale: 1 });
+          showBubble(bubble);
         };
       });
     },
@@ -144,36 +143,32 @@ export function Hero() {
               Crypto escrow for freelancers. Paid in USDC, a digital dollar.
             </p>
             <div data-reveal aria-hidden>
-              <svg viewBox="0 0 320 24" className="w-full">
-                <path
-                  data-path
-                  d={`M${NODES[0]} 12H${NODES[2]}`}
-                  className="stroke-line"
-                  strokeWidth="2"
-                  fill="none"
-                />
-                {NODES.map((x) => (
+              <div className="max-w-md">
+                {/* generic subway-map line: route bullet, track, three stops; the gold coin is the train */}
+                <svg viewBox="0 0 320 28" className="w-full">
+                  <path d="M25 14H300" className="stroke-line" strokeWidth="6" strokeLinecap="round" fill="none" />
+                  <path data-path d={`M${NODES[0]} 14H${NODES[2]}`} fill="none" stroke="none" />
+                  <circle cx="13" cy="14" r="12" className="fill-ink" />
+                  <text x="13" y="14.5" textAnchor="middle" dominantBaseline="central" fontSize="14" fontWeight="700" className="fill-paper">
+                    T
+                  </text>
+                  {NODES.map((x) => (
+                    <circle key={x} cx={x} cy="14" r="8" strokeWidth="3" className="fill-paper stroke-ink" />
+                  ))}
                   <circle
-                    key={x}
-                    cx={x}
-                    cy="12"
+                    data-coin
+                    cx="0"
+                    cy="0"
                     r="6"
-                    className="fill-surface stroke-line"
+                    className="fill-gold"
+                    style={{ transform: `translate(${NODES[0]}px, 14px)` }}
                   />
-                ))}
-                <circle
-                  data-coin
-                  cx="0"
-                  cy="0"
-                  r="7"
-                  className="fill-gold"
-                  style={{ transform: `translate(${NODES[0]}px, 12px)` }}
-                />
-              </svg>
-              <div className="grid grid-cols-3 text-center font-mono text-label uppercase text-muted">
-                <span>You</span>
-                <span>Vault</span>
-                <span>Editor</span>
+                </svg>
+                <div className="grid grid-cols-3 text-center font-mono text-label uppercase text-muted">
+                  <span>You</span>
+                  <span>Vault</span>
+                  <span>Editor</span>
+                </div>
               </div>
             </div>
             <div data-reveal className="flex flex-wrap gap-3">

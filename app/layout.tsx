@@ -1,12 +1,12 @@
 import type { Metadata } from "next";
-import { Epilogue, JetBrains_Mono, Luckiest_Guy } from "next/font/google";
+import { Epilogue, JetBrains_Mono, Sedgwick_Ave_Display } from "next/font/google";
 import "./globals.css";
 
 const sans = Epilogue({ variable: "--font-epilogue", subsets: ["latin"] });
 const mono = JetBrains_Mono({ variable: "--font-jetbrains", subsets: ["latin"] });
 
 // Só para os balões do rei e as frases-assinatura (docs/design-system.md).
-const comic = Luckiest_Guy({ variable: "--font-luckiest", subsets: ["latin"], weight: "400" });
+const comic = Sedgwick_Ave_Display({ variable: "--font-sedgwick", subsets: ["latin"], weight: "400" });
 
 export const metadata: Metadata = {
   title: "Timeinline — Get paid like a king.",
