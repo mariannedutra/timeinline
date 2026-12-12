@@ -53,12 +53,12 @@ export function VaultScene({ className = "" }: { className?: string }) {
           </g>
         </g>
         <rect x="120" y="586" width="380" height="8" className="fill-(--brand-dark)" />
-        <g data-key>
+        <g data-key data-hop="out-2">
           <Icon name="key" x={213} y={677} width={100} height={100} className="text-cream" />
         </g>
       </g>
       {COINS.map((c, i) => (
-        <g key={i} data-coin>
+        <g key={i} data-coin data-hop={i === 0 ? "in-2" : undefined}>
           <ellipse cx={c.x} cy={c.land} rx="30" ry="30" className="fill-gold stroke-(--brand-dark)" strokeWidth="6" />
           <ellipse cx={c.x} cy={c.land} rx="14" ry="14" fill="none" className="stroke-(--brand-dark)" strokeWidth="4" />
         </g>

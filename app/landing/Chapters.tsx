@@ -26,7 +26,7 @@ export function ChapterAsk() {
   const build: Build = (c) => {
     c.tl
       .from(c.q("[data-who]"), { opacity: 0, duration: 0.1 }, 0)
-      .from(c.q("[data-msg]"), { opacity: 0, y: 28, scale: 0.94, duration: 0.14, stagger: 0.2, ease: ease.out }, 0.05)
+      .from(c.q("[data-msg]"), { clipPath: "inset(0 100% 0 0)", duration: 0.14, stagger: 0.2, ease: ease.out }, 0.05)
       .from(c.q("[data-stamp]"), { scale: 2.2, rotation: -20, opacity: 0, duration: 0.1, ease: ease.drop }, 0.68);
     return speak(c, 0.85);
   };
@@ -65,7 +65,7 @@ export function ChapterAsk() {
             <span className="text-body">Sounds good.</span>
           </p>
           <div className="mt-2 flex flex-wrap items-end justify-between gap-6 md:col-span-2 md:row-start-5 md:mt-6">
-            <span data-stamp className="inline-flex -rotate-6 items-center gap-2 border-[3px] border-ink px-4 py-1 font-mono text-title uppercase text-ink">
+            <span data-stamp data-hop="out-1" className="inline-flex -rotate-6 items-center gap-2 border-[3px] border-ink px-4 py-1 font-mono text-title uppercase text-ink">
               <Icon name="check" className="size-7" />
               Deal
             </span>
@@ -91,7 +91,8 @@ export function ChapterVault() {
     // step 1: coins drop, squash on impact, the vault sinks
     coins.forEach((coin, i) => {
       const t = 0.02 + i * 0.1;
-      tl.fromTo(coin, { y: -(COINS[i].land + 180) }, { y: 0, duration: 0.09, ease: ease.drop }, t)
+      if (i) tl.fromTo(coin, { opacity: 0 }, { opacity: 1, duration: 0.005 }, t - 0.005);
+      tl.fromTo(coin, { y: -(COINS[i].land + 90) }, { y: 0, duration: 0.09, ease: ease.drop }, t)
         .fromTo(coin, { scaleY: 1 }, { scaleY: 1.3, duration: 0.09 }, t)
         .to(coin, { scaleY: 0.7, duration: 0.015 }, t + 0.09)
         .to(coin, { scaleY: 1, duration: 0.03 }, t + 0.105)
@@ -178,7 +179,7 @@ export function ChapterCut() {
     >
       <div className={`${wrap} flex min-h-svh flex-col justify-center gap-6 py-16`}>
         <div className="flex flex-wrap items-end justify-between gap-6">
-          <ChapterHead n={3} h2="The editor makes the cuts" className="md:max-w-md">
+          <ChapterHead n={3} hop h2="The editor makes the cuts" className="md:max-w-md">
             <p data-cut className={body}>
               You watch the preview and ask for one round of changes. Everything stays in one place.
             </p>
@@ -195,7 +196,7 @@ export function ChapterCut() {
                 <Ruler id="tk-cut" className="absolute inset-x-0 top-0" />
                 <div className="mt-3 flex gap-2">
                   {clips.map(([label, tone], i) => (
-                    <div key={label} className={`relative h-32 w-[62vw] shrink-0 overflow-hidden rounded-sm md:w-[26vw] md:max-w-[22rem] ${tone}`}>
+                    <div key={label} data-hop={i === 3 ? "out-3" : undefined} className={`relative h-32 w-[62vw] shrink-0 overflow-hidden rounded-sm md:w-[26vw] md:max-w-[22rem] ${tone}`}>
                       <span className={`absolute inset-x-0 bottom-0 h-8 ${thumbs}`} />
                       <span className="absolute left-2 top-1.5 font-mono text-label uppercase text-on-clip">{label}</span>
                       {i > 0 && <Icon name="scissors" className="absolute -left-0.5 top-8 size-5 text-on-clip" />}
@@ -231,7 +232,7 @@ export function ChapterAddon() {
       .fromTo(q("[data-strike]"), { scaleX: 0 }, { scaleX: 1, duration: 0.1 }, 0.5)
       .to(q("[data-peel]"), { x: 50, y: 360, rotation: 54, duration: 0.3, ease: ease.drop }, 0.56)
       .to(q("[data-peel]"), { opacity: 0, duration: 0.08 }, 0.8)
-      .from(q("[data-micro]"), { opacity: 0, y: 8, duration: 0.1, ease: ease.out }, 0.86);
+      .from(q("[data-micro]"), { clipPath: "inset(0 100% 0 0)", duration: 0.1, ease: ease.out }, 0.86);
     const back = speak(c, 0.7);
     return () => (setState("idle"), back());
   };
@@ -253,7 +254,7 @@ export function ChapterAddon() {
             <Mascot state={state} className="w-20 shrink-0 md:w-28" />
           </div>
         </div>
-        <p aria-hidden data-big className="relative w-fit text-[30vw] font-medium leading-[0.85] tracking-[-0.06em] text-ink">
+        <p aria-hidden data-big className="relative z-[31] w-fit text-[30vw] font-medium leading-[0.85] tracking-[-0.06em] text-ink">
           +$70
           <span data-strike className="absolute inset-x-0 top-[52%] h-[0.05em] origin-left bg-risk" />
         </p>
@@ -261,12 +262,12 @@ export function ChapterAddon() {
           <Ruler id="tk-addon" />
           <div className="grid grid-cols-[1fr_1fr_1fr_1.4fr] gap-1.5">
             {clips.slice(0, 3).map(([label, tone]) => (
-              <span key={label} data-clip className={`flex h-14 items-start rounded-sm px-2 pt-1.5 font-mono text-label uppercase text-on-clip ${tone}`}>
+              <span key={label} data-clip data-hop={label === "Cut 1" ? "out-4" : undefined} className={`flex h-14 items-start rounded-sm px-2 pt-1.5 font-mono text-label uppercase text-on-clip ${tone}`}>
                 {label}
               </span>
             ))}
             <span className="relative h-14 rounded-sm border border-dashed border-line">
-              <span data-peel className="absolute inset-0 origin-top-left rounded-sm bg-clip-rose px-2 pt-1.5 font-mono text-label uppercase text-on-clip">
+              <span data-peel data-hop="in-4" className="absolute inset-0 origin-top-left rounded-sm bg-clip-rose px-2 pt-1.5 font-mono text-label uppercase text-on-clip">
                 Add-on
               </span>
             </span>
@@ -302,7 +303,7 @@ export function ChapterCrown() {
       .set(crowns, { opacity: 0 }, 0)
       .fromTo(stamp, { scale: 2.2, rotation: -20, opacity: 0 }, { scale: 1, rotation: 0, opacity: 1, duration: 0.22, ease: "power4.in" }, 0)
       .to(stage, { keyframes: [{ x: -10, duration: 0.05 }, { x: 9, duration: 0.05 }, { x: -6, duration: 0.05 }, { x: 4, duration: 0.05 }, { x: 0, duration: 0.05 }] }, 0.22)
-      .from(q("[data-line]"), { opacity: 0, y: 12, duration: 0.3, stagger: 0.12, ease: ease.out }, 0.25)
+      .from(q("[data-line]"), { clipPath: "inset(0 100% 0 0)", duration: 0.3, stagger: 0.12, ease: ease.out }, 0.25)
       .to(num, { v: 294, duration: 0.8, ease: "power2.out", onUpdate: () => (pay.textContent = String(Math.round(num.v))) }, 0.3);
     crowns.forEach((crown, i) => {
       const t = 0.25 + i * 0.05;
@@ -346,7 +347,7 @@ export function ChapterCrown() {
       </div>
       <div data-stage className={`${wrap} grid min-h-svh content-center gap-8 py-16 md:grid-cols-12 md:items-center md:gap-6`}>
         <div className="flex flex-col gap-6 md:col-span-4">
-          <ChapterHead n={5} h2="Approve, and the editor gets paid">
+          <ChapterHead n={5} hop h2="Approve, and the editor gets paid">
             <p data-cut className={body}>
               The editor receives $294 in USDC. Timeinline keeps a 2% fee ($6). Nothing is charged up front.
             </p>
@@ -386,6 +387,7 @@ export function ChapterCrown() {
               </div>
               <span
                 data-stamp
+                data-hop="out-5"
                 className="absolute right-5 top-5 inline-block -rotate-[8deg] border-4 border-gold-ink px-4 py-1 font-mono text-title uppercase text-gold-ink md:right-10 md:top-8"
               >
                 Paid

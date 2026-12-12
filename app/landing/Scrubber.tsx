@@ -35,7 +35,7 @@ export function Scrubber() {
         links.forEach((a, i) => {
           const y = at(i + 1);
           a.dataset.y = String(y);
-          a.style.left = `${gsap.utils.clamp(8, 92, (y / max()) * 100)}%`;
+          a.style.left = `${gsap.utils.clamp(1, 84, (y / max()) * 100)}%`;
         });
       };
       const st = ScrollTrigger.create({
@@ -45,6 +45,8 @@ export function Scrubber() {
         refreshPriority: -1, // after the chapter pins have added their spacing
         onUpdate: (s) => {
           gsap.set(head, { xPercent: s.progress * 100 });
+          // each chapter start is an edit point: its tick turns solid once the playhead has crossed it
+          links.forEach((a) => (a.dataset.cut = scrollY + 1 >= Number(a.dataset.y) ? "1" : ""));
           const t = Math.min(s.progress, 0.9999) * 60; // the page is a 60 s cut at 24 fps
           tc.textContent = `00:00:${pad(Math.floor(t))}:${pad(Math.floor((t % 1) * 24))}`;
         },
@@ -76,10 +78,11 @@ export function Scrubber() {
             key={n}
             href={`#ch-${i + 1}`}
             onClick={jump}
-            style={{ left: `${((i + 0.5) / 5) * 100}%` }}
-            className="absolute top-0 flex h-7 min-w-11 -translate-x-1/2 items-center justify-center font-mono text-label text-ink after:absolute after:inset-x-0 after:-inset-y-2 after:content-[''] focus-visible:outline-2 focus-visible:outline-gold"
+            style={{ left: `${(i / 5) * 100}%` }}
+            className="group absolute top-0 flex h-7 min-w-11 items-center justify-start pl-2.5 font-mono text-label text-ink after:absolute after:inset-x-0 after:-inset-y-2 after:content-[''] focus-visible:outline-2 focus-visible:outline-gold"
           >
-            <span aria-hidden className={`absolute inset-x-1 top-0 h-[3px] rounded-b-sm ${tones[i]}`} />
+            <span aria-hidden className="absolute inset-y-0 left-0 w-px bg-line transition-colors duration-150 group-data-[cut=1]:bg-ink" />
+            <span aria-hidden className={`absolute inset-x-0.5 top-0 h-[3px] rounded-b-sm ${tones[i]}`} />
             {n}
             <span className="sr-only md:not-sr-only md:ml-1 md:text-muted">{name}</span>
           </a>

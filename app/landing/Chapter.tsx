@@ -50,10 +50,13 @@ function jelly(win: Element, wrapEl: Element) {
 }
 
 // Clip label, title and copy. Each chapter places it in its own layout.
-export function ChapterHead({ n, h2, children, className = "" }: { n: number; h2: string; children: ReactNode; className?: string }) {
+// The clip chip takes the chapter's color (same as its scrubber mark); with `hop` it is where the previous chapter's baton lands.
+const CHIPS = ["bg-clip-teal", "bg-clip-rose", "bg-clip-mango", "bg-clip-teal", "bg-clip-rose"];
+export function ChapterHead({ n, h2, hop = false, children, className = "" }: { n: number; h2: string; hop?: boolean; children: ReactNode; className?: string }) {
   return (
     <div className={`flex flex-col gap-4 ${className}`}>
-      <p data-cut className="font-mono text-label uppercase tabular-nums text-muted">
+      <p data-cut className="flex items-center gap-2 font-mono text-label uppercase tabular-nums text-muted">
+        <span aria-hidden data-hop={hop ? `in-${n}` : undefined} className={`h-3.5 w-6 rounded-sm ${CHIPS[n - 1]}`} />
         Clip {String(n).padStart(2, "0")} · 00:00:{String(n).padStart(2, "0")}:00
       </p>
       <h2 data-cut className="text-title font-medium">
@@ -117,6 +120,21 @@ export function Chapter({
         const cleanup = build({ tl, q, desktop, section, on: (fn) => void cbs.push(fn) });
         tl.set({}, {}, 1);
 
+        // LT-45 edit point: the cut line between chapters draws itself while the chapter enters, and the page tone
+        // (main's --tone, paper <-> surface) shifts over the same stretch. Even chapters sit on surface in the static layout.
+        const tone = n % 2 === 0 ? 1 : 0;
+        if (tone) gsap.set(section, { backgroundColor: "transparent" });
+        gsap
+          .timeline({ defaults: { ease: "none" }, scrollTrigger: { trigger: section, start: "top bottom", end: "top 55%", scrub: true } })
+          .fromTo(q("[data-edit]"), { scaleX: 0, transformOrigin: "0 50%" }, { scaleX: 1 }, 0)
+          .fromTo(q("[data-edit-dot]"), { scale: 0 }, { scale: 1, duration: 0.3 }, 0);
+        if (n > 1)
+          gsap.fromTo(
+            section.parentElement,
+            { "--tone": 1 - tone },
+            { "--tone": tone, ease: "none", immediateRender: false, scrollTrigger: { trigger: section, start: "top bottom", end: "top 35%", scrub: true } },
+          );
+
         if (drag && desktop) {
           const box = q("[data-win-wrap]")[0] as HTMLElement;
           const win = q("[data-window]")[0];
@@ -146,7 +164,9 @@ export function Chapter({
   );
 
   return (
-    <section ref={ref} id={`ch-${n}`} className={`min-h-svh overflow-x-clip ${className}`}>
+    <section ref={ref} id={`ch-${n}`} className={`relative min-h-svh overflow-x-clip ${n % 2 === 0 ? "bg-surface" : ""} ${className}`}>
+      <span aria-hidden data-edit className="pointer-events-none absolute inset-x-0 top-0 h-px bg-line" />
+      <span aria-hidden data-edit-dot className="pointer-events-none absolute -top-1.5 left-5 size-3 bg-ink [clip-path:polygon(50%_0,100%_50%,50%_100%,0_50%)] md:left-8" />
       <p className="sr-only">{summary}</p>
       {children}
     </section>
