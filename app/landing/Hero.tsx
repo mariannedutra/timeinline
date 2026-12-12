@@ -1,0 +1,147 @@
+"use client";
+
+import Link from "next/link";
+import { useRef, useState } from "react";
+import { animate, createTimer, splitText, stagger, svg, utils } from "animejs";
+import { useGSAP } from "@gsap/react";
+import { Logo } from "@/components/ui/Logo";
+import { Mascot } from "@/components/ui/Mascot";
+import { Money } from "@/components/ui/Money";
+import { NetworkTag } from "@/components/ui/NetworkTag";
+import { Runner } from "@/components/ui/Runner";
+import { dur, ease, FULL, ms } from "@/lib/motion";
+import { gsap } from "./gsap";
+import { Ruler } from "./Ruler";
+import { ghost, PROPOSAL_HREF, primary, wrap } from "./styles";
+
+const NODES = [53, 160, 267]; // x of Client, Vault, Freelancer in the 320-wide mini line
+const smooth = (x: number) => x * x * (3 - 2 * x);
+// Coin rests at each node: 0 -> vault -> freelancer, holding between moves.
+const hold = (t: number) =>
+  t < 0.1 ? 0 : t < 0.4 ? 0.5 * smooth((t - 0.1) / 0.3) : t < 0.6 ? 0.5 : t < 0.9 ? 0.5 + 0.5 * smooth((t - 0.6) / 0.3) : 1;
+const pad = (n: number) => String(n).padStart(2, "0");
+
+export function Hero() {
+  const root = useRef<HTMLElement>(null);
+  const [running, setRunning] = useState(true);
+
+  useGSAP(
+    () => {
+      const r = root.current!;
+      const q = <T extends Element>(s: string) => r.querySelector<T>(s)!;
+      const mm = gsap.matchMedia();
+      mm.add(FULL, () => {
+        gsap.from("[data-reveal]", { opacity: 0, y: 12, duration: dur.base, ease: ease.out, stagger: 0.06 });
+
+        const h1 = q<HTMLElement>("h1");
+        const split = splitText(h1, { words: true, chars: true });
+        utils.set(split.chars, { opacity: 0 });
+        animate(split.chars, { opacity: 1, translateY: [16, 0], delay: stagger(24), duration: ms(dur.base), ease: "outCubic" });
+
+        const slot = q<HTMLElement>("[data-runner-slot]");
+        const tc = q<HTMLElement>("[data-tc]");
+        let frame = 12;
+        const loops = [
+          animate(q("[data-coin]"), {
+            ...svg.createMotionPath(q<SVGPathElement>("[data-path]")),
+            ease: hold,
+            duration: ms(dur.idle * 2),
+            loop: true,
+          }),
+          createTimer({
+            duration: ms(dur.idle),
+            loop: true,
+            onLoop: () => {
+              frame = (frame + 1) % 24;
+              tc.textContent = `00:00:04:${pad(frame)}`;
+            },
+          }),
+          animate(slot, { translateX: [-220, r.clientWidth], duration: ms(dur.run), ease: "linear", loop: true }),
+        ];
+
+        // Pause when the hero is off-screen or the tab is hidden.
+        let inView = true;
+        const sync = () => {
+          const on = inView && !document.hidden;
+          loops.forEach((l) => (on ? l.resume() : l.pause()));
+          setRunning(on);
+        };
+        const io = new IntersectionObserver(([e]) => ((inView = e.isIntersecting), sync()));
+        io.observe(r);
+        document.addEventListener("visibilitychange", sync);
+        return () => {
+          io.disconnect();
+          document.removeEventListener("visibilitychange", sync);
+          loops.forEach((l) => l.revert());
+          split.revert();
+        };
+      });
+    },
+    { scope: root },
+  );
+
+  return (
+    <section ref={root} className={`${wrap} relative flex min-h-svh flex-col overflow-x-clip pt-7`}>
+      <header className="flex items-center justify-between py-4">
+        <Logo variant="horizontal" className="h-7 w-auto" />
+        <Link href={PROPOSAL_HREF} className={primary}>
+          Send a proposal
+        </Link>
+      </header>
+      <div className="grid flex-1 content-center gap-8 pb-36 md:grid-cols-12 md:items-start md:gap-6">
+        <div className="flex flex-col gap-5 md:col-span-7">
+          <div data-reveal className="flex flex-wrap items-center gap-x-4 gap-y-1">
+            <p className="text-label uppercase text-muted">We are the rats.</p>
+            <p className="font-mono text-label text-muted" aria-hidden>
+              TC <span data-tc>00:00:04:12</span>
+            </p>
+          </div>
+          <h1 className="text-display font-medium tracking-[-0.045em]">Get paid like a king.</h1>
+          <p data-reveal className="max-w-xl text-body text-muted">
+            Crypto escrow for freelancers. Paid in USDC, guarded by the Rat King.
+          </p>
+          <div data-reveal className="flex flex-col gap-1">
+            <p className="text-label uppercase text-muted">On a $300.00 deal</p>
+            <Money value={294} size="lg" tone="gold" />
+            <p className="text-body text-muted">lands in your wallet in USDC. Fee: $6.00 (2%).</p>
+          </div>
+          <div data-reveal aria-hidden className="max-w-sm">
+            <svg viewBox="0 0 320 24" className="w-full">
+              <path data-path d={`M${NODES[0]} 12H${NODES[2]}`} className="stroke-line" strokeWidth="2" fill="none" />
+              {NODES.map((x) => (
+                <circle key={x} cx={x} cy="12" r="6" className="fill-surface stroke-line" />
+              ))}
+              <circle data-coin cx="0" cy="0" r="7" className="fill-gold" style={{ transform: `translate(${NODES[0]}px, 12px)` }} />
+            </svg>
+            <div className="grid grid-cols-3 text-center font-mono text-label uppercase text-muted">
+              <span>Client</span>
+              <span>Vault</span>
+              <span>Freelancer</span>
+            </div>
+          </div>
+          <div data-reveal className="flex flex-wrap gap-3">
+            <Link href={PROPOSAL_HREF} className={primary}>
+              Send a proposal
+            </Link>
+            <a href="#ch-1" className={ghost}>
+              See how it works
+            </a>
+          </div>
+          <div data-reveal className="flex flex-wrap items-center gap-3">
+            <NetworkTag network="devnet" />
+            <span className="text-label text-muted">Settles on Solana devnet</span>
+          </div>
+        </div>
+        <div data-reveal className="md:col-span-5">
+          <Mascot state="idle" className="mx-auto w-48 md:w-full md:max-w-80" />
+        </div>
+      </div>
+      <div aria-hidden data-runner-slot className="pointer-events-none absolute bottom-6 left-0 h-24 w-52">
+        <Runner className="h-24 w-auto" running={running} />
+      </div>
+      <div aria-hidden className="absolute inset-x-0 bottom-0 border-t border-line">
+        <Ruler id="tk-hero" className="block" />
+      </div>
+    </section>
+  );
+}
