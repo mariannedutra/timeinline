@@ -169,6 +169,7 @@ Design é critério dos juízes. A demo é julgada nos primeiros segundos.
 
 **Direção visual do produto:**
 - **Duas peças-herói:** o **cofre** (linha do tempo cliente → cofre → freelancer, com o adicional recusado se soltando da linha) e o **medidor de risco** do token (ponteiro e semáforo). Elas ocupam o centro da tela, não um canto.
+- **Cores de clipe são decoração, não destaque:** `clip-teal`, `clip-rose` e `clip-mango` (rótulos de clipe da timeline da landing) não contam como "cor de destaque". A regra abaixo, "uma cor de destaque forte, só onde há dinheiro se movendo", continua valendo: o ouro segue sendo a única cor de dinheiro, e as cores de clipe nunca marcam dinheiro, semáforo ou texto. (Esclarecimento da LT-39, **precisa da revisão da Marianne**. Detalhes em `docs/design-system.md`.)
 - **Animação só para estado real:** cada animação corresponde a uma mudança confirmada pelo servidor. Nunca animar "pago" antes do RPC confirmar.
 - **Uma cor de destaque forte, usada só onde há dinheiro se movendo.** Números grandes e legíveis: US$ 300, US$ 294, a taxa.
 - **Celular primeiro** (a demo também é vista no X ou no Discord), contraste AA, foco visível e `prefers-reduced-motion` respeitado.

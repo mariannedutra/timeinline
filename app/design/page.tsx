@@ -1,4 +1,5 @@
 import type { ReactNode } from "react";
+import { Bubble } from "@/components/ui/Bubble";
 import { Button } from "@/components/ui/Button";
 import { Mascot } from "@/components/ui/Mascot";
 import { Logo } from "@/components/ui/Logo";
@@ -19,6 +20,10 @@ const colors = [
   ["gold", "bg-gold", "#C9A45A", "#C9A45A"],
   ["gold-ink", "bg-gold-ink", "#7A5A12", "#D9B66C"],
   ["cream", "bg-cream", "#F3E6C4", "#F3E6C4"],
+  ["brand-dark", "bg-brand-dark", "#0C0A08", "#0C0A08"],
+  ["clip-teal", "bg-clip-teal", "#3FA7A0", "#3FA7A0"],
+  ["clip-rose", "bg-clip-rose", "#E06C8C", "#E06C8C"],
+  ["clip-mango", "bg-clip-mango", "#F08A3C", "#F08A3C"],
   ["ok", "bg-ok", "#1F9D55", "#3DD68C"],
   ["ok-ink", "bg-ok-ink", "#146C3A", "#3DD68C"],
   ["warn", "bg-warn", "#E8A317", "#F5B83D"],
@@ -46,7 +51,7 @@ const brand: [string, "light" | "dark"][] = [
 ];
 
 const signatures = [
-  ["We are the rats.", "hero, opening video, launch post"],
+  ["We are the rats.", "opening video, launch post (not the home hero)"],
   ["Be a rat. Be a king.", "create the first proposal"],
   ["Rats ship. Kings get paid.", "delivery and release"],
   ["No rug. Just rats.", "trust section, how the vault works"],
@@ -54,6 +59,15 @@ const signatures = [
   ["Ship the work. Claim the crown.", "freelancer steps"],
   ["Every rat has a long tail.", "footer, README, hackathon post"],
   ["From the sewer to the throne.", "product story, end of video"],
+];
+
+// [where, line, signature?]
+const kingLines = [
+  ["Hero", "Psst. Scroll down, I'll show you.", "no"],
+  ["Chapter 2, vault", "Mine now. Safe till you ship.", "no"],
+  ["Chapter 5, payment", "Rats ship. Kings get paid.", "signature"],
+  ["Home close", "Be a rat. Be a king.", "signature"],
+  ["/how-it-works#trust", "No rug. Just rats.", "signature"],
 ];
 
 // [moment, title, support line]
@@ -136,6 +150,16 @@ export default function DesignPage() {
             ))}
           </ul>
           <div className="grid gap-2">
+            <p className="text-label uppercase text-muted">King&apos;s lines (font-comic, one signature per screen)</p>
+            {kingLines.map(([where, line, sig]) => (
+              <div key={line} className="grid gap-1 border-b border-line py-3 md:grid-cols-[12rem_1fr_6rem]">
+                <p className="text-label uppercase text-muted">{where}</p>
+                <p className="font-comic text-title">{line}</p>
+                <p className="text-label uppercase text-muted">{sig}</p>
+              </div>
+            ))}
+          </div>
+          <div className="grid gap-2">
             {microcopy.map(([moment, title, line]) => (
               <div key={moment} className="grid gap-1 border-b border-line py-3 md:grid-cols-[12rem_1fr]">
                 <p className="text-label uppercase text-muted">{moment}</p>
@@ -171,6 +195,7 @@ export default function DesignPage() {
             ["text-title", "text-title font-medium", "Vault with a volatility margin"],
             ["text-body", "text-body", "The client pays in the token they hold. The freelancer gets USDC."],
             ["text-label", "text-label uppercase font-mono", "Devnet · tx 4kQ9…z7"],
+            ["font-comic (king's lines only)", "font-comic text-title", "Rats ship. Kings get paid."],
           ].map(([name, cls, sample]) => (
             <div key={name}>
               <p className="mb-1 text-label uppercase text-muted">{name}</p>
@@ -219,7 +244,35 @@ export default function DesignPage() {
         <LineDemo />
       </Section>
 
-      <Section n="11" label="MOTION">
+      <Section n="11" label="SPEECH BUBBLE">
+        <div className="flex flex-wrap items-end gap-10 pb-3">
+          <Bubble>Mine now. Safe till you ship.</Bubble>
+          <Mascot state="guarding" className="w-32" />
+        </div>
+        <p className="mt-6 max-w-xl text-body text-muted">
+          Cream fill, 3px ink outline, tail toward the mascot. It never tilts; it pops in with a spring. Only the king speaks in Luckiest Guy.
+        </p>
+      </Section>
+
+      <Section n="12" label="CLIP COLORS">
+        <div className="flex flex-col gap-3">
+          {(
+            [
+              ["bg-clip-teal", "Cut 1"],
+              ["bg-clip-rose", "Cut 2"],
+              ["bg-clip-mango", "Cut 3"],
+            ] as const
+          ).map(([bg, label], i) => (
+            <div key={label} className={`h-10 rounded-sm px-2 pt-1 font-mono text-label uppercase text-on-clip ${bg}`} style={{ width: `${90 - i * 20}%` }}>
+              <span className={`absolute`} hidden />
+              {label}
+            </div>
+          ))}
+        </div>
+        <p className="mt-6 max-w-xl text-body text-muted">Timeline decoration only: edge tracks, clip blocks, chapter markers, the scripted cursor. Never money, never a signal, never body text.</p>
+      </Section>
+
+      <Section n="13" label="MOTION">
         <div className="grid gap-2 font-mono text-body">
           {[...Object.entries(dur).map(([k, v]) => [`dur.${k}`, `${v} s`]), ...Object.entries(ease).map(([k, v]) => [`ease.${k}`, v])].map(
             ([k, v]) => (

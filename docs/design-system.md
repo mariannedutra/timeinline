@@ -49,13 +49,27 @@ Tokens em `app/globals.css`. Use as classes do Tailwind geradas por `@theme` (`b
 | `gold` | `#C9A45A` | `#C9A45A` | **só dinheiro em movimento ou confirmado**. Fundo ou traço, com `on-gold` em cima |
 | `on-gold` | `#0C0A08` | `#0C0A08` | texto sobre `gold` |
 | `gold-ink` | `#D9B66C` | `#7A5A12` | valor confirmado escrito como texto |
-| `cream` | `#F3E6C4` | `#F3E6C4` | só no mascote |
+| `cream` | `#F3E6C4` | `#F3E6C4` | mascote e balão de fala do rei (preenchimento do balão) |
+| `brand-dark` | `#0C0A08` | `#0C0A08` | contorno de 3 px e texto do balão; igual nos dois temas |
+| `clip-teal` | `#3FA7A0` | `#3FA7A0` | **só decoração de timeline** (ver "Cores de clipe") |
+| `clip-rose` | `#E06C8C` | `#E06C8C` | idem |
+| `clip-mango` | `#F08A3C` | `#F08A3C` | idem |
+| `on-clip` | `#0C0A08` | `#0C0A08` | texto sobre clipe é sempre escuro |
 | `ok` / `ok-ink` | `#3DD68C` / `#3DD68C` | `#1F9D55` / `#146C3A` | semáforo verde |
 | `warn` / `warn-ink` | `#F5B83D` / `#F5B83D` | `#E8A317` / `#8A5A00` | semáforo amarelo |
 | `risk` / `risk-ink` | `#FF6369` / `#FF6369` | `#E5484D` / `#B42318` | semáforo vermelho, adicional recusado |
 
 - O escuro é o padrão da marca e da demo. O claro segue `prefers-color-scheme: light` e precisa funcionar igual.
 - Variante sem `-ink` é preenchimento. Variante `-ink` é texto. Assim o contraste fica AA nos dois modos.
+### Cores de clipe (LT-39)
+
+`clip-teal`, `clip-rose` e `clip-mango` são **rótulos de clipe, como num editor de vídeo**. Não são cor de destaque e não competem com o ouro.
+
+- **Onde:** pistas decorativas nas bordas da landing, blocos de clipe dentro das janelas (proposta, editor, adicional), marcadores de capítulo no scrubber, ponto de cor do cursor e bolinhas da barra de título.
+- **Nunca:** em dinheiro, em semáforo (`ok`/`warn`/`risk` continuam sendo os únicos que significam estado), em texto corrido, em botão ou em link.
+- **Contraste:** são iguais nos dois temas. Texto sobre clipe usa `on-clip` (≥ 6:1). Como são decoração `aria-hidden`, sem informação, o contraste do bloco com o fundo claro (≈ 2,6:1 no teal) não entra na regra de componente de interface do AA.
+- Mudar um desses hex exige PR revisado pelos dois, como qualquer token.
+
 - Semáforo nunca depende só da cor: sempre bolinha + palavra (`Steady`, `Watch`, `Risky`).
 
 ## Tipografia
@@ -64,9 +78,11 @@ Tokens em `app/globals.css`. Use as classes do Tailwind geradas por `@theme` (`b
 |---|---|---|---|
 | Título e texto | Epilogue (variável) | `--font-sans` | `font-sans` (padrão do `body`) |
 | Números, rótulos, hash | JetBrains Mono | `--font-mono` | `font-mono tabular-nums` |
+| Fala do rei e frase-assinatura | Luckiest Guy (400) | `--font-comic` (vem de `--font-luckiest`, do `next/font`) | `font-comic` |
 
 - Títulos em peso 500, texto em 400, botões e rótulos em 500. Frase com só a primeira letra maiúscula.
 - Título grande com `tracking-[-0.045em]`.
+- `font-comic` **só** nos balões do rei e nas frases-assinatura de `docs/brand-voice.md`. Nunca em botão, rótulo, valor em dólar, erro ou texto corrido. No máximo uma assinatura por tela (um balão conta). Tamanho `text-title` ou `text-display`, `tracking-normal`, peso normal (a fonte só tem um).
 - Todo valor monetário usa `<Money>`: mono tabular, "$" menor, cor certa.
 
 | Token | Tamanho | Uso |
@@ -97,6 +113,7 @@ Tokens em `lib/motion.ts`. Use sempre esses nomes, nunca número solto.
 | `ease.out` | `power3.out` | entradas |
 | `ease.inOut` | `expo.inOut` | dinheiro viajando |
 | `ease.snap` | `back.out(1.6)` | carimbo de "confirmado", coroa do rei |
+| `ease.settle` | `elastic.out(1, 0.5)` | só na landing: janela assentando depois de arrastada (geleia) |
 
 **Regras:**
 1. **Só anima estado real.** Cada animação corresponde a uma resposta do servidor. Nunca animar "pago" antes do RPC confirmar (AGENTS.md, seção 5).
@@ -106,6 +123,10 @@ Tokens em `lib/motion.ts`. Use sempre esses nomes, nunca número solto.
 5. **Microinterações:** botão sobe 1 px no hover e afunda no clique; cartão com link sobe 2 px; sublinhado se desenha. Nada inclina.
 6. **`prefers-reduced-motion`:** todo GSAP passa por `gsap.matchMedia()`. Com redução ativa, só opacidade em `dur.fast`.
 7. Anime só `transform` e `opacity`. Em React use `useGSAP` de `@gsap/react`.
+
+## Balão de fala do rei
+
+`components/ui/Bubble.tsx`. Preenchimento `bg-cream`, contorno de 3 px em `brand-dark`, texto `brand-dark` em `font-comic`, cantos `rounded-lg`, rabinho (quadrado girado) apontando para o mascote. **Nunca inclina** ("nada inclina"): a entrada é um pop de escala com mola do anime.js (`createSpring`, ver `app/landing/bubble.ts`), a saída é um recuo curto. Sem sombra. Uma fala por mascote.
 
 ## Componentes base (`components/ui/`)
 
@@ -117,6 +138,7 @@ Tokens em `lib/motion.ts`. Use sempre esses nomes, nunca número solto.
 | `Money` | valor em $ ou token, mono tabular, `size="hero" \| "lg" \| "md"`, `tone="default" \| "gold" \| "muted"`, conta ao mudar. |
 | `Signal` | semáforo: `level="ok" \| "warn" \| "risk"`, bolinha + palavra. |
 | `NetworkTag` | rótulo mono `DEVNET` ou `MAINNET · READ ONLY`. |
+| `Bubble` | balão de fala do rei, `tail="bottom" \| "left"`. A única peça com `font-comic`. |
 | `MoneyLine` | a linha do dinheiro: cliente → cofre → freelancer, com `stage` controlando até onde o ouro pintou. Base do cofre da LT-18. |
 
 ## Acessibilidade e responsividade (não negociável)
@@ -138,9 +160,13 @@ Tokens em `lib/motion.ts`. Use sempre esses nomes, nunca número solto.
 
 ## Exceção da landing (LT-39)
 
-Só em `/`: a página é contada como uma timeline de edição de vídeo. Ficam permitidos (a) loops ociosos no hero (moeda percorrendo a linha, timecode, rato correndo), que pausam com a aba oculta ou o hero fora da tela, e (b) storytelling preso ao scroll (ScrollTrigger com pin no desktop, janelas arrastáveis com Draggable/Inertia, anime.js nos detalhes).
+Só em `/` (a página `/how-it-works` é calma, sem movimento pesado, e segue as regras gerais): a página é contada como uma timeline de edição de vídeo. Ficam permitidos (a) loops ociosos no hero (moeda percorrendo a linha, timecode, rato correndo), que pausam com a aba oculta ou o hero fora da tela, e (b) storytelling preso ao scroll (ScrollTrigger com pin no desktop, janelas arrastáveis com Draggable/Inertia, anime.js nos detalhes).
 
 - As telas do produto seguem a regra "só estado real anima" e o "Proibido" acima (sem loop decorativo).
 - `prefers-reduced-motion` continua parando tudo na landing: sem loop, sem pin, sem esconder conteúdo.
-- Ouro continua só onde há dinheiro se movendo (moeda, botão de depósito, $294, preenchimento da linha).
+- Ouro continua só onde há dinheiro se movendo (moeda, botão de depósito, $294, preenchimento da linha). As cores de clipe são decoração de timeline, não destaque (ver "Cores de clipe").
+- **Cursor roteirizado (desktop):** em cada capítulo, um cursor SVG (preenchimento `brand-dark`, contorno `cream`, etiqueta "King" em cor de clipe) entra pela borda direita, vira mão ao agarrar a barra de título, arrasta a janela de fora da coluna até o lugar e solta. A janela deforma em **geleia** (`skewX`, `scaleX`, `scaleY` pela velocidade do arrasto, origem na barra de título) e assenta com `ease.settle`. Tudo dentro da timeline do scroll (scrub), então rolar de volta desfaz. Mobile (< 768 px): a janela desliza com geleia menor e **sem cursor**. O usuário não arrasta nada.
+- **Pistas nas bordas (`aria-hidden`):** nas margens fora de `max-w-[1120px]` (≥ 1280 px: até 120 px, três pistas; 768 a 1279 px: 24 px, duas pistas; < 768 px: tira de 6 px), com trilhos finos, clipes coloridos de tamanhos variados, losangos de keyframe e uma linha de playhead. Deslizam com o scroll (scrub); a da direita corre ao contrário. Nunca ficam sob o conteúdo e não geram rolagem horizontal.
+- **Tudo aparece no scroll** (decisão do dono): texto é "cortado" (`clip-path` de `inset(0 100% 0 0)` até 0, como aparar um clipe, em escalonado) e chip ou tag aparece como keyframe (pop com `ease.snap`). Não é o fade-up genérico. O hero mantém só a entrada de carregamento. Movimento reduzido: tudo visível, sem cursor, sem pop.
+- **Balões do rei** entram com pop de mola (anime.js). **Hero sem número grande:** a landing é para leigos e o $294 grande fica no capítulo 5; a regra "números são o herói" vale nas telas do produto.
 - Esta mudança de regra precisa da revisão da Marianne antes do merge.
