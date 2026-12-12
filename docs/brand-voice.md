@@ -54,10 +54,15 @@ O rei fala em balão, curto, sem gíria de cripto. Cada balão aparece uma vez, 
 | Onde | Fala | Assinatura? |
 |---|---|---|
 | Hero | **Psst. Scroll down, I'll show you.** | não (substitui o eyebrow "We are the rats." no hero da home) |
+| Capítulo 1, preço | **Name your price. I'll hold it.** | não |
 | Capítulo 2, cofre | **Mine now. Safe till you ship.** | não |
+| Capítulo 3, cortes | **Snip, snip. Your money's still safe.** | não |
+| Capítulo 4, extra | **Extra cut? Extra price.** | não |
 | Capítulo 5, pagamento | **Rats ship. Kings get paid.** | sim |
 | Fecho da home | **Be a rat. Be a king.** (título em `font-comic`) | sim |
 | `/how-it-works#trust` | **No rug. Just rats.** (em `font-comic`) | sim |
+
+Quando o rei cochila no capítulo 2 (8 s sem entrada), não há balão: só um "zzz" subindo, sem texto de fala. Qualquer entrada o acorda.
 
 A assinatura do rodapé ("Every rat has a long tail.") continua em fonte normal e não entra na conta, para poder dividir a tela com o fecho.
 

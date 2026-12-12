@@ -269,7 +269,7 @@ export default function DesignPage() {
             </div>
           ))}
         </div>
-        <p className="mt-6 max-w-xl text-body text-muted">Timeline decoration only: edge tracks, clip blocks, chapter markers, the scripted cursor. Never money, never a signal, never body text.</p>
+        <p className="mt-6 max-w-xl text-body text-muted">Timeline decoration only: edge tracks, clip blocks, chapter markers, the scripted cursor. Icons are MingCute only (Icon.tsx), never Lucide, Heroicons or Font Awesome. Never money, never a signal, never body text.</p>
       </Section>
 
       <Section n="13" label="MOTION">

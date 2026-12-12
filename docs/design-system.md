@@ -151,22 +151,33 @@ Tokens em `lib/motion.ts`. Use sempre esses nomes, nunca número solto.
 
 ## Proibido
 
-- Gradiente de fundo, glassmorphism, glow, roxo/azul "cripto".
+- Gradiente de fundo, glassmorphism, glow, roxo/azul "cripto" (única exceção: o halo dourado e as camadas de pistas do hero, ver "Exceção da landing").
 - `gold` na interface em algo que não seja dinheiro se movendo ou confirmado.
 - Mascote inteiro como logo, ou logo deformada.
-- Emoji como ícone.
+- Emoji como ícone. A biblioteca de ícones é só MingCute (`components/ui/Icon.tsx`); Lucide, Heroicons e Font Awesome não.
 - Hex, duração ou curva soltos no código fora dos tokens.
-- Animação decorativa em loop.
+- Animação decorativa em loop (a landing tem exceção, ver acima).
 
 ## Exceção da landing (LT-39)
 
-Só em `/` (a página `/how-it-works` é calma, sem movimento pesado, e segue as regras gerais): a página é contada como uma timeline de edição de vídeo. Ficam permitidos (a) loops ociosos no hero (moeda percorrendo a linha, timecode, rato correndo), que pausam com a aba oculta ou o hero fora da tela, e (b) storytelling preso ao scroll (ScrollTrigger com pin no desktop, janelas arrastáveis com Draggable/Inertia, anime.js nos detalhes).
+Só em `/` (a página `/how-it-works` é calma, sem movimento pesado, e segue as regras gerais): a página é contada como uma timeline de edição de vídeo. Ficam permitidos (a) loops ociosos no hero (moeda percorrendo a linha, timecode, rato correndo, camadas de pistas), que pausam com a aba oculta ou o hero fora da tela, e (b) storytelling preso ao scroll (ScrollTrigger com pin no desktop, cursor roteirizado, anime.js nos detalhes).
 
 - As telas do produto seguem a regra "só estado real anima" e o "Proibido" acima (sem loop decorativo).
-- `prefers-reduced-motion` continua parando tudo na landing: sem loop, sem pin, sem esconder conteúdo.
-- Ouro continua só onde há dinheiro se movendo (moeda, botão de depósito, $294, preenchimento da linha). As cores de clipe são decoração de timeline, não destaque (ver "Cores de clipe").
-- **Cursor roteirizado (desktop):** em cada capítulo, um cursor SVG (preenchimento `brand-dark`, contorno `cream`, etiqueta "King" em cor de clipe) entra pela borda direita, vira mão ao agarrar a barra de título, arrasta a janela de fora da coluna até o lugar e solta. A janela deforma em **geleia** (`skewX`, `scaleX`, `scaleY` pela velocidade do arrasto, origem na barra de título) e assenta com `ease.settle`. Tudo dentro da timeline do scroll (scrub), então rolar de volta desfaz. Mobile (< 768 px): a janela desliza com geleia menor e **sem cursor**. O usuário não arrasta nada.
-- **Pistas nas bordas (`aria-hidden`):** nas margens fora de `max-w-[1120px]` (≥ 1280 px: até 120 px, três pistas; 768 a 1279 px: 24 px, duas pistas; < 768 px: tira de 6 px), com trilhos finos, clipes coloridos de tamanhos variados, losangos de keyframe e uma linha de playhead. Deslizam com o scroll (scrub); a da direita corre ao contrário. Nunca ficam sob o conteúdo e não geram rolagem horizontal.
-- **Tudo aparece no scroll** (decisão do dono): texto é "cortado" (`clip-path` de `inset(0 100% 0 0)` até 0, como aparar um clipe, em escalonado) e chip ou tag aparece como keyframe (pop com `ease.snap`). Não é o fade-up genérico. O hero mantém só a entrada de carregamento. Movimento reduzido: tudo visível, sem cursor, sem pop.
-- **Balões do rei** entram com pop de mola (anime.js). **Hero sem número grande:** a landing é para leigos e o $294 grande fica no capítulo 5; a regra "números são o herói" vale nas telas do produto.
+- `prefers-reduced-motion` continua parando tudo na landing: sem loop, sem pin, sem esconder conteúdo. Cada animação vive em `gsap.matchMedia()` com `FULL`/`REDUCED` de `lib/motion.ts`, e o estado final estático é o markup padrão.
+- Ouro continua só onde há dinheiro se movendo (moeda, moedas do cofre, o $300 do cofre, o $294, as coroas da chuva). As cores de clipe são decoração de timeline, não destaque (ver "Cores de clipe").
+- **Ícones: MingCute** (Apache-2.0), pelo `components/ui/Icon.tsx`. Só os ícones usados entram no bundle: `scripts/build-icons.mts` (`pnpm icons`) gera `components/ui/icons.ts` a partir de `@iconify-json/mingcute`, sem busca em rede na execução. Lucide, Heroicons e Font Awesome **não** são usados. Ícone só onde informa (check do "Deal", tesoura nos cortes, X da recusa, download da exportação), nunca como enfeite.
+- **Cursor roteirizado (desktop, só nos capítulos 3 e 5):** cursor SVG (preenchimento `brand-dark`, contorno `cream`, etiqueta "King" em cor de clipe) entra pela direita, vira mão ao agarrar a barra de título e arrasta a janela até o lugar. A janela deforma em **geleia** (`skewX`, `scaleX`, `scaleY` pela velocidade do arrasto). O usuário não arrasta nada. Mobile (< 768 px): sem cursor e sem arrasto, a janela já está no lugar.
+- **Regras de tempo do scrub:** o arrasto começa quando o texto do capítulo começa a entrar (`start: "top 80%"`), com `scrub: 1` (`scrubDrag`, nunca acima de 1,2). O gatilho termina antes do fim do pin (0,8 tela mais 40% do pin); o arrasto acaba em ~85% desse trecho e o resto é pausa de leitura. Pins usam `anticipatePin: 1`. No mobile os pins são mais curtos (matchMedia).
+- **Uma composição por capítulo** (o tema de edição, a régua e o playhead do scrubber ficam):
+  1. *You agree on a price:* chat dividido, "You" de um lado e o editor do outro, mensagens entrando em escalonado com o scroll e o carimbo "Deal". Sem pin.
+  2. *The money waits in the vault:* rei gigante sobre o cofre, pin com 3 passos (moedas caem com squash e o cofre afunda 4 px; a porta fecha; a chave gira) e um "$300" que sobe junto, com "+ a safety margin" (o cofre guarda $300 mais a margem, nunca "$294 reservado"). O rei espia por trás do cofre (clipPath + y) e pisca; após 8 s sem entrada ele cochila (olho fechado e "z" subindo) e qualquer entrada o acorda.
+  3. *The editor makes the cuts:* tira de filme horizontal; o scroll vertical move o `x` da tira com o playhead fixo no centro e o corredor atrás dele. O cursor arrasta a janela (uso 1 de 2).
+  4. *Extra requests get their own price:* sem pin. "+$70" gigante (~60% da largura da tela) e um clipe rosa que se descola da timeline com física simples (rotação e queda).
+  5. *Approve, and the editor gets paid:* barra "Rendering" presa ao scroll. Aos 100% dispara um momento normal (sem scrub): carimbo "PAID" (escala 2→1 com rotação), tremida de tela (`x`) e ~20 coroas pequenas caindo (`power1.in`, somem). Mostra "Editor gets $294" e "Fee: $6 (2%)". O cursor arrasta a janela de exportação (uso 2 de 2).
+- **Carimbo PAID e chuva de coroas são encenação da demo, só na landing.** No produto, "paid" só anima depois que o RPC confirma.
+- **Hero com camadas (exceção a "sem glow"; precisa da revisão da Marianne):** três camadas de pistas finas (linhas com marcas e clipes em cor de clipe e baixa opacidade) com parallax lento em velocidades diferentes, em loop ocioso (o hero nunca para sozinho, para o monitor de feira) e pausadas com `document.hidden` ou hero fora da tela. Mais **um** halo radial dourado baixo, só atrás da moeda e do cofre do hero, com uma sombra suave embaixo. Nada de grão nem de gradiente geral de fundo. O resto da interface continua sem sombra e sem glow.
+- **Pistas nas bordas (`aria-hidden`):** nas margens fora de `max-w-[1120px]` (≥ 1280 px: até 120 px, três pistas; 768 a 1279 px: 24 px, duas pistas; < 768 px: tira de 6 px), com clipes coloridos, losangos de keyframe e uma linha de playhead. Deslizam com o scroll; a da direita corre ao contrário. Nunca ficam sob o conteúdo.
+- **Tudo aparece no scroll** (decisão do dono): texto é "cortado" (`clip-path` de `inset(0 100% 0 0)` até 0, em escalonado) e chip ou tag aparece como keyframe (pop com `ease.snap`). Não é o fade-up genérico. O hero mantém só a entrada de carregamento. Movimento reduzido: tudo visível, sem cursor, sem pop.
+- **Balões do rei** entram com pop de mola (anime.js). **Hero sem número grande:** a landing é para leigos; os números grandes ($300, +$70, $294) ficam nos capítulos.
 - Esta mudança de regra precisa da revisão da Marianne antes do merge.
+
