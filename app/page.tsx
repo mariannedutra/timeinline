@@ -3,7 +3,6 @@ import Link from "next/link";
 import { Logo } from "@/components/ui/Logo";
 import { Mascot } from "@/components/ui/Mascot";
 import { ChapterAddon, ChapterAsk, ChapterCrown, ChapterCut, ChapterVault } from "./landing/Chapters";
-import { EdgeTracks } from "./landing/EdgeTracks";
 import { Faq } from "./landing/Faq";
 import { Hero } from "./landing/Hero";
 import { Reveals } from "./landing/Reveals";
@@ -21,7 +20,6 @@ export const metadata: Metadata = {
 export default function Home() {
   return (
     <main>
-      <EdgeTracks />
       <Scrubber />
       <Hero />
       <ChapterAsk />
