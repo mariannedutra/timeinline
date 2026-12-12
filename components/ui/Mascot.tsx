@@ -23,6 +23,7 @@ export function Mascot({ state = "idle", className = "" }: { state?: MascotState
   const svg = useRef<SVGSVGElement>(null);
   const body = useRef<SVGGElement>(null);
   const lid = useRef<SVGGElement>(null);
+  const glint = useRef<SVGCircleElement>(null);
   const first = useRef(true);
   const id = useId();
 
@@ -46,20 +47,38 @@ export function Mascot({ state = "idle", className = "" }: { state?: MascotState
   useGSAP(
     () => {
       gsap.set(body.current, { svgOrigin: `315 ${PAWS}` });
-      // Only reacts to state changes; mount does not animate.
-      if (first.current) {
-        first.current = false;
-        return;
-      }
       const mm = gsap.matchMedia();
       mm.add(FULL, () => {
-        if (state === "guarding") hop(1.03).add(blink(), "<");
-        if (state === "releasing") hop(1.07).add(blink(2), "<");
-        if (state === "refusing") {
-          // Lean side to side from the paws: a skew keeps the paw line still.
-          const k = [-4, 3.5, -2, 1, 0].map((skewX) => ({ skewX, duration: dur.fast / 2, ease: ease.out }));
-          gsap.to(body.current, { keyframes: k });
+        // Eye follow: the highlight slides up to 5 viewBox units toward the pointer.
+        const gx = gsap.quickTo(glint.current, "x", { duration: dur.base, ease: ease.out });
+        const gy = gsap.quickTo(glint.current, "y", { duration: dur.base, ease: ease.out });
+        const look = (e: PointerEvent) => {
+          const r = svg.current?.getBoundingClientRect();
+          if (!r) return;
+          const dx = e.clientX - (r.left + (296 / 630) * r.width);
+          const dy = e.clientY - (r.top + (202 / 910) * r.height);
+          const d = Math.hypot(dx, dy) || 1;
+          const k = (5 * Math.min(d / 200, 1)) / d;
+          gx(dx * k);
+          gy(dy * k);
+        };
+        window.addEventListener("pointermove", look);
+        window.addEventListener("pointerdown", look);
+        // Mount does not animate the state reactions.
+        if (!first.current) {
+          if (state === "guarding") hop(1.03).add(blink(), "<");
+          if (state === "releasing") hop(1.07).add(blink(2), "<");
+          if (state === "refusing") {
+            // Lean side to side from the paws: a skew keeps the paw line still.
+            const k = [-4, 3.5, -2, 1, 0].map((skewX) => ({ skewX, duration: dur.fast / 2, ease: ease.out }));
+            gsap.to(body.current, { keyframes: k });
+          }
         }
+        first.current = false;
+        return () => {
+          window.removeEventListener("pointermove", look);
+          window.removeEventListener("pointerdown", look);
+        };
       });
       return () => mm.revert();
     },
@@ -100,6 +119,9 @@ export function Mascot({ state = "idle", className = "" }: { state?: MascotState
       <g clipPath={`url(#${id}top)`}>
         <g ref={body}>
           <use href={`#${id}art`} />
+          {/* The art bakes the highlight into the cream path: cover it, then draw a movable one. */}
+          <circle fill="var(--brand-dark)" cx="296" cy="202" r="6" />
+          <circle ref={glint} className="fill-cream" cx="296" cy="202" r="4" />
           <g ref={lid} opacity="0">
             <ellipse className="fill-gold" cx="295" cy="207" rx="22" ry="19" />
             <path d="M274 213 Q295 224 316 211" fill="none" stroke="var(--brand-dark)" strokeWidth="5" strokeLinecap="round" />
