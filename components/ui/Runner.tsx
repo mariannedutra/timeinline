@@ -6,7 +6,7 @@ import { useGSAP } from "@gsap/react";
 import { FULL, REDUCED } from "@/lib/motion";
 import { frames, RUNNER_VIEWBOX } from "./runnerPaths";
 
-const CYCLE = 0.55; // seconds per full gallop
+const CYCLE = 0.6; // seconds per full gallop
 
 export function Runner({ className = "", running = true }: { className?: string; running?: boolean }) {
   const svg = useRef<SVGSVGElement>(null);

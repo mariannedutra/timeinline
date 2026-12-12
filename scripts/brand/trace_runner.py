@@ -74,8 +74,10 @@ def up(m):
     f = ndi.zoom(m.astype(float), K, order=1)
     return ndi.gaussian_filter(f, K * 1.2) > 0.5
 
+DROP: set[int] = set()  # os 6 quadros completam o galope; tirar quadros deixa só 2 poses alternando
 frames = []
-for cx, s in zip(anchors, boxes):
+for i, (cx, s) in enumerate(zip(anchors, boxes)):
+    if i in DROP: continue
     x0 = int(round(cx - half))
     canvas_op = np.zeros((H, W), bool); canvas_c = np.zeros((H, W), int)
     xa, xb = max(x0, 0), min(x0 + W, a.shape[1])
