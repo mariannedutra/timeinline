@@ -42,7 +42,7 @@ export function Intro() {
 
   return (
     <div ref={root} aria-hidden className="intro fixed inset-0 z-[60] flex-col items-center justify-center gap-6 bg-paper">
-      <div data-lockup className="relative h-14 md:h-24" style={{ aspectRatio: "477 / 100" }}>
+      <div data-lockup className="relative h-[min(18vw,5.5rem)] md:h-[min(11vw,11rem)]" style={{ aspectRatio: "477 / 100" }}>
         {/* wordmark: the box clips at the symbol's edge, the logo slides inside it, so the name comes out from behind the symbol */}
         <div className="absolute inset-0" style={{ clipPath: `inset(-10% -10% -10% ${SPLIT}%)` }}>
           <div data-word className="h-full">
@@ -53,7 +53,7 @@ export function Intro() {
           <Logo variant="horizontal" className="h-full w-auto" />
         </div>
       </div>
-      <p data-tc className="font-mono text-label tabular-nums text-muted">00:00:00:00</p>
+      <p data-tc className="font-mono text-label tabular-nums text-muted md:text-body">00:00:00:00</p>
     </div>
   );
 }
