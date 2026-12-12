@@ -91,7 +91,7 @@ export function ChapterVault() {
     // step 1: coins drop, squash on impact, the vault sinks
     coins.forEach((coin, i) => {
       const t = 0.02 + i * 0.1;
-      tl.fromTo(coin, { y: -(COINS[i].land + 130) }, { y: 0, duration: 0.09, ease: ease.drop }, t)
+      tl.fromTo(coin, { y: -(COINS[i].land + 180) }, { y: 0, duration: 0.09, ease: ease.drop }, t)
         .fromTo(coin, { scaleY: 1 }, { scaleY: 1.3, duration: 0.09 }, t)
         .to(coin, { scaleY: 0.7, duration: 0.015 }, t + 0.09)
         .to(coin, { scaleY: 1, duration: 0.03 }, t + 0.105)
@@ -143,10 +143,10 @@ export function ChapterVault() {
           </div>
         </div>
         <div className="relative order-1 flex flex-col items-center md:order-2 md:col-span-7">
-          <div className="mb-4 md:absolute md:left-0 md:top-[6%] md:z-10 md:mb-0">
+          <div className="mb-4 md:absolute md:-left-12 md:top-0 md:z-10 md:mb-0">
             <Bubble>Mine now. Safe till you ship.</Bubble>
           </div>
-          <VaultScene className="h-[44svh] w-auto md:h-[72svh]" />
+          <VaultScene className="h-[30svh] w-auto md:h-[72svh]" />
         </div>
       </div>
     </Chapter>
@@ -195,17 +195,17 @@ export function ChapterCut() {
                 <Ruler id="tk-cut" className="absolute inset-x-0 top-0" />
                 <div className="mt-3 flex gap-2">
                   {clips.map(([label, tone], i) => (
-                    <div key={label} className={`relative h-24 w-[62vw] shrink-0 overflow-hidden rounded-sm md:w-[26vw] md:max-w-[22rem] ${tone}`}>
+                    <div key={label} className={`relative h-32 w-[62vw] shrink-0 overflow-hidden rounded-sm md:w-[26vw] md:max-w-[22rem] ${tone}`}>
                       <span className={`absolute inset-x-0 bottom-0 h-8 ${thumbs}`} />
                       <span className="absolute left-2 top-1.5 font-mono text-label uppercase text-on-clip">{label}</span>
                       {i > 0 && <Icon name="scissors" className="absolute -left-0.5 top-8 size-5 text-on-clip" />}
                     </div>
                   ))}
-                  <div className="flex h-24 w-[40vw] shrink-0 items-center justify-center rounded-sm border border-dashed border-muted font-mono text-label uppercase text-muted md:w-[18vw]">
+                  <div className="flex h-32 w-[40vw] shrink-0 items-center justify-center rounded-sm border border-dashed border-muted font-mono text-label uppercase text-muted md:w-[18vw]">
                     Ready to review
                   </div>
                 </div>
-                <div className="h-12 w-full bg-[repeating-linear-gradient(90deg,var(--muted)_0_3px,transparent_3px_9px)] opacity-40" />
+                <div className="h-20 w-full bg-[repeating-linear-gradient(90deg,var(--muted)_0_3px,transparent_3px_9px)] opacity-40" />
               </div>
               <div aria-hidden className="pointer-events-none absolute inset-y-0 left-1/2 z-20 w-px bg-ink">
                 <span className="absolute -left-[5px] top-0 h-2.5 w-[11px] bg-ink [clip-path:polygon(0_0,100%_0,50%_100%)]" />
@@ -253,7 +253,7 @@ export function ChapterAddon() {
             <Mascot state={state} className="w-20 shrink-0 md:w-28" />
           </div>
         </div>
-        <p aria-hidden data-big className="relative w-fit text-[26vw] font-medium leading-[0.85] tracking-[-0.06em] text-ink">
+        <p aria-hidden data-big className="relative w-fit text-[30vw] font-medium leading-[0.85] tracking-[-0.06em] text-ink">
           +$70
           <span data-strike className="absolute inset-x-0 top-[52%] h-[0.05em] origin-left bg-risk" />
         </p>
