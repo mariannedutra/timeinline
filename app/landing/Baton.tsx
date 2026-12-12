@@ -44,7 +44,8 @@ const smooth = (p: number) => p * p * (3 - 2 * p);
 const mix = gsap.utils.interpolate;
 // gsap's interpolate() treats hex strings as text, so blend colors by channel.
 const blend = (a: string, b: string, t: number) => {
-  const [x, y] = [a, b].map((c) => gsap.utils.splitColor(c, true));
+  // splitColor gives [r,g,b] for opaque colors, [r,g,b,a] only for rgba: default alpha to 1
+  const [x, y] = [a, b].map((c) => [...gsap.utils.splitColor(c), 1].slice(0, 4) as number[]);
   const [r, g, bl, al] = x.map((v, i) => v + (y[i] - v) * t);
   return `rgba(${Math.round(r)},${Math.round(g)},${Math.round(bl)},${al.toFixed(3)})`;
 };

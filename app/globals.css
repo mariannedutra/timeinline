@@ -8,6 +8,7 @@
   --line: #2b2620;
   --gold: #c9a45a;
   --gold-ink: #d9b66c;
+  --lamp: #f2c98b;
   --ok: #3dd68c;
   --ok-ink: #3dd68c;
   --warn: #f5b83d;
@@ -26,6 +27,7 @@
     --muted: #6b6253;
     --line: #e2d9c6;
     --gold-ink: #7a5a12;
+    --lamp: #e0a24a;
     --ok: #1f9d55;
     --ok-ink: #146c3a;
     --warn: #e8a317;
@@ -35,7 +37,7 @@
   }
 }
 
-@theme inline {
+@theme inline static {
   --color-paper: var(--paper);
   --color-surface: var(--surface);
   --color-ink: var(--ink);
@@ -43,6 +45,7 @@
   --color-line: var(--line);
   --color-gold: var(--gold);
   --color-gold-ink: var(--gold-ink);
+  --color-lamp: var(--lamp); /* luz de poste na landing: nunca dinheiro */
   --color-on-gold: #0c0a08; /* texto sobre gold é sempre escuro */
   --color-cream: #f3e6c4; /* mascote e balão de fala do rei */
   --color-brand-dark: var(--brand-dark); /* contorno e texto do balão: igual nos dois temas */
@@ -60,7 +63,7 @@
 
   --font-sans: var(--font-epilogue), system-ui, sans-serif;
   --font-mono: var(--font-jetbrains), ui-monospace, monospace;
-  --font-comic: var(--font-luckiest), Impact, sans-serif;
+  --font-comic: var(--font-sedgwick), Impact, sans-serif;
 
   --text-money: clamp(3.5rem, 14vw, 7.5rem);
   --text-money--line-height: 1;
@@ -108,4 +111,36 @@ body {
     transition-duration: 0s !important;
     animation-duration: 0s !important;
   }
+}
+
+/* Cenário "rua de Nova York à noite" da landing (Street.tsx). Decoração: baixo contraste, sem borda dura. */
+.street-fade {
+  mask-image: radial-gradient(ellipse 75% 70% at 50% 50%, black 20%, transparent 100%);
+}
+.street-wall {
+  background: var(--line);
+  mask-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='64' height='56'%3E%3Cpath d='M0 .5H64M0 28.5H64M.5 0V28M32.5 28V56' stroke='black' fill='none'/%3E%3C/svg%3E");
+}
+.street-lamp-l {
+  --lx: 0%;
+  --la: 118deg;
+}
+.street-lamp-r {
+  --lx: 100%;
+  --la: 186deg;
+}
+.street-lamp {
+  --ly: 18%;
+  background:
+    conic-gradient(from var(--la) at var(--lx) var(--ly), transparent 0deg, color-mix(in oklab, var(--lamp) 14%, transparent) 28deg, transparent 56deg, transparent 360deg),
+    radial-gradient(ellipse 45% 10% at var(--lx) 92%, color-mix(in oklab, var(--lamp) 10%, transparent), transparent);
+  mask-image: radial-gradient(ellipse 80% 100% at var(--lx) var(--ly), black 30%, transparent);
+}
+.street-grain {
+  opacity: 0.05;
+  mix-blend-mode: overlay;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.8' numOctaves='2' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+}
+.street-vignette {
+  background: radial-gradient(ellipse 120% 100% at 50% 50%, transparent 60%, color-mix(in oklab, var(--brand-dark) 35%, transparent));
 }

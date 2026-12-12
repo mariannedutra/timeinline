@@ -3,9 +3,10 @@
 import { useRef, type ReactNode } from "react";
 import { useGSAP } from "@gsap/react";
 import { ease, FULL, scrub, scrubDrag } from "@/lib/motion";
-import { hideBubble, popBubble } from "./bubble";
+import { hideBubble, popBubble, showBubble } from "./bubble";
 import { Cursor } from "./Cursor";
 import { gsap } from "./gsap";
+import { Street, streetMotion } from "./Street";
 
 // Timeline positions and durations are fractions of the scroll range (the master timeline has length 1), not seconds.
 export type Ctx = {
@@ -28,8 +29,7 @@ export function speak(c: Ctx, at: number) {
   hideBubble(b);
   c.on((p) => popBubble(b, p > at));
   return () => {
-    b.dataset.on = "1";
-    gsap.set(b, { scale: 1 });
+    showBubble(b);
   };
 }
 
@@ -59,8 +59,16 @@ export function ChapterHead({ n, h2, hop = false, children, className = "" }: { 
         <span aria-hidden data-hop={hop ? `in-${n}` : undefined} className={`h-3.5 w-6 rounded-sm ${CHIPS[n - 1]}`} />
         Clip {String(n).padStart(2, "0")} · 00:00:{String(n).padStart(2, "0")}:00
       </p>
-      <h2 data-cut className="text-title font-medium">
-        {h2}
+      <h2 className="text-title font-medium">
+        <span className="sr-only">{h2}</span>
+        <span aria-hidden>
+          {h2.split(" ").map((w, i) => (
+            <span key={i} data-word>
+              {i ? " " : ""}
+              {w}
+            </span>
+          ))}
+        </span>
       </h2>
       {children}
     </div>
@@ -157,7 +165,22 @@ export function Chapter({
             .to(cursor, { x: 70, y: 130, opacity: 0, duration: 0.1, ease: ease.out }, 0.85)
             .set({}, {}, 1);
         }
-        return cleanup;
+
+        // Title words light up in sequence while the heading enters.
+        const words = q("[data-word]");
+        if (words.length)
+          gsap.fromTo(words, { opacity: 0.22 }, { opacity: 1, ease: "none", duration: 1, stagger: 0.5, scrollTrigger: { trigger: words[0].parentElement, start: "top 85%", end: "top 45%", scrub: true } });
+
+        // Pinned chapters move inside their pin-spacer, so scroll math uses it instead of the section.
+        const box = len ? section.parentElement! : section;
+        const off = streetMotion(section, box);
+        // Overlap hand-off (desktop): the content shrinks and dims as the chapter leaves; the section itself is never transformed (pins).
+        if (desktop)
+          gsap
+            .timeline({ defaults: { ease: "none" }, scrollTrigger: { trigger: box, start: "bottom bottom", end: "bottom top", scrub: true } })
+            .to(q("[data-content]"), { scale: 0.94, opacity: 0.55 }, 0)
+            .to(q("[data-shade]"), { opacity: 0.35 }, 0);
+        return () => (off(), cleanup?.());
       });
     },
     { scope: ref },
@@ -165,10 +188,14 @@ export function Chapter({
 
   return (
     <section ref={ref} id={`ch-${n}`} className={`relative min-h-svh overflow-x-clip ${n % 2 === 0 ? "bg-surface" : ""} ${className}`}>
+      <Street n={n} />
       <span aria-hidden data-edit className="pointer-events-none absolute inset-x-0 top-0 h-px bg-line" />
       <span aria-hidden data-edit-dot className="pointer-events-none absolute -top-1.5 left-5 size-3 bg-ink [clip-path:polygon(50%_0,100%_50%,50%_100%,0_50%)] md:left-8" />
       <p className="sr-only">{summary}</p>
-      {children}
+      <div data-content className="relative">
+        {children}
+      </div>
+      {n > 1 && <span aria-hidden className="pointer-events-none absolute inset-x-0 bottom-full hidden h-20 bg-gradient-to-t from-brand-dark/40 to-transparent md:block" />}
     </section>
   );
 }
