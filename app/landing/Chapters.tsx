@@ -2,119 +2,138 @@
 
 import { useState } from "react";
 import Link from "next/link";
-import { animate, stagger, utils } from "animejs";
 import { Bubble } from "@/components/ui/Bubble";
+import { Icon } from "@/components/ui/Icon";
 import { Mascot } from "@/components/ui/Mascot";
-import { Money } from "@/components/ui/Money";
 import { NetworkTag } from "@/components/ui/NetworkTag";
-import { Signal } from "@/components/ui/Signal";
-import { dur, ease, ms } from "@/lib/motion";
-import { hideBubble, popBubble } from "./bubble";
-import { Chapter, countTo, type Build } from "./Chapter";
+import { Runner } from "@/components/ui/Runner";
+import { ease } from "@/lib/motion";
+import { Chapter, ChapterHead, countTo, Draggable, speak, type Build } from "./Chapter";
+import { gsap } from "./gsap";
+import { napWhenIdle } from "./nap";
 import { Ruler } from "./Ruler";
-import { card, mono } from "./styles";
+import { mono, wrap } from "./styles";
+import { VaultScene, COINS } from "./VaultScene";
 import { AppWindow } from "./Window";
 
-const row = "flex items-baseline justify-between gap-4";
 const body = "text-body text-muted";
-const thumbs = "bg-[repeating-linear-gradient(90deg,var(--brand-dark)_0_2px,transparent_2px_16px)] opacity-25";
-const clipTones = ["bg-clip-teal", "bg-clip-rose", "bg-clip-mango"];
 const linkCls = "inline-flex min-h-11 items-center text-body underline underline-offset-4";
-const track = "w-9 shrink-0 font-mono text-label text-muted";
+const thumbs = "bg-[repeating-linear-gradient(90deg,var(--brand-dark)_0_2px,transparent_2px_16px)] opacity-25";
+const msg = "flex max-w-sm flex-col gap-1 rounded-lg border px-4 py-3";
 
-/* 01 ------------------------------------------------------------------ */
+/* 01 · split chat -------------------------------------------------------- */
 export function ChapterAsk() {
-  const build: Build = (tl, q) => {
-    tl.from(q("[data-seg]"), { scaleX: 0, transformOrigin: "left center", duration: 0.1, stagger: 0.05, ease: ease.out }, 0)
-      .from(q("[data-row]"), { opacity: 0, x: -16, duration: 0.12, stagger: 0.1, ease: ease.out }, 0)
-      .from(q("[data-chip]"), { opacity: 0, scale: 0.9, duration: 0.1, stagger: 0.05, ease: ease.snap }, 0.5)
-      .from(q("[data-deposit]"), { opacity: 0, y: 12, duration: 0.15, ease: ease.snap }, 0.8);
-    countTo(tl, q("[data-total]")[0], 300, 0.4, 0.3);
+  const build: Build = (c) => {
+    c.tl
+      .from(c.q("[data-who]"), { opacity: 0, duration: 0.1 }, 0)
+      .from(c.q("[data-msg]"), { opacity: 0, y: 28, scale: 0.94, duration: 0.14, stagger: 0.2, ease: ease.out }, 0.05)
+      .from(c.q("[data-stamp]"), { scale: 2.2, rotation: -20, opacity: 0, duration: 0.1, ease: ease.drop }, 0.68);
+    return speak(c, 0.85);
   };
   return (
     <Chapter
       n={1}
-      h2="You agree on a price"
-      text={
-        <p data-cut className={body}>
-          Pick your editor, agree on three cuts, and pay with the crypto you already have.
-        </p>
-      }
-      summary="Proposal window: three cuts at $90.00 each and a $30.00 clip selection, $300.00 total, due Dec 15, one revision. Token chips: SOL, KMNO, USDC."
       build={build}
+      summary="A chat between you and the editor. You: Can you cut my video? Editor: 3 cuts, $90 each, plus $30 for the edit. $300 total. You: Sounds good. Deal. The Rat King says: Name your price. I'll hold it."
     >
-      <AppWindow title="Proposal · Three cuts">
-        <div className="flex flex-1 flex-col justify-between gap-6 p-5 md:p-8">
-          <dl className="flex flex-col gap-3">
-            {[1, 2, 3].map((n) => (
-              <div key={n} data-row className={row}>
-                <dt className="text-body">Cut {n}</dt>
-                <dd className={`${mono} text-body`}>$90.00</dd>
-              </div>
-            ))}
-            <div data-row className={row}>
-              <dt className="text-body">Clip selection</dt>
-              <dd className={`${mono} text-body`}>$30.00</dd>
+      <div className={`${wrap} flex min-h-svh flex-col justify-center gap-10 py-16`}>
+        <ChapterHead n={1} h2="You agree on a price" className="md:max-w-xl">
+          <p data-cut className={body}>
+            Pick your editor, agree on three cuts, and pay with the crypto you already have.
+          </p>
+        </ChapterHead>
+        <div aria-hidden className="relative grid gap-4 md:grid-cols-2 md:gap-x-28 md:gap-y-6">
+          <span className="absolute inset-y-0 left-1/2 hidden w-px bg-line md:block" />
+          <p data-who className="hidden font-mono text-label uppercase text-muted md:col-start-1 md:row-start-1 md:block">
+            You
+          </p>
+          <p data-who className="hidden font-mono text-label uppercase text-muted md:col-start-2 md:row-start-1 md:block">
+            Editor
+          </p>
+          <p data-msg className={`${msg} border-line bg-surface md:col-start-1 md:row-start-2`}>
+            <span className="font-mono text-label uppercase text-muted md:hidden">You</span>
+            <span className="text-body">Can you cut my video?</span>
+          </p>
+          <p data-msg className={`${msg} justify-self-end border-ink md:col-start-2 md:row-start-3 md:justify-self-start`}>
+            <span className="font-mono text-label uppercase text-muted md:hidden">Editor</span>
+            <span className="text-body">
+              3 cuts, $90 each, plus $30 for the edit. <b className="font-medium">$300 total.</b>
+            </span>
+          </p>
+          <p data-msg className={`${msg} border-line bg-surface md:col-start-1 md:row-start-4`}>
+            <span className="font-mono text-label uppercase text-muted md:hidden">You</span>
+            <span className="text-body">Sounds good.</span>
+          </p>
+          <div className="mt-2 flex flex-wrap items-end justify-between gap-6 md:col-span-2 md:row-start-5 md:mt-6">
+            <span data-stamp className="inline-flex -rotate-6 items-center gap-2 border-[3px] border-ink px-4 py-1 font-mono text-title uppercase text-ink">
+              <Icon name="check" className="size-7" />
+              Deal
+            </span>
+            <div className="flex flex-col items-center gap-5">
+              <Bubble>Name your price. I&apos;ll hold it.</Bubble>
+              <Mascot state="idle" className="w-24 md:w-28" />
             </div>
-            <div aria-hidden className="flex gap-1">
-              {[3, 3, 3, 1].map((f, i) => (
-                <span key={i} data-seg className={`h-3 rounded-sm ${clipTones[i % 3]}`} style={{ flex: f }} />
-              ))}
-            </div>
-            <div data-row className={`${row} items-end border-t border-line pt-4`}>
-              <dt className="text-body font-medium">Total</dt>
-              <dd className={`${mono} text-display`}>
-                $<span data-total>300.00</span>
-              </dd>
-            </div>
-          </dl>
-          <p className="font-mono text-label uppercase text-muted">Deadline Dec 15 · 1 revision</p>
-          <div className="flex flex-wrap gap-2">
-            {["SOL", "KMNO", "USDC"].map((t) => (
-              <span key={t} data-chip className={`rounded-full border px-4 py-1.5 font-mono text-body ${t === "KMNO" ? "border-ink text-ink" : "border-line text-muted"}`}>
-                {t}
-              </span>
-            ))}
           </div>
-          <span data-deposit className="inline-flex min-h-12 items-center justify-center rounded-md bg-gold px-5 text-body font-medium text-on-gold">
-            Deposit $300
-          </span>
         </div>
-      </AppWindow>
+      </div>
     </Chapter>
   );
 }
 
-/* 02 ------------------------------------------------------------------ */
+/* 02 · giant vault, three steps ------------------------------------------ */
 export function ChapterVault() {
-  const [state, setState] = useState<"idle" | "guarding">("guarding");
-  const build: Build = (tl, q, on) => {
-    const b = q("[data-bubble]")[0] as HTMLElement;
-    setState("idle");
-    hideBubble(b);
-    on((p) => {
-      setState(p > 0.6 ? "guarding" : "idle");
-      popBubble(b, p > 0.75);
+  const build: Build = (c) => {
+    const { tl, q } = c;
+    const [total, rig, king, door, key] = ["[data-total]", "[data-rig]", "[data-king]", "[data-door]", "[data-key]"].map((s) => q(s)[0]);
+    const coins = q("[data-coin]");
+    gsap.set(coins, { transformOrigin: "50% 100%" });
+    tl.fromTo(king, { y: 300 }, { y: 300, duration: 0.01 }, 0); // the king starts hidden behind the vault, only peeking
+    // step 1: coins drop, squash on impact, the vault sinks
+    coins.forEach((coin, i) => {
+      const t = 0.02 + i * 0.1;
+      tl.fromTo(coin, { y: -(COINS[i].land + 130) }, { y: 0, duration: 0.09, ease: ease.drop }, t)
+        .fromTo(coin, { scaleY: 1 }, { scaleY: 1.3, duration: 0.09 }, t)
+        .to(coin, { scaleY: 0.7, duration: 0.015 }, t + 0.09)
+        .to(coin, { scaleY: 1, duration: 0.03 }, t + 0.105)
+        .to(rig, { y: 4, duration: 0.015 }, t + 0.09)
+        .to(rig, { y: 0, duration: 0.03 }, t + 0.105);
     });
-    tl.from(q("[data-coin]"), { y: -140, opacity: 0, duration: 0.35, ease: ease.drop }, 0)
-      .from(q("[data-needle]"), { rotation: 70, svgOrigin: "60 60", duration: 0.3, ease: ease.snap }, 0.45)
-      .from(q("[data-risk]"), { opacity: 0, y: 12, duration: 0.15, ease: ease.out, stagger: 0.08 }, 0.7);
-    return () => {
-      setState("guarding");
-      b.dataset.on = "1";
-      utils.set(b, { scale: 1 });
-    };
+    countTo(tl, total, 300, 0.02, 0.3);
+    tl.from(q("[data-margin]"), { opacity: 0, duration: 0.05 }, 0.3);
+    // step 2: the door swings shut
+    tl.fromTo(door, { scaleX: 0.2, svgOrigin: "143 720" }, { scaleX: 1, svgOrigin: "143 720", duration: 0.22, ease: ease.settle }, 0.36).to(coins, { opacity: 0, duration: 0.01 }, 0.4);
+    // step 3: the key turns, the king stands up
+    tl.fromTo(key, { x: -70, opacity: 0 }, { x: 0, opacity: 1, duration: 0.1, ease: ease.out }, 0.68)
+      .fromTo(key, { rotation: 0, svgOrigin: "263 727" }, { rotation: 90, svgOrigin: "263 727", duration: 0.1 }, 0.8)
+      .to(king, { y: 0, duration: 0.15, ease: ease.snap }, 0.84);
+    const stop = napWhenIdle(c);
+    const back = speak(c, 0.92);
+    return () => (stop(), back());
   };
   return (
     <Chapter
       n={2}
-      h2="The money waits in the vault"
-      text={
-        <>
-          <p data-cut className={body}>
-            Nobody can touch it until the work is delivered. If your crypto&apos;s price swings, a small safety margin keeps the deal whole.
-          </p>
+      build={build}
+      pin={{ d: 3, m: 1.6 }}
+      summary="The Rat King sits on a vault. Three coins fall in, the door shuts and a key turns. The vault holds $300 plus a small safety margin. He says: Mine now. Safe till you ship. Demo on devnet. Prices by CoinGecko."
+    >
+      <div className={`${wrap} grid min-h-svh content-center items-center gap-4 py-16 md:grid-cols-12 md:gap-6`}>
+        <div className="order-2 flex flex-col gap-5 md:order-1 md:col-span-5">
+          <ChapterHead n={2} h2="The money waits in the vault">
+            <p data-cut className={body}>
+              Nobody can touch it until the work is delivered. If your crypto&apos;s price swings, a small safety margin keeps the deal whole.
+            </p>
+          </ChapterHead>
+          <div>
+            <p className={`${mono} text-money text-gold-ink`}>
+              $<span data-total>300</span>
+            </p>
+            <p data-margin className="text-body text-muted">
+              + a safety margin
+            </p>
+          </div>
           <div data-cut className="flex flex-wrap items-center gap-x-6">
+            <NetworkTag network="devnet" />
             <Link href="/how-it-works#margin" className={linkCls}>
               See the math
             </Link>
@@ -122,269 +141,259 @@ export function ChapterVault() {
               Prices by CoinGecko
             </a>
           </div>
-        </>
-      }
-      summary="Vault window: the deposit sits with the Rat King, who says it is safe until the work ships. Risk signal reads Steady token. Demo on devnet. Prices by CoinGecko."
-      build={build}
-    >
-      <AppWindow title="Vault · Risk check">
-        <div className="grid flex-1 items-center gap-6 p-5 sm:grid-cols-[auto_1fr] md:p-8">
-          <div className="flex flex-col items-center gap-5">
-            <Bubble>Mine now. Safe till you ship.</Bubble>
-            <div className="relative mx-auto w-40 md:w-60">
-              <span data-coin className="absolute left-1/2 top-6 size-6 -translate-x-1/2 rounded-full bg-gold" />
-              <Mascot state={state} className="w-full" />
-            </div>
-          </div>
-          <div className="flex min-w-0 flex-col gap-4">
-            <svg viewBox="0 0 120 70" className="w-full max-w-64">
-              <path d="M10 60A50 50 0 0 1 35 16.7" className="stroke-ok" strokeWidth="6" fill="none" />
-              <path d="M35 16.7A50 50 0 0 1 85 16.7" className="stroke-warn" strokeWidth="6" fill="none" />
-              <path d="M85 16.7A50 50 0 0 1 110 60" className="stroke-risk" strokeWidth="6" fill="none" />
-              <path data-needle d="M60 60V18" transform="rotate(-60 60 60)" className="stroke-ink" strokeWidth="3" strokeLinecap="round" />
-              <circle cx="60" cy="60" r="4" className="fill-ink" />
-            </svg>
-            <div data-risk className="flex flex-wrap items-center gap-3">
-              <Signal level="ok" />
-              <span className="text-title font-medium">Steady token</span>
-            </div>
-            <div data-risk className="flex flex-wrap items-center gap-2">
-              <NetworkTag network="devnet" />
-            </div>
-            <p data-risk className="text-label text-muted">
-              Prices by{" "}
-              <a href="https://www.coingecko.com" tabIndex={-1} target="_blank" rel="noopener noreferrer" className="inline-flex min-h-11 items-center underline underline-offset-4">
-                CoinGecko
-              </a>
-            </p>
-          </div>
         </div>
-      </AppWindow>
+        <div className="relative order-1 flex flex-col items-center md:order-2 md:col-span-7">
+          <div className="mb-4 md:absolute md:left-0 md:top-[6%] md:z-10 md:mb-0">
+            <Bubble>Mine now. Safe till you ship.</Bubble>
+          </div>
+          <VaultScene className="h-[44svh] w-auto md:h-[72svh]" />
+        </div>
+      </div>
     </Chapter>
   );
 }
 
-/* 03 ------------------------------------------------------------------ */
-const bars = Array.from({ length: 56 }, (_, i) => 20 + ((i * 37) % 70));
+/* 03 · film strip -------------------------------------------------------- */
+const clips = [
+  ["Cut 1", "bg-clip-teal"],
+  ["Cut 2", "bg-clip-rose"],
+  ["Cut 3", "bg-clip-mango"],
+  ["Clip selection", "bg-clip-teal"],
+] as const;
 
 export function ChapterCut() {
-  const build: Build = (tl, q, on) => {
-    const wave = q("[data-bar]");
-    const keys = q("[data-key]");
-    utils.set(wave, { scaleY: 0 });
-    utils.set(keys, { scale: 0 });
-    const anims: { revert: () => void }[] = [];
-    on((p) => {
-      if (p < 0.3 || anims.length) return;
-      anims.push(
-        animate(wave, { scaleY: 1, delay: stagger(20), duration: ms(dur.slow), ease: "outQuad" }),
-        animate(keys, { scale: [0, 1.3, 1], delay: stagger(120), duration: ms(dur.base), ease: "outBack" }),
-      );
-    });
-    tl.from(q("[data-clip]"), { xPercent: -40, opacity: 0, duration: 0.2, stagger: 0.12, ease: ease.out }, 0)
-      .fromTo(q("[data-playhead]"), { xPercent: 0 }, { xPercent: 100, duration: 0.8 }, 0.1)
-      .from(q("[data-curve]"), { strokeDashoffset: 1, duration: 0.2 }, 0.5)
-      .from(q("[data-bubble]"), { opacity: 0, y: 10, duration: 0.12, ease: ease.snap }, 0.75);
-    return () => {
-      anims.forEach((a) => a.revert());
-      utils.set(wave, { scaleY: 1 });
-      utils.set(keys, { scale: 1 });
-    };
+  const build: Build = (c) => {
+    const strip = c.q("[data-strip]")[0] as HTMLElement;
+    const vp = c.q("[data-vp]")[0] as HTMLElement;
+    c.tl.fromTo(strip, { x: 0 }, { x: () => -(strip.scrollWidth - vp.clientWidth), duration: 0.62 }, 0.3);
+    return speak(c, 0.88);
   };
   return (
     <Chapter
       n={3}
-      h2="The editor makes the cuts"
-      text={
-        <p data-cut className={body}>
-          You watch the preview and ask for one round of changes. Everything stays in one place.
-        </p>
-      }
-      summary="Editor window: a 9:16 preview, two video tracks with three cuts and a clip selection, an audio waveform, a revision comment 'Hook faster in cut 2' and one revision left."
       build={build}
+      drag
+      pin={{ d: 2.5, m: 1.5 }}
+      summary="Editor window: a film strip of clips (Cut 1, Cut 2, Cut 3 and a clip selection) slides under a fixed playhead while the Rat King's runner trails it. The king says: Snip, snip. Your money's still safe."
     >
-      <AppWindow title="Timeline · Three cuts">
-        <div className="flex flex-1 flex-col gap-4 p-4 md:p-6">
-          <div className="flex gap-4">
-            <div className="relative aspect-[9/16] h-52 shrink-0 overflow-hidden rounded-sm border border-ink bg-paper md:h-64">
-              <span className="absolute inset-[5%] border border-line" />
-              <span className="absolute inset-[12%] border border-dashed border-muted" />
-              <span className="absolute left-1/2 top-1/2 h-px w-4 -translate-x-1/2 bg-muted" />
-              <span className="absolute left-1/2 top-1/2 h-4 w-px -translate-y-1/2 bg-muted" />
-              <span className="absolute left-2 top-2 font-mono text-label uppercase text-ink">Cut 2</span>
-              <span className="absolute inset-x-0 bottom-2 text-center font-mono text-label tabular-nums text-ink">00:00:07:12</span>
-            </div>
-            <div className="flex min-w-0 flex-1 flex-col justify-between gap-3">
-              <dl className="grid grid-cols-2 gap-x-3 gap-y-1 font-mono text-label uppercase text-muted">
-                <dt>Format</dt>
-                <dd className="text-ink">9:16</dd>
-                <dt>Rate</dt>
-                <dd className="whitespace-nowrap text-ink">24 fps</dd>
-                <dt>Cuts</dt>
-                <dd className="text-ink">3 + 1</dd>
-              </dl>
-              <svg viewBox="0 0 44 44" className="size-16 shrink-0 md:size-20">
-                <path d="M4 40H40M4 4V40" className="stroke-line" fill="none" />
-                <path data-curve d="M4 40C20 40 22 6 40 6" pathLength="1" strokeDasharray="1" className="stroke-ink" strokeWidth="2" fill="none" />
-              </svg>
-              <div data-bubble className="flex flex-col items-start gap-2">
-                <span className="rounded-md border border-ink bg-paper px-3 py-1.5 text-body">Hook faster in cut 2</span>
-                <span className="rounded-full border border-line px-3 py-1 font-mono text-label uppercase text-muted">1 revision left</span>
-              </div>
-            </div>
-          </div>
-          <div className="relative mt-auto flex flex-col gap-1.5">
-            <div className="flex items-center gap-1">
-              <span className={track} />
-              <Ruler id="tk-cut" className="flex-1" />
-            </div>
-            <div className="flex items-center gap-1">
-              <span className={track}>V1</span>
-              <div className="grid flex-1 grid-cols-3 gap-1">
-                {["Cut 1", "Cut 2", "Cut 3"].map((c, i) => (
-                  <div key={c} data-clip className={`relative h-12 overflow-hidden rounded-sm ${clipTones[i]}`}>
-                    <span className={`absolute inset-x-0 bottom-0 h-5 ${thumbs}`} />
-                    <span className="absolute left-1.5 top-1 font-mono text-label uppercase text-on-clip">{c}</span>
-                  </div>
-                ))}
-              </div>
-            </div>
-            <div className="flex items-center gap-1">
-              <span className={track}>KF</span>
-              <div className="relative h-4 flex-1">
-                {[8, 38, 70].map((x) => (
-                  <span key={x} data-key className="absolute top-0.5 size-2.5 -translate-x-1/2 rotate-45 bg-ink" style={{ left: `${x}%` }} />
-                ))}
-              </div>
-            </div>
-            <div className="flex items-center gap-1">
-              <span className={track}>V2</span>
-              <div className="flex flex-1 justify-end">
-                <div data-clip className="relative h-9 w-2/3 overflow-hidden rounded-sm bg-clip-teal">
-                  <span className={`absolute inset-x-0 bottom-0 h-3 ${thumbs}`} />
-                  <span className="absolute left-1.5 top-1 font-mono text-label uppercase text-on-clip">Clip selection</span>
-                </div>
-              </div>
-            </div>
-            <div className="flex items-center gap-1">
-              <span className={track}>A1</span>
-              <div className="flex h-16 flex-1 items-center justify-between rounded-sm border border-line px-1">
-                {bars.map((h, i) => (
-                  <span key={i} data-bar className="w-[3px] rounded-full bg-muted" style={{ height: `${h}%` }} />
-                ))}
-              </div>
-            </div>
-            <div data-playhead className="pointer-events-none absolute inset-y-0 left-10 right-0">
-              <span className="absolute inset-y-0 left-0 w-px bg-ink" />
-              <span className="absolute -left-[5px] top-0 h-2.5 w-[11px] bg-ink [clip-path:polygon(0_0,100%_0,50%_100%)]" />
-            </div>
+      <div className={`${wrap} flex min-h-svh flex-col justify-center gap-6 py-16`}>
+        <div className="flex flex-wrap items-end justify-between gap-6">
+          <ChapterHead n={3} h2="The editor makes the cuts" className="md:max-w-md">
+            <p data-cut className={body}>
+              You watch the preview and ask for one round of changes. Everything stays in one place.
+            </p>
+          </ChapterHead>
+          <div className="flex items-end gap-4 md:flex-col md:items-center md:gap-5">
+            <Bubble>Snip, snip. Your money&apos;s still safe.</Bubble>
+            <Mascot state="guarding" className="hidden w-24 md:block" />
           </div>
         </div>
-      </AppWindow>
+        <Draggable n={3}>
+          <AppWindow title="Timeline · Three cuts">
+            <div data-vp className="relative h-[36svh] overflow-hidden md:h-[46svh]">
+              <div data-strip className="relative flex w-max flex-col gap-3 px-[50%] pt-6">
+                <Ruler id="tk-cut" className="absolute inset-x-0 top-0" />
+                <div className="mt-3 flex gap-2">
+                  {clips.map(([label, tone], i) => (
+                    <div key={label} className={`relative h-24 w-[62vw] shrink-0 overflow-hidden rounded-sm md:w-[26vw] md:max-w-[22rem] ${tone}`}>
+                      <span className={`absolute inset-x-0 bottom-0 h-8 ${thumbs}`} />
+                      <span className="absolute left-2 top-1.5 font-mono text-label uppercase text-on-clip">{label}</span>
+                      {i > 0 && <Icon name="scissors" className="absolute -left-0.5 top-8 size-5 text-on-clip" />}
+                    </div>
+                  ))}
+                  <div className="flex h-24 w-[40vw] shrink-0 items-center justify-center rounded-sm border border-dashed border-muted font-mono text-label uppercase text-muted md:w-[18vw]">
+                    Ready to review
+                  </div>
+                </div>
+                <div className="h-12 w-full bg-[repeating-linear-gradient(90deg,var(--muted)_0_3px,transparent_3px_9px)] opacity-40" />
+              </div>
+              <div aria-hidden className="pointer-events-none absolute inset-y-0 left-1/2 z-20 w-px bg-ink">
+                <span className="absolute -left-[5px] top-0 h-2.5 w-[11px] bg-ink [clip-path:polygon(0_0,100%_0,50%_100%)]" />
+              </div>
+              <Runner className="pointer-events-none absolute bottom-2 left-1/2 z-10 h-14 w-auto -translate-x-full md:h-20" />
+            </div>
+          </AppWindow>
+        </Draggable>
+      </div>
     </Chapter>
   );
 }
 
-/* 04 ------------------------------------------------------------------ */
+/* 04 · giant add-on, no pin ---------------------------------------------- */
 export function ChapterAddon() {
-  const build: Build = (tl, q) => {
-    tl.from(q("[data-clip]"), { xPercent: -30, opacity: 0, duration: 0.15, stagger: 0.08, ease: ease.out }, 0)
-      .from(q("[data-addon]"), { xPercent: 60, opacity: 0, duration: 0.2, ease: ease.out }, 0.35)
-      .to(q("[data-addon]"), { borderColor: "var(--risk)", color: "var(--risk-ink)", duration: 0.1 }, 0.6)
-      .to(q("[data-addon]"), { y: 260, opacity: 0, duration: 0.3, ease: ease.drop }, 0.68)
-      .from(q("[data-micro]"), { opacity: 0, y: 8, duration: 0.1, ease: ease.out }, 0.88);
+  const [state, setState] = useState<"idle" | "refusing">("idle");
+  const build: Build = (c) => {
+    const { tl, q } = c;
+    c.on((p) => setState(p > 0.55 ? "refusing" : "idle"));
+    tl.from(q("[data-big]"), { xPercent: -14, opacity: 0, duration: 0.25, ease: ease.out }, 0)
+      .from(q("[data-clip]"), { xPercent: -30, opacity: 0, duration: 0.15, stagger: 0.06, ease: ease.out }, 0.1)
+      .to(q("[data-peel]"), { rotation: 16, duration: 0.1, ease: ease.out }, 0.45)
+      .fromTo(q("[data-strike]"), { scaleX: 0 }, { scaleX: 1, duration: 0.1 }, 0.5)
+      .to(q("[data-peel]"), { x: 50, y: 360, rotation: 54, duration: 0.3, ease: ease.drop }, 0.56)
+      .to(q("[data-peel]"), { opacity: 0, duration: 0.08 }, 0.8)
+      .from(q("[data-micro]"), { opacity: 0, y: 8, duration: 0.1, ease: ease.out }, 0.86);
+    const back = speak(c, 0.7);
+    return () => (setState("idle"), back());
   };
   return (
     <Chapter
       n={4}
-      h2="Extra requests get their own price"
-      text={
-        <p data-cut className={body}>
-          Want a fourth cut? It becomes a separate $70 add-on. Say no, and your original deal stays exactly the same.
-        </p>
-      }
-      summary="Timeline window: a fourth clip, a $70.00 add-on, joins the track, is refused and falls off the line. Scope stays at $300.00."
       build={build}
+      summary="A huge +$70 add-on. A rose clip peels off the timeline and falls, refused. The $300 deal stays exactly the same. The Rat King says: Extra cut? Extra price."
     >
-      <AppWindow title="Timeline · Add-on">
-        <div className="flex min-h-[22rem] flex-1 flex-col gap-4 overflow-hidden p-5 md:p-8">
+      <div className={`${wrap} flex min-h-svh flex-col justify-center gap-6 py-16`}>
+        <div className="flex flex-col gap-6 md:flex-row md:items-end md:justify-between">
+          <ChapterHead n={4} h2="Extra requests get their own price" className="md:max-w-sm">
+            <p data-cut className={body}>
+              Want a fourth cut? It becomes a separate $70 add-on. Say no, and your original deal stays exactly the same.
+            </p>
+          </ChapterHead>
+          <div className="flex items-end gap-4">
+            <Bubble>Extra cut? Extra price.</Bubble>
+            <Mascot state={state} className="w-20 shrink-0 md:w-28" />
+          </div>
+        </div>
+        <p aria-hidden data-big className="relative w-fit text-[26vw] font-medium leading-[0.85] tracking-[-0.06em] text-ink">
+          +$70
+          <span data-strike className="absolute inset-x-0 top-[52%] h-[0.05em] origin-left bg-risk" />
+        </p>
+        <div aria-hidden className="relative flex flex-col gap-2">
           <Ruler id="tk-addon" />
-          <div className="grid grid-cols-[1fr_1fr_1fr_1.6fr] gap-1.5">
-            {["Cut 1", "Cut 2", "Cut 3"].map((c, i) => (
-              <span key={c} data-clip className={`flex h-16 items-start rounded-sm px-2 pt-1.5 font-mono text-label uppercase text-on-clip ${clipTones[i]}`}>
-                {c}
+          <div className="grid grid-cols-[1fr_1fr_1fr_1.4fr] gap-1.5">
+            {clips.slice(0, 3).map(([label, tone]) => (
+              <span key={label} data-clip className={`flex h-14 items-start rounded-sm px-2 pt-1.5 font-mono text-label uppercase text-on-clip ${tone}`}>
+                {label}
               </span>
             ))}
-            <span data-addon className="z-10 flex h-16 flex-col justify-between rounded-sm border border-dashed border-ink bg-paper px-2 py-1.5 font-mono text-label uppercase text-ink">
-              Add-on
-              <span className="text-body">+ $70.00</span>
+            <span className="relative h-14 rounded-sm border border-dashed border-line">
+              <span data-peel className="absolute inset-0 origin-top-left rounded-sm bg-clip-rose px-2 pt-1.5 font-mono text-label uppercase text-on-clip">
+                Add-on
+              </span>
             </span>
           </div>
-          <div className="w-[62%] border-x border-b border-ink px-3 py-2 font-mono text-body uppercase text-ink">Scope: $300.00</div>
-          <p data-micro className="mt-auto font-mono text-body uppercase text-risk-ink">
-            Add-on cut loose. The original scope stays untouched.
-          </p>
         </div>
-      </AppWindow>
+        <p data-micro className="flex items-center gap-2 font-mono text-body uppercase text-risk-ink">
+          <Icon name="close" className="size-5" />
+          Refused. Your $300 deal stays untouched.
+        </p>
+      </div>
     </Chapter>
   );
 }
 
-/* 05 ------------------------------------------------------------------ */
+/* 05 · render, PAID stamp, crown rain ------------------------------------ */
+const CROWNS = Array.from({ length: 20 }, (_, i) => `${((i * 53) % 94) + 2}%`);
+
 export function ChapterCrown() {
   const [paid, setPaid] = useState(true);
-  const build: Build = (tl, q, on) => {
-    const b = q("[data-bubble]")[0] as HTMLElement;
+  const build: Build = (c) => {
+    const { tl, q, section } = c;
+    const [bar, pct, pay, stamp, stage] = ["[data-bar]", "[data-pct]", "[data-pay]", "[data-stamp]", "[data-stage]"].map((s) => q(s)[0]);
+    const crowns = q("[data-crown]");
+    const fall = section.clientHeight + 80;
     setPaid(false);
-    hideBubble(b);
-    on((p) => {
-      setPaid(p > 0.5);
-      popBubble(b, p > 0.6);
+    tl.fromTo(bar, { scaleX: 0 }, { scaleX: 1, duration: 0.5 }, 0.4);
+    countTo(tl, pct, 100, 0.4, 0.5);
+
+    // The "paid" moment plays on its own once the bar hits 100%; scrolling back rewinds it.
+    const num = { v: 0 };
+    const moment = gsap.timeline({ paused: true });
+    moment
+      .set(crowns, { opacity: 0 }, 0)
+      .fromTo(stamp, { scale: 2.2, rotation: -20, opacity: 0 }, { scale: 1, rotation: 0, opacity: 1, duration: 0.22, ease: "power4.in" }, 0)
+      .to(stage, { keyframes: [{ x: -10, duration: 0.05 }, { x: 9, duration: 0.05 }, { x: -6, duration: 0.05 }, { x: 4, duration: 0.05 }, { x: 0, duration: 0.05 }] }, 0.22)
+      .from(q("[data-line]"), { opacity: 0, y: 12, duration: 0.3, stagger: 0.12, ease: ease.out }, 0.25)
+      .to(num, { v: 294, duration: 0.8, ease: "power2.out", onUpdate: () => (pay.textContent = String(Math.round(num.v))) }, 0.3);
+    crowns.forEach((crown, i) => {
+      const t = 0.25 + i * 0.05;
+      const d = 1.1 + Math.random() * 0.7;
+      moment
+        .set(crown, { opacity: 1, y: -50, rotation: Math.random() * 360 }, t)
+        .to(crown, { y: fall, rotation: `+=${Math.random() * 540 - 270}`, duration: d, ease: "power1.in" }, t)
+        .to(crown, { opacity: 0, duration: d * 0.3 }, t + d * 0.7);
     });
-    tl.from(q("[data-line]"), { opacity: 0, y: 12, duration: 0.15, stagger: 0.1, ease: ease.out }, 0.5);
-    return () => {
-      setPaid(true);
-      b.dataset.on = "1";
-      utils.set(b, { scale: 1 });
-    };
+    let fired = false;
+    c.on((p) => {
+      if (p >= 0.97 && !fired) {
+        fired = true;
+        setPaid(true);
+        moment.restart();
+      } else if (p < 0.9 && fired) {
+        fired = false;
+        setPaid(false);
+        moment.pause(0);
+        pay.textContent = "0";
+      }
+    });
+    const back = speak(c, 0.96);
+    return () => (setPaid(true), back());
   };
   return (
     <Chapter
       n={5}
-      h2="Approve, and the editor gets paid"
-      text={
-        <p data-cut className={body}>
-          The editor receives $294 in USDC. Timeinline keeps a 2% fee ($6). Nothing is charged up front.
-        </p>
-      }
-      summary="Release window: the editor receives $294.00 USDC from a $300.00 deal. Fee: $6.00 (2%). The Rat King says: Rats ship. Kings get paid."
       build={build}
+      drag
+      pin={{ d: 2.5, m: 1.5 }}
+      className="relative"
+      summary="Export window: a rendering bar fills to 100%, a PAID stamp lands and crowns rain down. The editor gets $294 and the fee is $6 (2%) on the $300 deal. The Rat King says: Rats ship. Kings get paid."
     >
-      <AppWindow title="Release · Receipt">
-        <div className="flex flex-1 flex-col justify-center gap-6 p-5 md:p-8">
-          <div className="flex min-w-0 flex-col gap-4">
-            <p className="text-label uppercase text-muted">The editor receives</p>
-            <Money value={paid ? 294 : 0} size="lg" tone="gold" />
-            <p className="font-mono text-label uppercase text-muted">USDC · Solana devnet</p>
-          </div>
-          <div className="grid items-end gap-6 sm:grid-cols-[1fr_auto]">
-            <dl className={`${card} flex flex-col gap-3 p-5`}>
-              <div data-line className={row}>
-                <dt className="text-body">Deal total</dt>
-                <dd className={`${mono} text-body`}>$300.00</dd>
-              </div>
-              <div data-line className={row}>
-                <dt className="text-body">Fee: $6.00 (2%)</dt>
-                <dd className={`${mono} text-body`}>−$6.00</dd>
-              </div>
-            </dl>
-            <div className="flex flex-col items-center gap-5">
-              <Bubble>Rats ship. Kings get paid.</Bubble>
-              <Mascot state={paid ? "releasing" : "idle"} className="mx-auto w-36 md:w-40" />
-            </div>
+      <div aria-hidden className="pointer-events-none absolute inset-0 z-20 overflow-hidden">
+        {CROWNS.map((left, i) => (
+          <svg key={i} data-crown viewBox="0 0 24 16" className="absolute top-0 size-6 fill-gold opacity-0" style={{ left }}>
+            <path d="M2 15L0 4l6 4 6-8 6 8 6-4-2 11z" />
+          </svg>
+        ))}
+      </div>
+      <div data-stage className={`${wrap} grid min-h-svh content-center gap-8 py-16 md:grid-cols-12 md:items-center md:gap-6`}>
+        <div className="flex flex-col gap-6 md:col-span-4">
+          <ChapterHead n={5} h2="Approve, and the editor gets paid">
+            <p data-cut className={body}>
+              The editor receives $294 in USDC. Timeinline keeps a 2% fee ($6). Nothing is charged up front.
+            </p>
+          </ChapterHead>
+          <div className="flex items-end gap-4">
+            <Bubble>Rats ship. Kings get paid.</Bubble>
+            <Mascot state={paid ? "releasing" : "idle"} className="w-20 shrink-0 md:w-24" />
           </div>
         </div>
-      </AppWindow>
+        <Draggable n={5} className="md:col-span-8">
+          <AppWindow title="Export · Final cut" className="md:min-h-[56vh]">
+            <div className="relative flex flex-1 flex-col justify-center gap-8 p-5 md:p-10">
+              <div className="flex flex-col gap-3">
+                <div className="flex items-baseline justify-between font-mono text-label uppercase text-muted">
+                  <span className="inline-flex items-center gap-2">
+                    <Icon name="download" className="size-4" />
+                    Rendering
+                  </span>
+                  <span className="tabular-nums">
+                    <span data-pct>100</span>%
+                  </span>
+                </div>
+                <div className="h-4 overflow-hidden rounded-sm border border-line">
+                  <div data-bar className="h-full origin-left bg-ink" />
+                </div>
+              </div>
+              <div className="flex flex-col gap-2">
+                <p data-line className="text-label uppercase text-muted">
+                  Editor gets
+                </p>
+                <p data-line className={`${mono} text-display text-gold-ink`}>
+                  $<span data-pay>294</span>
+                </p>
+                <p data-line className={`${mono} text-body text-muted`}>
+                  Fee: $6 (2%)
+                </p>
+              </div>
+              <span
+                data-stamp
+                className="absolute right-5 top-5 inline-block -rotate-[8deg] border-4 border-gold-ink px-4 py-1 font-mono text-title uppercase text-gold-ink md:right-10 md:top-8"
+              >
+                Paid
+              </span>
+            </div>
+          </AppWindow>
+        </Draggable>
+      </div>
     </Chapter>
   );
 }
