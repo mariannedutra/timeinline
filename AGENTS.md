@@ -165,6 +165,8 @@ Design é critério dos juízes. A demo é julgada nos primeiros segundos.
 
 **Fonte de verdade visual:** [`docs/design-system.md`](docs/design-system.md), com a referência viva em `/design`. Toda tela usa esses tokens e componentes. Mudar um token exige PR revisado pelos dois.
 
+**Voz e idioma:** [`docs/brand-voice.md`](docs/brand-voice.md). Interface, README, vídeo e posts em inglês; docs internos em português.
+
 **Direção visual do produto:**
 - **Duas peças-herói:** o **cofre** (linha do tempo cliente → cofre → freelancer, com o adicional recusado se soltando da linha) e o **medidor de risco** do token (ponteiro e semáforo). Elas ocupam o centro da tela, não um canto.
 - **Animação só para estado real:** cada animação corresponde a uma mudança confirmada pelo servidor. Nunca animar "pago" antes do RPC confirmar.

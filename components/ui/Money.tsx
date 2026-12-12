@@ -10,9 +10,9 @@ const sizes = {
   lg: "text-display",
   md: "text-title",
 } as const;
-const tones = { default: "text-ink", signal: "text-signal-ink", muted: "text-muted" } as const;
+const tones = { default: "text-ink", gold: "text-gold-ink", muted: "text-muted" } as const;
 
-const fmt = new Intl.NumberFormat("pt-BR", { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+const fmt = new Intl.NumberFormat("en-US", { minimumFractionDigits: 2, maximumFractionDigits: 2 });
 
 export function Money({
   value,
@@ -58,7 +58,7 @@ export function Money({
     <span
       className={`inline-flex items-baseline gap-[0.2em] font-mono tabular-nums ${sizes[size]} ${tones[tone]}`}
     >
-      {usd && <span className="text-[0.4em]">US$</span>}
+      {usd && <span className="text-[0.4em]">$</span>}
       <span ref={num} aria-live="polite">
         {fmt.format(value)}
       </span>
