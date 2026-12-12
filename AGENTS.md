@@ -49,8 +49,10 @@ Instale **só destas fontes**. Qualquer outra (fork, espelho, pacote com nome pa
 | `resp: dupla` | Os dois, em par. Uma pessoa dirige e a outra revisa | — |
 
 **Áreas de arquivo**, para evitar conflito:
-- **Mari:** telas e componentes (`app/` exceto `app/api/`, `components/`, estilos, animações).
-- **Mario:** servidor, banco e Solana (`app/api/`, `lib/`, `db/` ou `prisma/`, scripts da devnet).
+- **Mario:** tudo que é visual — design, front-end, telas e componentes (`app/` exceto `app/api/`, `components/`, estilos, animações, design system, vídeos e peças de marca).
+- **Mari:** servidor, banco, Solana e o resto (`app/api/`, `lib/`, `db/` ou `prisma/`, scripts da devnet, testes de valor, publicação).
+
+(Redivisão de 12/12/2026, pedida pelo Mario; vale depois da revisão da Marianne neste PR.)
 - **Arquivos de contrato** (tipos compartilhados em `lib/contract*` ou `types/`): só mudam em PR revisado pelos dois.
 
 ### Trava da issue (obrigatória antes de codar)
