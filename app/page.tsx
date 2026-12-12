@@ -1,11 +1,10 @@
 import type { Metadata } from "next";
-import Link from "next/link";
-import { Logo } from "@/components/ui/Logo";
 import { Mascot } from "@/components/ui/Mascot";
 import { Baton } from "./landing/Baton";
 import { ChapterAddon, ChapterAsk, ChapterCrown, ChapterCut, ChapterVault } from "./landing/Chapters";
 import { Close } from "./landing/Close";
 import { Faq } from "./landing/Faq";
+import { Footer } from "./landing/Footer";
 import { Hero } from "./landing/Hero";
 import { Reveals } from "./landing/Reveals";
 import { Slogan } from "./landing/Slogan";
@@ -45,23 +44,7 @@ export default function Home() {
         <Faq />
       </section>
 
-      <footer className="border-t border-line py-10">
-        <div className={`${wrap} flex flex-col gap-4 md:flex-row md:items-center md:justify-between`}>
-          <Logo variant="horizontal" className="h-7 w-auto" />
-          <div data-cut className="flex flex-col gap-1 text-body text-muted">
-            <p>Every rat has a long tail.</p>
-            <p>Built for the Long Tail hackathon, CoinGecko × Superteam.</p>
-          </div>
-          <nav aria-label="Footer" className="flex flex-wrap gap-x-6">
-            <Link href="/how-it-works" className="inline-flex min-h-11 items-center underline underline-offset-4">
-              How it works
-            </Link>
-            <Link href="/design" className="inline-flex min-h-11 items-center underline underline-offset-4">
-              Design system
-            </Link>
-          </nav>
-        </div>
-      </footer>
+      <Footer />
       <Reveals />
       <Baton />
     </main>

@@ -61,7 +61,7 @@ export function ChapterAsk() {
             <p data-msg className={`${msg} relative rounded-br-none border-2 border-ink bg-surface text-ink`}>
               <span className="font-mono text-label uppercase text-muted md:hidden">Editor</span>
               <span className="text-body">
-                3 cuts, $90 each, plus $30 for the edit. <b className="font-medium">$300 total.</b>
+                3 cuts, $90 each, plus $30 for the edit. <b className="font-mono font-bold tabular-nums text-ink">$300 total.</b>
               </span>
             </p>
           </div>
@@ -134,8 +134,9 @@ export function ChapterVault() {
             <p className={`${mono} text-money text-gold-ink`}>
               $<span data-total>300</span>
             </p>
-            <p data-margin className="text-body text-muted">
-              + a safety margin
+            <p data-margin className="flex flex-wrap items-baseline gap-x-3 text-body text-ink md:text-lg">
+              <span className="font-mono text-label uppercase">Margin</span>
+              <span>+ a safety margin</span>
             </p>
           </div>
           <div data-cut className="flex flex-wrap items-center gap-x-6">
@@ -251,7 +252,7 @@ export function ChapterAddon() {
         <div className="flex flex-col gap-6 md:flex-row md:items-end md:justify-between">
           <ChapterHead n={4} h2="Extra requests get their own price" className="md:max-w-sm">
             <p data-cut className={body}>
-              Want a fourth cut? It becomes a separate $70 add-on. Say no, and your original deal stays exactly the same.
+              Want a fourth cut? It becomes a separate <strong className="font-mono font-medium tabular-nums text-ink">$70 add-on</strong>. Say no, and your original deal stays <strong className="font-medium text-ink">exactly the same</strong>.
             </p>
           </ChapterHead>
           <div className="flex items-end gap-4 md:mb-6">
@@ -280,9 +281,9 @@ export function ChapterAddon() {
             </span>
           </div>
         </div>
-        <p data-micro className="flex items-center gap-2 font-mono text-body uppercase text-risk-ink">
-          <Icon name="close" className="size-5" />
-          Refused. Your $300 deal stays untouched.
+        <p data-micro className="flex items-center gap-2 font-mono text-body uppercase tabular-nums text-ink md:text-lg">
+          <Icon name="close" className="size-5 shrink-0 text-risk-ink" />
+          <span className="text-risk-ink">Refused.</span> Your $300 deal stays untouched.
         </p>
       </div>
     </Chapter>
@@ -356,7 +357,7 @@ export function ChapterCrown() {
         <div className="flex flex-col gap-6 md:col-span-4">
           <ChapterHead n={5} hop h2="Approve, and the editor gets paid">
             <p data-cut className={body}>
-              The editor receives $294 in USDC. Timeinline keeps a 2% fee ($6). Nothing is charged up front.
+              The editor receives <strong className="font-mono font-medium tabular-nums text-ink">$294</strong> in USDC. Timeinline keeps a <strong className="font-mono font-medium tabular-nums text-ink">2% fee ($6)</strong>. Nothing is charged up front.
             </p>
           </ChapterHead>
           <div className="flex items-end gap-4">
@@ -388,7 +389,7 @@ export function ChapterCrown() {
                 <p data-line className={`${mono} text-display text-gold-ink`}>
                   $<span data-pay>294</span>
                 </p>
-                <p data-line className={`${mono} text-body text-muted`}>
+                <p data-line className={`${mono} text-lg text-ink md:text-title`}>
                   Fee: $6 (2%)
                 </p>
               </div>
