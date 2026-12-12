@@ -13,8 +13,9 @@ import { card, mono } from "./styles";
 import { AppWindow } from "./Window";
 
 const row = "flex items-baseline justify-between gap-4";
-const clip = "flex h-9 items-center rounded-sm border border-line bg-paper px-2 font-mono text-label uppercase text-ink";
 const body = "text-body text-muted";
+const thumbs = "bg-[repeating-linear-gradient(90deg,var(--line)_0_14px,transparent_14px_16px)]";
+const track = "w-9 shrink-0 font-mono text-label text-muted";
 
 /* 01 ------------------------------------------------------------------ */
 export function ChapterAsk() {
@@ -33,19 +34,21 @@ export function ChapterAsk() {
       build={build}
     >
       <AppWindow title="Proposal · Three cuts">
-        <div className="flex flex-col gap-4 p-4">
+        <div className="flex flex-1 flex-col justify-between gap-6 p-5 md:p-8">
           <dl className="flex flex-col gap-3">
-            <div data-row className={row}>
-              <dt className="text-body">3 cuts × $90.00</dt>
-              <dd className={`${mono} text-body`}>$270.00</dd>
-            </div>
+            {[1, 2, 3].map((n) => (
+              <div key={n} data-row className={row}>
+                <dt className="text-body">Cut {n}</dt>
+                <dd className={`${mono} text-body`}>$90.00</dd>
+              </div>
+            ))}
             <div data-row className={row}>
               <dt className="text-body">Clip selection</dt>
               <dd className={`${mono} text-body`}>$30.00</dd>
             </div>
-            <div data-row className={`${row} border-t border-line pt-3`}>
+            <div data-row className={`${row} items-end border-t border-line pt-4`}>
               <dt className="text-body font-medium">Total</dt>
-              <dd className={`${mono} text-title`}>
+              <dd className={`${mono} text-display`}>
                 $<span data-total>300.00</span>
               </dd>
             </div>
@@ -53,12 +56,12 @@ export function ChapterAsk() {
           <p className="font-mono text-label uppercase text-muted">Deadline Dec 15 · 1 revision</p>
           <div className="flex flex-wrap gap-2">
             {["SOL", "KMNO", "USDC"].map((t) => (
-              <span key={t} data-chip className={`rounded-full border px-3 py-1 font-mono text-label ${t === "KMNO" ? "border-ink text-ink" : "border-line text-muted"}`}>
+              <span key={t} data-chip className={`rounded-full border px-4 py-1.5 font-mono text-body ${t === "KMNO" ? "border-ink text-ink" : "border-line text-muted"}`}>
                 {t}
               </span>
             ))}
           </div>
-          <span data-deposit className="inline-flex min-h-11 items-center justify-center rounded-md bg-gold px-5 text-body font-medium text-on-gold">
+          <span data-deposit className="inline-flex min-h-12 items-center justify-center rounded-md bg-gold px-5 text-body font-medium text-on-gold">
             Deposit $300
           </span>
         </div>
@@ -94,24 +97,24 @@ export function ChapterVault() {
       build={build}
     >
       <AppWindow title="Vault · Risk check">
-        <div className="grid items-center gap-4 p-4 sm:grid-cols-[auto_1fr]">
-          <div className="relative mx-auto w-28">
-            <span data-coin className="absolute left-1/2 top-4 size-4 -translate-x-1/2 rounded-full bg-gold" />
+        <div className="grid flex-1 items-center gap-6 p-5 sm:grid-cols-[auto_1fr] md:p-8">
+          <div className="relative mx-auto w-40 md:w-56">
+            <span data-coin className="absolute left-1/2 top-6 size-6 -translate-x-1/2 rounded-full bg-gold" />
             <Mascot state={state} className="w-full" />
           </div>
-          <div className="flex flex-col gap-3">
-            <svg viewBox="0 0 120 70" className="w-40">
+          <div className="flex min-w-0 flex-col gap-4">
+            <svg viewBox="0 0 120 70" className="w-full max-w-64">
               <path d="M10 60A50 50 0 0 1 35 16.7" className="stroke-ok" strokeWidth="6" fill="none" />
               <path d="M35 16.7A50 50 0 0 1 85 16.7" className="stroke-warn" strokeWidth="6" fill="none" />
               <path d="M85 16.7A50 50 0 0 1 110 60" className="stroke-risk" strokeWidth="6" fill="none" />
               <path data-needle d="M60 60V18" transform="rotate(-60 60 60)" className="stroke-ink" strokeWidth="3" strokeLinecap="round" />
               <circle cx="60" cy="60" r="4" className="fill-ink" />
             </svg>
-            <div data-risk className="flex items-center gap-2">
+            <div data-risk className="flex flex-wrap items-center gap-3">
               <Signal level="ok" />
-              <span className="text-body font-medium">Steady token</span>
+              <span className="text-title font-medium">Steady token</span>
             </div>
-            <p data-risk className="font-mono text-label text-muted">
+            <p data-risk className="font-mono text-body text-muted">
               Margin = max(5%, 2σ√days)
             </p>
             <div data-risk className="flex flex-wrap items-center gap-2">
@@ -132,7 +135,7 @@ export function ChapterVault() {
 }
 
 /* 03 ------------------------------------------------------------------ */
-const bars = Array.from({ length: 36 }, (_, i) => 20 + ((i * 37) % 70));
+const bars = Array.from({ length: 56 }, (_, i) => 20 + ((i * 37) % 70));
 
 export function ChapterCut() {
   const build: Build = (tl, q, on) => {
@@ -167,44 +170,79 @@ export function ChapterCut() {
       build={build}
     >
       <AppWindow title="Timeline · Three cuts">
-        <div className="grid grid-cols-[4rem_1fr] gap-3 p-3">
-          <div className="flex aspect-[9/16] items-end justify-center rounded-sm border border-line bg-paper pb-1 font-mono text-label text-muted">9:16</div>
-          <div className="flex min-w-0 flex-col gap-2">
-            <div className="relative">
-              <Ruler id="tk-cut" />
-              <div className="mt-1 flex flex-col gap-1.5">
-                <div className="grid grid-cols-3 gap-1">
-                  {["Cut 1", "Cut 2", "Cut 3"].map((c) => (
-                    <span key={c} data-clip className={clip}>
-                      {c}
-                    </span>
-                  ))}
-                </div>
-                <div data-clip className={`${clip} w-2/3 self-end text-muted`}>
-                  Clip selection
-                </div>
-                <div className="flex h-9 items-center justify-between rounded-sm border border-line px-1">
-                  {bars.map((h, i) => (
-                    <span key={i} data-bar className="w-[3px] rounded-full bg-muted" style={{ height: `${h}%` }} />
-                  ))}
-                </div>
-              </div>
-              {[0, 33.3, 66.6].map((x) => (
-                <span key={x} data-key className="absolute top-[10px] size-2 -translate-x-1/2 rotate-45 bg-ink" style={{ left: `${x + 1.5}%` }} />
-              ))}
-              <div data-playhead className="pointer-events-none absolute inset-y-0 left-0 w-full">
-                <span className="absolute inset-y-0 left-0 w-px bg-ink" />
-              </div>
+        <div className="flex flex-1 flex-col gap-4 p-4 md:p-6">
+          <div className="flex gap-4">
+            <div className="relative aspect-[9/16] h-52 shrink-0 overflow-hidden rounded-sm border border-ink bg-paper md:h-64">
+              <span className="absolute inset-[5%] border border-line" />
+              <span className="absolute inset-[12%] border border-dashed border-muted" />
+              <span className="absolute left-1/2 top-1/2 h-px w-4 -translate-x-1/2 bg-muted" />
+              <span className="absolute left-1/2 top-1/2 h-4 w-px -translate-y-1/2 bg-muted" />
+              <span className="absolute left-2 top-2 font-mono text-label uppercase text-ink">Cut 2</span>
+              <span className="absolute inset-x-0 bottom-2 text-center font-mono text-label tabular-nums text-ink">00:00:07:12</span>
             </div>
-            <div className="flex flex-wrap items-center gap-3">
-              <svg viewBox="0 0 44 44" className="size-10 shrink-0">
+            <div className="flex min-w-0 flex-1 flex-col justify-between gap-3">
+              <dl className="grid grid-cols-2 gap-x-3 gap-y-1 font-mono text-label uppercase text-muted">
+                <dt>Format</dt>
+                <dd className="text-ink">9:16</dd>
+                <dt>Rate</dt>
+                <dd className="whitespace-nowrap text-ink">24 fps</dd>
+                <dt>Cuts</dt>
+                <dd className="text-ink">3 + 1</dd>
+              </dl>
+              <svg viewBox="0 0 44 44" className="size-16 shrink-0 md:size-20">
                 <path d="M4 40H40M4 4V40" className="stroke-line" fill="none" />
                 <path data-curve d="M4 40C20 40 22 6 40 6" pathLength="1" strokeDasharray="1" className="stroke-ink" strokeWidth="2" fill="none" />
               </svg>
-              <div data-bubble className="flex flex-wrap items-center gap-2">
-                <span className="rounded-md border border-line bg-paper px-3 py-1.5 text-label">Hook faster in cut 2</span>
+              <div data-bubble className="flex flex-col items-start gap-2">
+                <span className="rounded-md border border-ink bg-paper px-3 py-1.5 text-body">Hook faster in cut 2</span>
                 <span className="rounded-full border border-line px-3 py-1 font-mono text-label uppercase text-muted">1 revision left</span>
               </div>
+            </div>
+          </div>
+          <div className="relative mt-auto flex flex-col gap-1.5">
+            <div className="flex items-center gap-1">
+              <span className={track} />
+              <Ruler id="tk-cut" className="flex-1" />
+            </div>
+            <div className="flex items-center gap-1">
+              <span className={track}>V1</span>
+              <div className="grid flex-1 grid-cols-3 gap-1">
+                {["Cut 1", "Cut 2", "Cut 3"].map((c) => (
+                  <div key={c} data-clip className="relative h-12 overflow-hidden rounded-sm border border-line bg-paper">
+                    <span className={`absolute inset-x-0 bottom-0 h-5 ${thumbs}`} />
+                    <span className="absolute left-1.5 top-1 font-mono text-label uppercase text-ink">{c}</span>
+                  </div>
+                ))}
+              </div>
+            </div>
+            <div className="flex items-center gap-1">
+              <span className={track}>KF</span>
+              <div className="relative h-4 flex-1">
+                {[8, 38, 70].map((x) => (
+                  <span key={x} data-key className="absolute top-0.5 size-2.5 -translate-x-1/2 rotate-45 bg-ink" style={{ left: `${x}%` }} />
+                ))}
+              </div>
+            </div>
+            <div className="flex items-center gap-1">
+              <span className={track}>V2</span>
+              <div className="flex flex-1 justify-end">
+                <div data-clip className="relative h-9 w-2/3 overflow-hidden rounded-sm border border-line bg-paper">
+                  <span className={`absolute inset-x-0 bottom-0 h-3 ${thumbs}`} />
+                  <span className="absolute left-1.5 top-1 font-mono text-label uppercase text-muted">Clip selection</span>
+                </div>
+              </div>
+            </div>
+            <div className="flex items-center gap-1">
+              <span className={track}>A1</span>
+              <div className="flex h-16 flex-1 items-center justify-between rounded-sm border border-line px-1">
+                {bars.map((h, i) => (
+                  <span key={i} data-bar className="w-[3px] rounded-full bg-muted" style={{ height: `${h}%` }} />
+                ))}
+              </div>
+            </div>
+            <div data-playhead className="pointer-events-none absolute inset-y-0 left-10 right-0">
+              <span className="absolute inset-y-0 left-0 w-px bg-ink" />
+              <span className="absolute -left-[5px] top-0 h-2.5 w-[11px] bg-ink [clip-path:polygon(0_0,100%_0,50%_100%)]" />
             </div>
           </div>
         </div>
@@ -219,7 +257,7 @@ export function ChapterAddon() {
     tl.from(q("[data-clip]"), { xPercent: -30, opacity: 0, duration: 0.15, stagger: 0.08, ease: ease.out }, 0)
       .from(q("[data-addon]"), { xPercent: 60, opacity: 0, duration: 0.2, ease: ease.out }, 0.35)
       .to(q("[data-addon]"), { borderColor: "var(--risk)", color: "var(--risk-ink)", duration: 0.1 }, 0.6)
-      .to(q("[data-addon]"), { y: 230, rotation: 24, xPercent: 20, duration: 0.3, ease: ease.drop }, 0.68)
+      .to(q("[data-addon]"), { y: 260, rotation: 24, xPercent: 20, duration: 0.3, ease: ease.drop }, 0.68)
       .from(q("[data-micro]"), { opacity: 0, y: 8, duration: 0.1, ease: ease.out }, 0.88);
   };
   return (
@@ -231,19 +269,21 @@ export function ChapterAddon() {
       build={build}
     >
       <AppWindow title="Timeline · Add-on">
-        <div className="flex h-72 flex-col gap-3 overflow-hidden p-4">
-          <div className="grid grid-cols-[1fr_1fr_1fr_1.6fr] gap-1">
+        <div className="flex min-h-[22rem] flex-1 flex-col gap-4 overflow-hidden p-5 md:p-8">
+          <Ruler id="tk-addon" />
+          <div className="grid grid-cols-[1fr_1fr_1fr_1.6fr] gap-1.5">
             {["Cut 1", "Cut 2", "Cut 3"].map((c) => (
-              <span key={c} data-clip className={clip}>
+              <span key={c} data-clip className="flex h-16 items-start rounded-sm border border-line bg-paper px-2 pt-1.5 font-mono text-label uppercase text-ink">
                 {c}
               </span>
             ))}
-            <span data-addon className="z-10 flex min-h-9 items-center rounded-sm border border-dashed border-ink bg-paper px-2 py-1 font-mono text-label uppercase text-ink">
-              + $70.00 add-on
+            <span data-addon className="z-10 flex h-16 flex-col justify-between rounded-sm border border-dashed border-ink bg-paper px-2 py-1.5 font-mono text-label uppercase text-ink">
+              Add-on
+              <span className="text-body">+ $70.00</span>
             </span>
           </div>
-          <div className="w-3/4 border-x border-b border-ink px-2 py-1 font-mono text-label uppercase text-ink">Scope: $300.00</div>
-          <p data-micro className="mt-auto font-mono text-label uppercase text-risk-ink">
+          <div className="w-[62%] border-x border-b border-ink px-3 py-2 font-mono text-body uppercase text-ink">Scope: $300.00</div>
+          <p data-micro className="mt-auto font-mono text-body uppercase text-risk-ink">
             Add-on cut loose. The original scope stays untouched.
           </p>
         </div>
@@ -277,11 +317,12 @@ export function ChapterCrown() {
       build={build}
     >
       <AppWindow title="Release · Receipt">
-        <div className="grid items-center gap-4 p-4 sm:grid-cols-[1fr_auto]">
-          <div className="flex flex-col gap-3">
+        <div className="grid flex-1 items-center gap-6 p-5 sm:grid-cols-[1fr_auto] md:p-8">
+          <div className="flex min-w-0 flex-col gap-4">
             <p className="text-label uppercase text-muted">Freelancer receives</p>
-            <Money value={paid ? 294 : 0} size="hero" tone="gold" />
-            <dl className={`${card} flex flex-col gap-2 p-4`}>
+            <Money value={paid ? 294 : 0} size="lg" tone="gold" />
+            <p className="font-mono text-label uppercase text-muted">USDC · Solana devnet</p>
+            <dl className={`${card} flex flex-col gap-3 p-5`}>
               <div data-line className={row}>
                 <dt className="text-body">Deal total</dt>
                 <dd className={`${mono} text-body`}>$300.00</dd>
@@ -292,7 +333,7 @@ export function ChapterCrown() {
               </div>
             </dl>
           </div>
-          <Mascot state={paid ? "releasing" : "idle"} className="mx-auto w-24" />
+          <Mascot state={paid ? "releasing" : "idle"} className="mx-auto w-36 md:w-40" />
         </div>
       </AppWindow>
     </Chapter>

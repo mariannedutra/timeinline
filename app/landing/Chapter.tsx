@@ -15,7 +15,7 @@ export function countTo(tl: gsap.core.Timeline, el: Element, to: number, at: num
   tl.to(o, { v: to, duration: d, ease: "none", onUpdate: () => (el.textContent = fmt.format(o.v)) }, at);
 }
 
-// One clip of the page-as-timeline. Desktop: pinned for one extra screen and scrubbed. Mobile: scrubbed, no pin.
+// One clip of the page-as-timeline. Desktop: pinned for 0.6 extra screen and scrubbed. Mobile: scrubbed, no pin.
 // Reduced motion or no JS: nothing is hidden, content shows in its final state.
 export function Chapter({
   n,
@@ -46,7 +46,7 @@ export function Chapter({
           scrollTrigger: {
             trigger: ref.current,
             start: desktop ? "top top" : "top 75%",
-            end: desktop ? "+=100%" : "bottom 60%",
+            end: desktop ? "+=60%" : "bottom 60%",
             pin: desktop,
             scrub,
             onUpdate: (s) => cb?.(s.progress),

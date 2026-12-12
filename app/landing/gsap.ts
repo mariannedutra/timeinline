@@ -1,11 +1,9 @@
 "use client";
 
 import gsap from "gsap";
-import { Draggable } from "gsap/Draggable";
-import { InertiaPlugin } from "gsap/InertiaPlugin";
 import { ScrollTrigger } from "gsap/ScrollTrigger";
 
 // Register once; every landing module imports from here.
-gsap.registerPlugin(ScrollTrigger, Draggable, InertiaPlugin);
+gsap.registerPlugin(ScrollTrigger);
 
-export { gsap, Draggable, InertiaPlugin, ScrollTrigger };
+export { gsap, ScrollTrigger };

@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { Logo } from "@/components/ui/Logo";
+import { Mascot } from "@/components/ui/Mascot";
 import { ChapterAddon, ChapterAsk, ChapterCrown, ChapterCut, ChapterVault } from "./landing/Chapters";
 import { Faq } from "./landing/Faq";
 import { Hero } from "./landing/Hero";
@@ -26,19 +27,24 @@ export default function Home() {
       <ChapterAddon />
       <ChapterCrown />
 
-      <section className={`${wrap} py-16 md:py-24`}>
-        <h2 className="mb-8 text-title font-medium">Questions before you deposit</h2>
-        <div className="max-w-3xl">
+      <section className={`${wrap} grid gap-6 py-14 md:grid-cols-12 md:gap-10 md:py-20`}>
+        <h2 className="text-title font-medium md:col-span-4">Questions before you deposit</h2>
+        <div className="md:col-span-8">
           <Faq />
         </div>
       </section>
 
-      <section className={`${wrap} flex flex-col items-start py-24 md:py-32`}>
-        <h2 className="mb-4 text-display font-medium tracking-[-0.045em]">Be a rat. Be a king.</h2>
-        <p className="mb-8 max-w-xl text-body text-muted">Send your first proposal. The client sees three cuts and one price each.</p>
-        <Link href={PROPOSAL_HREF} className={primary}>
-          Send a proposal
-        </Link>
+      <section className="border-t border-line">
+        <div className={`${wrap} grid items-center gap-8 py-14 md:grid-cols-12 md:py-20`}>
+          <div className="flex flex-col items-start md:col-span-8">
+            <h2 className="mb-4 text-display font-medium tracking-[-0.045em]">Be a rat. Be a king.</h2>
+            <p className="mb-8 max-w-xl text-body text-muted">Send your first proposal. The client sees three cuts and one price each.</p>
+            <Link href={PROPOSAL_HREF} className={primary}>
+              Send a proposal
+            </Link>
+          </div>
+          <Mascot state="idle" className="mx-auto w-40 md:col-span-4 md:w-56" />
+        </div>
       </section>
 
       <footer className="border-t border-line py-10">
