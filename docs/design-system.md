@@ -135,3 +135,12 @@ Tokens em `lib/motion.ts`. Use sempre esses nomes, nunca número solto.
 - Emoji como ícone.
 - Hex, duração ou curva soltos no código fora dos tokens.
 - Animação decorativa em loop.
+
+## Exceção da landing (LT-39)
+
+Só em `/`: a página é contada como uma timeline de edição de vídeo. Ficam permitidos (a) loops ociosos no hero (moeda percorrendo a linha, timecode, rato correndo), que pausam com a aba oculta ou o hero fora da tela, e (b) storytelling preso ao scroll (ScrollTrigger com pin no desktop, janelas arrastáveis com Draggable/Inertia, anime.js nos detalhes).
+
+- As telas do produto seguem a regra "só estado real anima" e o "Proibido" acima (sem loop decorativo).
+- `prefers-reduced-motion` continua parando tudo na landing: sem loop, sem pin, sem esconder conteúdo.
+- Ouro continua só onde há dinheiro se movendo (moeda, botão de depósito, $294, preenchimento da linha).
+- Esta mudança de regra precisa da revisão da Marianne antes do merge.
