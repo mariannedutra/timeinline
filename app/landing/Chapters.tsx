@@ -1,12 +1,15 @@
 "use client";
 
 import { useState } from "react";
+import Link from "next/link";
 import { animate, stagger, utils } from "animejs";
+import { Bubble } from "@/components/ui/Bubble";
 import { Mascot } from "@/components/ui/Mascot";
 import { Money } from "@/components/ui/Money";
 import { NetworkTag } from "@/components/ui/NetworkTag";
 import { Signal } from "@/components/ui/Signal";
 import { dur, ease, ms } from "@/lib/motion";
+import { hideBubble, popBubble } from "./bubble";
 import { Chapter, countTo, type Build } from "./Chapter";
 import { Ruler } from "./Ruler";
 import { card, mono } from "./styles";
@@ -14,13 +17,16 @@ import { AppWindow } from "./Window";
 
 const row = "flex items-baseline justify-between gap-4";
 const body = "text-body text-muted";
-const thumbs = "bg-[repeating-linear-gradient(90deg,var(--line)_0_14px,transparent_14px_16px)]";
+const thumbs = "bg-[repeating-linear-gradient(90deg,var(--brand-dark)_0_2px,transparent_2px_16px)] opacity-25";
+const clipTones = ["bg-clip-teal", "bg-clip-rose", "bg-clip-mango"];
+const linkCls = "inline-flex min-h-11 items-center text-body underline underline-offset-4";
 const track = "w-9 shrink-0 font-mono text-label text-muted";
 
 /* 01 ------------------------------------------------------------------ */
 export function ChapterAsk() {
   const build: Build = (tl, q) => {
-    tl.from(q("[data-row]"), { opacity: 0, x: -16, duration: 0.12, stagger: 0.1, ease: ease.out }, 0)
+    tl.from(q("[data-seg]"), { scaleX: 0, transformOrigin: "left center", duration: 0.1, stagger: 0.05, ease: ease.out }, 0)
+      .from(q("[data-row]"), { opacity: 0, x: -16, duration: 0.12, stagger: 0.1, ease: ease.out }, 0)
       .from(q("[data-chip]"), { opacity: 0, scale: 0.9, duration: 0.1, stagger: 0.05, ease: ease.snap }, 0.5)
       .from(q("[data-deposit]"), { opacity: 0, y: 12, duration: 0.15, ease: ease.snap }, 0.8);
     countTo(tl, q("[data-total]")[0], 300, 0.4, 0.3);
@@ -28,8 +34,12 @@ export function ChapterAsk() {
   return (
     <Chapter
       n={1}
-      h2="Pay in the token you hold"
-      text={<p className={body}>The client picks any token they hold. The deal is three cuts and a clip selection, one revision included.</p>}
+      h2="You agree on a price"
+      text={
+        <p data-cut className={body}>
+          Pick your editor, agree on three cuts, and pay with the crypto you already have.
+        </p>
+      }
       summary="Proposal window: three cuts at $90.00 each and a $30.00 clip selection, $300.00 total, due Dec 15, one revision. Token chips: SOL, KMNO, USDC."
       build={build}
     >
@@ -45,6 +55,11 @@ export function ChapterAsk() {
             <div data-row className={row}>
               <dt className="text-body">Clip selection</dt>
               <dd className={`${mono} text-body`}>$30.00</dd>
+            </div>
+            <div aria-hidden className="flex gap-1">
+              {[3, 3, 3, 1].map((f, i) => (
+                <span key={i} data-seg className={`h-3 rounded-sm ${clipTones[i % 3]}`} style={{ flex: f }} />
+              ))}
             </div>
             <div data-row className={`${row} items-end border-t border-line pt-4`}>
               <dt className="text-body font-medium">Total</dt>
@@ -74,33 +89,52 @@ export function ChapterAsk() {
 export function ChapterVault() {
   const [state, setState] = useState<"idle" | "guarding">("guarding");
   const build: Build = (tl, q, on) => {
+    const b = q("[data-bubble]")[0] as HTMLElement;
     setState("idle");
-    on((p) => setState(p > 0.6 ? "guarding" : "idle"));
+    hideBubble(b);
+    on((p) => {
+      setState(p > 0.6 ? "guarding" : "idle");
+      popBubble(b, p > 0.75);
+    });
     tl.from(q("[data-coin]"), { y: -140, opacity: 0, duration: 0.35, ease: ease.drop }, 0)
       .from(q("[data-needle]"), { rotation: 70, svgOrigin: "60 60", duration: 0.3, ease: ease.snap }, 0.45)
       .from(q("[data-risk]"), { opacity: 0, y: 12, duration: 0.15, ease: ease.out, stagger: 0.08 }, 0.7);
-    return () => setState("guarding");
+    return () => {
+      setState("guarding");
+      b.dataset.on = "1";
+      utils.set(b, { scale: 1 });
+    };
   };
   return (
     <Chapter
       n={2}
-      h2="The vault holds the money until the work ships"
+      h2="The money waits in the vault"
       text={
         <>
-          <p className={body}>
-            Before the deposit, Timeinline reads 30 days of the token&apos;s price from mainnet and sets the margin. Red means price off by more than 3%, liquidity under $50,000 or a margin above 50%.
+          <p data-cut className={body}>
+            Nobody can touch it until the work is delivered. If your crypto&apos;s price swings, a small safety margin keeps the deal whole.
           </p>
-          <p className="text-label uppercase text-muted">No rug. Just rats.</p>
+          <div data-cut className="flex flex-wrap items-center gap-x-6">
+            <Link href="/how-it-works#margin" className={linkCls}>
+              See the math
+            </Link>
+            <a href="https://www.coingecko.com" target="_blank" rel="noopener noreferrer" className={`${linkCls} text-muted`}>
+              Prices by CoinGecko
+            </a>
+          </div>
         </>
       }
-      summary="Vault window: the deposit sits with the Rat King. Risk signal reads Steady token. Margin is max(5%, 2σ√days). Deposit runs on devnet, prices come from mainnet read only."
+      summary="Vault window: the deposit sits with the Rat King, who says it is safe until the work ships. Risk signal reads Steady token. Demo on devnet. Prices by CoinGecko."
       build={build}
     >
       <AppWindow title="Vault · Risk check">
         <div className="grid flex-1 items-center gap-6 p-5 sm:grid-cols-[auto_1fr] md:p-8">
-          <div className="relative mx-auto w-40 md:w-56">
-            <span data-coin className="absolute left-1/2 top-6 size-6 -translate-x-1/2 rounded-full bg-gold" />
-            <Mascot state={state} className="w-full" />
+          <div className="flex flex-col items-center gap-5">
+            <Bubble>Mine now. Safe till you ship.</Bubble>
+            <div className="relative mx-auto w-40 md:w-60">
+              <span data-coin className="absolute left-1/2 top-6 size-6 -translate-x-1/2 rounded-full bg-gold" />
+              <Mascot state={state} className="w-full" />
+            </div>
           </div>
           <div className="flex min-w-0 flex-col gap-4">
             <svg viewBox="0 0 120 70" className="w-full max-w-64">
@@ -114,16 +148,12 @@ export function ChapterVault() {
               <Signal level="ok" />
               <span className="text-title font-medium">Steady token</span>
             </div>
-            <p data-risk className="font-mono text-body text-muted">
-              Margin = max(5%, 2σ√days)
-            </p>
             <div data-risk className="flex flex-wrap items-center gap-2">
               <NetworkTag network="devnet" />
-              <NetworkTag network="mainnet" />
             </div>
             <p data-risk className="text-label text-muted">
               Prices by{" "}
-              <a href="https://www.coingecko.com" target="_blank" rel="noopener noreferrer" className="inline-flex min-h-11 items-center underline underline-offset-4">
+              <a href="https://www.coingecko.com" tabIndex={-1} target="_blank" rel="noopener noreferrer" className="inline-flex min-h-11 items-center underline underline-offset-4">
                 CoinGecko
               </a>
             </p>
@@ -164,8 +194,12 @@ export function ChapterCut() {
   return (
     <Chapter
       n={3}
-      h2="The editor ships cuts, not excuses"
-      text={<p className={body}>Three cuts and a clip selection, built on a real timeline. Client feedback uses the revision that was already priced in.</p>}
+      h2="The editor makes the cuts"
+      text={
+        <p data-cut className={body}>
+          You watch the preview and ask for one round of changes. Everything stays in one place.
+        </p>
+      }
       summary="Editor window: a 9:16 preview, two video tracks with three cuts and a clip selection, an audio waveform, a revision comment 'Hook faster in cut 2' and one revision left."
       build={build}
     >
@@ -207,10 +241,10 @@ export function ChapterCut() {
             <div className="flex items-center gap-1">
               <span className={track}>V1</span>
               <div className="grid flex-1 grid-cols-3 gap-1">
-                {["Cut 1", "Cut 2", "Cut 3"].map((c) => (
-                  <div key={c} data-clip className="relative h-12 overflow-hidden rounded-sm border border-line bg-paper">
+                {["Cut 1", "Cut 2", "Cut 3"].map((c, i) => (
+                  <div key={c} data-clip className={`relative h-12 overflow-hidden rounded-sm ${clipTones[i]}`}>
                     <span className={`absolute inset-x-0 bottom-0 h-5 ${thumbs}`} />
-                    <span className="absolute left-1.5 top-1 font-mono text-label uppercase text-ink">{c}</span>
+                    <span className="absolute left-1.5 top-1 font-mono text-label uppercase text-on-clip">{c}</span>
                   </div>
                 ))}
               </div>
@@ -226,9 +260,9 @@ export function ChapterCut() {
             <div className="flex items-center gap-1">
               <span className={track}>V2</span>
               <div className="flex flex-1 justify-end">
-                <div data-clip className="relative h-9 w-2/3 overflow-hidden rounded-sm border border-line bg-paper">
+                <div data-clip className="relative h-9 w-2/3 overflow-hidden rounded-sm bg-clip-teal">
                   <span className={`absolute inset-x-0 bottom-0 h-3 ${thumbs}`} />
-                  <span className="absolute left-1.5 top-1 font-mono text-label uppercase text-muted">Clip selection</span>
+                  <span className="absolute left-1.5 top-1 font-mono text-label uppercase text-on-clip">Clip selection</span>
                 </div>
               </div>
             </div>
@@ -257,14 +291,18 @@ export function ChapterAddon() {
     tl.from(q("[data-clip]"), { xPercent: -30, opacity: 0, duration: 0.15, stagger: 0.08, ease: ease.out }, 0)
       .from(q("[data-addon]"), { xPercent: 60, opacity: 0, duration: 0.2, ease: ease.out }, 0.35)
       .to(q("[data-addon]"), { borderColor: "var(--risk)", color: "var(--risk-ink)", duration: 0.1 }, 0.6)
-      .to(q("[data-addon]"), { y: 260, rotation: 24, xPercent: 20, duration: 0.3, ease: ease.drop }, 0.68)
+      .to(q("[data-addon]"), { y: 260, opacity: 0, duration: 0.3, ease: ease.drop }, 0.68)
       .from(q("[data-micro]"), { opacity: 0, y: 8, duration: 0.1, ease: ease.out }, 0.88);
   };
   return (
     <Chapter
       n={4}
-      h2="Extra asks get their own price"
-      text={<p className={body}>A new ask never inflates the deal. It becomes an add-on with its own price and deadline, and the client can refuse it.</p>}
+      h2="Extra requests get their own price"
+      text={
+        <p data-cut className={body}>
+          Want a fourth cut? It becomes a separate $70 add-on. Say no, and your original deal stays exactly the same.
+        </p>
+      }
       summary="Timeline window: a fourth clip, a $70.00 add-on, joins the track, is refused and falls off the line. Scope stays at $300.00."
       build={build}
     >
@@ -272,8 +310,8 @@ export function ChapterAddon() {
         <div className="flex min-h-[22rem] flex-1 flex-col gap-4 overflow-hidden p-5 md:p-8">
           <Ruler id="tk-addon" />
           <div className="grid grid-cols-[1fr_1fr_1fr_1.6fr] gap-1.5">
-            {["Cut 1", "Cut 2", "Cut 3"].map((c) => (
-              <span key={c} data-clip className="flex h-16 items-start rounded-sm border border-line bg-paper px-2 pt-1.5 font-mono text-label uppercase text-ink">
+            {["Cut 1", "Cut 2", "Cut 3"].map((c, i) => (
+              <span key={c} data-clip className={`flex h-16 items-start rounded-sm px-2 pt-1.5 font-mono text-label uppercase text-on-clip ${clipTones[i]}`}>
                 {c}
               </span>
             ))}
@@ -296,32 +334,40 @@ export function ChapterAddon() {
 export function ChapterCrown() {
   const [paid, setPaid] = useState(true);
   const build: Build = (tl, q, on) => {
+    const b = q("[data-bubble]")[0] as HTMLElement;
     setPaid(false);
-    on((p) => setPaid(p > 0.5));
+    hideBubble(b);
+    on((p) => {
+      setPaid(p > 0.5);
+      popBubble(b, p > 0.6);
+    });
     tl.from(q("[data-line]"), { opacity: 0, y: 12, duration: 0.15, stagger: 0.1, ease: ease.out }, 0.5);
-    return () => setPaid(true);
+    return () => {
+      setPaid(true);
+      b.dataset.on = "1";
+      utils.set(b, { scale: 1 });
+    };
   };
   return (
     <Chapter
       n={5}
-      h2="Paid in USDC, minus 2%"
+      h2="Approve, and the editor gets paid"
       text={
-        <>
-          <p className={body}>
-            The fee is 2% on release, $1.00 minimum, nothing up front. Every number is set and checked on the server. The browser never confirms a payment.
-          </p>
-          <p className="text-label uppercase text-muted">Rats ship. Kings get paid.</p>
-        </>
+        <p data-cut className={body}>
+          The editor receives $294 in USDC. Timeinline keeps a 2% fee ($6). Nothing is charged up front.
+        </p>
       }
-      summary="Release window: the freelancer receives $294.00 USDC from a $300.00 deal. Fee: $6.00 (2%). The Rat King hands over the payment."
+      summary="Release window: the editor receives $294.00 USDC from a $300.00 deal. Fee: $6.00 (2%). The Rat King says: Rats ship. Kings get paid."
       build={build}
     >
       <AppWindow title="Release · Receipt">
-        <div className="grid flex-1 items-center gap-6 p-5 sm:grid-cols-[1fr_auto] md:p-8">
+        <div className="flex flex-1 flex-col justify-center gap-6 p-5 md:p-8">
           <div className="flex min-w-0 flex-col gap-4">
-            <p className="text-label uppercase text-muted">Freelancer receives</p>
+            <p className="text-label uppercase text-muted">The editor receives</p>
             <Money value={paid ? 294 : 0} size="lg" tone="gold" />
             <p className="font-mono text-label uppercase text-muted">USDC · Solana devnet</p>
+          </div>
+          <div className="grid items-end gap-6 sm:grid-cols-[1fr_auto]">
             <dl className={`${card} flex flex-col gap-3 p-5`}>
               <div data-line className={row}>
                 <dt className="text-body">Deal total</dt>
@@ -332,8 +378,11 @@ export function ChapterCrown() {
                 <dd className={`${mono} text-body`}>−$6.00</dd>
               </div>
             </dl>
+            <div className="flex flex-col items-center gap-5">
+              <Bubble>Rats ship. Kings get paid.</Bubble>
+              <Mascot state={paid ? "releasing" : "idle"} className="mx-auto w-36 md:w-40" />
+            </div>
           </div>
-          <Mascot state={paid ? "releasing" : "idle"} className="mx-auto w-36 md:w-40" />
         </div>
       </AppWindow>
     </Chapter>

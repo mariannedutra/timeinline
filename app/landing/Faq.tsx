@@ -1,14 +1,15 @@
 "use client";
 
 import type { MouseEvent } from "react";
+import Link from "next/link";
 import { animate } from "animejs";
 import { dur, ms, REDUCED } from "@/lib/motion";
 
 const items = [
-  ["What if the token drops before the deadline?", "The margin comes from 30 days of volatility, so the vault holds more than the deal needs. If the token is too shaky, the signal turns red and the vault refuses it."],
-  ["What happens to an add-on I refuse?", "It is cut loose. The original scope stays untouched, and so does its price."],
-  ["What does it cost?", "2% on release, with a $1.00 minimum. Nothing up front."],
-  ["Is this real money?", "Not yet. Deposits, release, fee and memo run on Solana devnet. Prices are read from mainnet, read only. The swap is simulated."],
+  ["What if the crypto price drops?", "The vault keeps a small safety margin, so the deal stays whole. If a token is too shaky, the vault says no before you pay.", "/how-it-works#margin"],
+  ["What if I don't want an extra request?", "Say no. It disappears, and your original deal and price stay exactly the same.", "/how-it-works#fees"],
+  ["How much does it cost?", "Nothing up front. When you approve the work, Timeinline keeps 2% (at least $1).", "/how-it-works#fees"],
+  ["Is this real money?", "Not yet. This demo runs on Solana's test network, so no real money moves.", "/how-it-works#network"],
 ] as const;
 
 // Native <details>; the body height is animated by hand, unless motion is reduced.
@@ -35,13 +36,16 @@ function toggle(e: MouseEvent<HTMLElement>) {
 export function Faq() {
   return (
     <div className="flex flex-col border-t border-line">
-      {items.map(([q, a]) => (
-        <details key={q} className="border-b border-line">
+      {items.map(([q, a, href]) => (
+        <details key={q} data-cut className="border-b border-line">
           <summary onClick={toggle} className="flex min-h-11 cursor-pointer items-center py-3 text-body font-medium focus-visible:outline-2 focus-visible:outline-gold">
             {q}
           </summary>
           <div data-body className="overflow-hidden">
-            <p className="max-w-2xl pb-4 text-body text-muted">{a}</p>
+            <p className="max-w-2xl text-body text-muted">{a}</p>
+            <Link href={href} className="mb-2 inline-flex min-h-11 items-center text-body underline underline-offset-4">
+              How it works
+            </Link>
           </div>
         </details>
       ))}

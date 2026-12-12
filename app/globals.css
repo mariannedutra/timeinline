@@ -44,7 +44,13 @@
   --color-gold: var(--gold);
   --color-gold-ink: var(--gold-ink);
   --color-on-gold: #0c0a08; /* texto sobre gold é sempre escuro */
-  --color-cream: #f3e6c4; /* só no mascote */
+  --color-cream: #f3e6c4; /* mascote e balão de fala do rei */
+  --color-brand-dark: var(--brand-dark); /* contorno e texto do balão: igual nos dois temas */
+  /* Cores de clipe: decoração de timeline, nunca dinheiro, semáforo ou texto corrido. Iguais nos dois temas. */
+  --color-clip-teal: #3fa7a0;
+  --color-clip-rose: #e06c8c;
+  --color-clip-mango: #f08a3c;
+  --color-on-clip: #0c0a08; /* texto sobre clipe é sempre escuro */
   --color-ok: var(--ok);
   --color-ok-ink: var(--ok-ink);
   --color-warn: var(--warn);
@@ -54,6 +60,7 @@
 
   --font-sans: var(--font-epilogue), system-ui, sans-serif;
   --font-mono: var(--font-jetbrains), ui-monospace, monospace;
+  --font-comic: var(--font-luckiest), Impact, sans-serif;
 
   --text-money: clamp(3.5rem, 14vw, 7.5rem);
   --text-money--line-height: 1;

@@ -3,8 +3,10 @@ import Link from "next/link";
 import { Logo } from "@/components/ui/Logo";
 import { Mascot } from "@/components/ui/Mascot";
 import { ChapterAddon, ChapterAsk, ChapterCrown, ChapterCut, ChapterVault } from "./landing/Chapters";
+import { EdgeTracks } from "./landing/EdgeTracks";
 import { Faq } from "./landing/Faq";
 import { Hero } from "./landing/Hero";
+import { Reveals } from "./landing/Reveals";
 import { Scrubber } from "./landing/Scrubber";
 import { PROPOSAL_HREF, primary, wrap } from "./landing/styles";
 
@@ -19,6 +21,7 @@ export const metadata: Metadata = {
 export default function Home() {
   return (
     <main>
+      <EdgeTracks />
       <Scrubber />
       <Hero />
       <ChapterAsk />
@@ -27,19 +30,26 @@ export default function Home() {
       <ChapterAddon />
       <ChapterCrown />
 
-      <section className={`${wrap} grid gap-6 py-14 md:grid-cols-12 md:gap-10 md:py-20`}>
-        <h2 className="text-title font-medium md:col-span-4">Questions before you deposit</h2>
-        <div className="md:col-span-8">
-          <Faq />
+      <section className={`${wrap} flex min-h-svh flex-col justify-center gap-8 py-14 md:py-20`}>
+        <div className="flex items-center gap-4">
+          <Mascot state="idle" className="w-20 shrink-0 md:w-28" />
+          <h2 data-cut className="text-title font-medium">
+            Quick answers
+          </h2>
         </div>
+        <Faq />
       </section>
 
       <section className="border-t border-line">
-        <div className={`${wrap} grid items-center gap-8 py-14 md:grid-cols-12 md:py-20`}>
+        <div className={`${wrap} grid min-h-svh content-center gap-8 py-14 md:grid-cols-12 md:items-start md:py-20`}>
           <div className="flex flex-col items-start md:col-span-8">
-            <h2 className="mb-4 text-display font-medium tracking-[-0.045em]">Be a rat. Be a king.</h2>
-            <p className="mb-8 max-w-xl text-body text-muted">Send your first proposal. The client sees three cuts and one price each.</p>
-            <Link href={PROPOSAL_HREF} className={primary}>
+            <h2 data-cut className="mb-4 text-balance font-comic text-4xl font-normal md:text-6xl tracking-normal">
+              Be a rat. Be a king.
+            </h2>
+            <p data-cut className="mb-8 max-w-xl text-body text-muted">
+              Send your first proposal. Your editor sees the price for each cut.
+            </p>
+            <Link data-pop href={PROPOSAL_HREF} className={primary}>
               Send a proposal
             </Link>
           </div>
@@ -50,15 +60,21 @@ export default function Home() {
       <footer className="border-t border-line py-10">
         <div className={`${wrap} flex flex-col gap-4 md:flex-row md:items-center md:justify-between`}>
           <Logo variant="horizontal" className="h-7 w-auto" />
-          <div className="flex flex-col gap-1 text-body text-muted">
+          <div data-cut className="flex flex-col gap-1 text-body text-muted">
             <p>Every rat has a long tail.</p>
             <p>Built for the Long Tail hackathon, CoinGecko × Superteam.</p>
           </div>
-          <Link href="/design" className="inline-flex min-h-11 items-center underline underline-offset-4">
-            Design system
-          </Link>
+          <nav aria-label="Footer" className="flex flex-wrap gap-x-6">
+            <Link href="/how-it-works" className="inline-flex min-h-11 items-center underline underline-offset-4">
+              How it works
+            </Link>
+            <Link href="/design" className="inline-flex min-h-11 items-center underline underline-offset-4">
+              Design system
+            </Link>
+          </nav>
         </div>
       </footer>
+      <Reveals />
     </main>
   );
 }

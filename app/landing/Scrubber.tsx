@@ -6,12 +6,13 @@ import { gsap, ScrollTrigger } from "./gsap";
 import { Ruler } from "./Ruler";
 
 const marks = [
-  ["01", "ASK"],
-  ["02", "VAULT"],
-  ["03", "CUT"],
-  ["04", "ADD-ON"],
-  ["05", "CROWN"],
+  ["1", "Agree"],
+  ["2", "Vault"],
+  ["3", "Edit"],
+  ["4", "Extras"],
+  ["5", "Paid"],
 ] as const;
+const tones = ["bg-clip-teal", "bg-clip-rose", "bg-clip-mango", "bg-clip-teal", "bg-clip-rose"];
 const pad = (n: number) => String(n).padStart(2, "0");
 
 // Fixed editor ruler: the playhead follows page scroll, markers jump to chapters.
@@ -78,6 +79,7 @@ export function Scrubber() {
             style={{ left: `${((i + 0.5) / 5) * 100}%` }}
             className="absolute top-0 flex h-7 min-w-11 -translate-x-1/2 items-center justify-center font-mono text-label text-ink after:absolute after:inset-x-0 after:-inset-y-2 after:content-[''] focus-visible:outline-2 focus-visible:outline-gold"
           >
+            <span aria-hidden className={`absolute inset-x-1 top-0 h-[3px] rounded-b-sm ${tones[i]}`} />
             {n}
             <span className="sr-only md:not-sr-only md:ml-1 md:text-muted">{name}</span>
           </a>

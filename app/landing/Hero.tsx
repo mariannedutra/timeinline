@@ -4,12 +4,13 @@ import Link from "next/link";
 import { useRef, useState } from "react";
 import { animate, createTimer, splitText, stagger, svg, utils } from "animejs";
 import { useGSAP } from "@gsap/react";
+import { Bubble } from "@/components/ui/Bubble";
 import { Logo } from "@/components/ui/Logo";
 import { Mascot } from "@/components/ui/Mascot";
-import { Money } from "@/components/ui/Money";
 import { NetworkTag } from "@/components/ui/NetworkTag";
 import { Runner } from "@/components/ui/Runner";
 import { dur, ease, FULL, ms } from "@/lib/motion";
+import { hideBubble, popBubble } from "./bubble";
 import { gsap } from "./gsap";
 import { Ruler } from "./Ruler";
 import { ghost, PROPOSAL_HREF, primary, wrap } from "./styles";
@@ -37,6 +38,10 @@ export function Hero() {
         const split = splitText(h1, { words: true, chars: true });
         utils.set(split.chars, { opacity: 0 });
         animate(split.chars, { opacity: 1, translateY: [16, 0], delay: stagger(24), duration: ms(dur.base), ease: "outCubic" });
+
+        const bubble = q<HTMLElement>("[data-bubble]");
+        hideBubble(bubble);
+        popBubble(bubble, true, 1400);
 
         const slot = q<HTMLElement>("[data-runner-slot]");
         const tc = q<HTMLElement>("[data-tc]");
@@ -74,6 +79,8 @@ export function Hero() {
           document.removeEventListener("visibilitychange", sync);
           loops.forEach((l) => l.revert());
           split.revert();
+          bubble.dataset.on = "1";
+          utils.set(bubble, { scale: 1 });
         };
       });
     },
@@ -84,28 +91,20 @@ export function Hero() {
     <section ref={root} className={`${wrap} relative flex min-h-svh flex-col overflow-x-clip pt-7`}>
       <header className="flex items-center justify-between py-4">
         <Logo variant="horizontal" className="h-7 w-auto" />
-        <Link href={PROPOSAL_HREF} className={primary}>
-          Send a proposal
-        </Link>
       </header>
       <div className="grid flex-1 content-center gap-8 pb-36 md:grid-cols-12 md:items-start md:gap-6">
         <div className="flex flex-col gap-5 md:col-span-7">
-          <div data-reveal className="flex flex-wrap items-center gap-x-4 gap-y-1">
-            <p className="text-label uppercase text-muted">We are the rats.</p>
-            <p className="font-mono text-label text-muted" aria-hidden>
-              TC <span data-tc>00:00:04:12</span>
-            </p>
-          </div>
-          <h1 className="text-display font-medium tracking-[-0.045em]">Get paid like a king.</h1>
-          <p data-reveal className="max-w-xl text-body text-muted">
-            Crypto escrow for freelancers. Paid in USDC, guarded by the Rat King.
+          <p data-reveal className="font-mono text-label text-muted" aria-hidden>
+            TC <span data-tc>00:00:04:12</span>
           </p>
-          <div data-reveal className="flex flex-col gap-1">
-            <p className="text-label uppercase text-muted">On a $300.00 deal</p>
-            <Money value={294} size="lg" tone="gold" />
-            <p className="text-body text-muted">lands in your wallet in USDC. Fee: $6.00 (2%).</p>
-          </div>
-          <div data-reveal aria-hidden className="max-w-sm">
+          <h1 className="text-display font-medium tracking-[-0.045em]">Get paid like a king.</h1>
+          <p data-reveal className="max-w-xl text-body">
+            Hire a video editor and pay safely. Your money waits in a vault until the work is done.
+          </p>
+          <p data-reveal className="max-w-xl text-label uppercase text-muted">
+            Crypto escrow for freelancers. Paid in USDC, a digital dollar.
+          </p>
+          <div data-reveal aria-hidden>
             <svg viewBox="0 0 320 24" className="w-full">
               <path data-path d={`M${NODES[0]} 12H${NODES[2]}`} className="stroke-line" strokeWidth="2" fill="none" />
               {NODES.map((x) => (
@@ -114,9 +113,9 @@ export function Hero() {
               <circle data-coin cx="0" cy="0" r="7" className="fill-gold" style={{ transform: `translate(${NODES[0]}px, 12px)` }} />
             </svg>
             <div className="grid grid-cols-3 text-center font-mono text-label uppercase text-muted">
-              <span>Client</span>
+              <span>You</span>
               <span>Vault</span>
-              <span>Freelancer</span>
+              <span>Editor</span>
             </div>
           </div>
           <div data-reveal className="flex flex-wrap gap-3">
@@ -129,17 +128,21 @@ export function Hero() {
           </div>
           <div data-reveal className="flex flex-wrap items-center gap-3">
             <NetworkTag network="devnet" />
-            <span className="text-label text-muted">Settles on Solana devnet</span>
+            <span className="text-label text-muted">Demo on Solana&apos;s test network. No real money moves.</span>
+            <Link href="/how-it-works" className="inline-flex min-h-11 items-center text-body underline underline-offset-4">
+              How it works
+            </Link>
           </div>
         </div>
-        <div data-reveal className="md:col-span-5">
+        <div data-reveal className="flex flex-col items-center gap-6 md:col-span-5">
+          <Bubble>Psst. Scroll down, I&apos;ll show you.</Bubble>
           <Mascot state="idle" className="mx-auto w-48 md:w-full md:max-w-80" />
         </div>
       </div>
       <div aria-hidden data-runner-slot className="pointer-events-none absolute bottom-6 left-0 h-24 w-52">
         <Runner className="h-24 w-auto" running={running} />
       </div>
-      <div aria-hidden className="absolute inset-x-0 bottom-0 border-t border-line">
+      <div aria-hidden className="absolute inset-x-5 bottom-0 border-t border-line md:inset-x-8">
         <Ruler id="tk-hero" className="block" />
       </div>
     </section>
