@@ -47,9 +47,9 @@ Usar com moderação: uma por tela no máximo, sempre em lugar de destaque (hero
 | **Every rat has a long tail.** | rodapé, README, post do hackathon |
 | **From the sewer to the throne.** | história do produto, fim do vídeo |
 
-### Falas do rei (balões, fonte `font-comic`)
+### Falas do rei (pichação no muro, fonte `font-comic`)
 
-O rei fala em balão, curto, sem gíria de cripto. Cada balão aparece uma vez, com pop de mola. Máximo de uma **assinatura** por tela (um balão de assinatura conta como a assinatura da tela).
+O rei fala pichando o muro (LT-47), curto, sem gíria de cripto. Cada fala aparece uma vez, com o traço de spray se desenhando. Máximo de uma **assinatura** por tela (um balão de assinatura conta como a assinatura da tela).
 
 | Onde | Fala | Assinatura? |
 |---|---|---|
@@ -64,7 +64,7 @@ O rei fala em balão, curto, sem gíria de cripto. Cada balão aparece uma vez, 
 
 Quando o rei cochila no capítulo 2 (8 s sem entrada), não há balão: só um "zzz" subindo, sem texto de fala. Qualquer entrada o acorda.
 
-A assinatura do rodapé ("Every rat has a long tail.") continua em fonte normal e não entra na conta, para poder dividir a tela com o fecho.
+"Every rat has a long tail." ganhou tela própria na home, antes do fecho, como grafite grande (é a frase do Long Tail, conta como a assinatura daquela tela). No rodapé ela continua em fonte normal.
 
 Nome da comunidade: **the Court**. Freelancer com o primeiro pagamento liberado ganha o selo **Crowned**.
 

@@ -49,7 +49,8 @@ Tokens em `app/globals.css`. Use as classes do Tailwind geradas por `@theme` (`b
 | `gold` | `#C9A45A` | `#C9A45A` | **só dinheiro em movimento ou confirmado**. Fundo ou traço, com `on-gold` em cima |
 | `on-gold` | `#0C0A08` | `#0C0A08` | texto sobre `gold` |
 | `gold-ink` | `#D9B66C` | `#7A5A12` | valor confirmado escrito como texto |
-| `cream` | `#F3E6C4` | `#F3E6C4` | mascote e balão de fala do rei (preenchimento do balão) |
+| `cream` | `#F3E6C4` | `#F3E6C4` | mascote |
+| `lamp` | `#F2C98B` | `#E0A24A` | **só luz de poste no cenário da landing** (cone e poça, 8 a 14% de opacidade). Nunca texto, nunca dinheiro: não confundir com `gold` |
 | `brand-dark` | `#0C0A08` | `#0C0A08` | contorno de 3 px e texto do balão; igual nos dois temas |
 | `clip-teal` | `#3FA7A0` | `#3FA7A0` | **só decoração de timeline** (ver "Cores de clipe") |
 | `clip-rose` | `#E06C8C` | `#E06C8C` | idem |
@@ -78,7 +79,7 @@ Tokens em `app/globals.css`. Use as classes do Tailwind geradas por `@theme` (`b
 |---|---|---|---|
 | Título e texto | Epilogue (variável) | `--font-sans` | `font-sans` (padrão do `body`) |
 | Números, rótulos, hash | JetBrains Mono | `--font-mono` | `font-mono tabular-nums` |
-| Fala do rei e frase-assinatura | Luckiest Guy (400) | `--font-comic` (vem de `--font-luckiest`, do `next/font`) | `font-comic` |
+| Fala do rei e frase-assinatura | Sedgwick Ave Display (400), letra de pichação | `--font-comic` (vem de `--font-sedgwick`, do `next/font`) | `font-comic` |
 
 - Títulos em peso 500, texto em 400, botões e rótulos em 500. Frase com só a primeira letra maiúscula.
 - Título grande com `tracking-[-0.045em]`.
@@ -124,9 +125,9 @@ Tokens em `lib/motion.ts`. Use sempre esses nomes, nunca número solto.
 6. **`prefers-reduced-motion`:** todo GSAP passa por `gsap.matchMedia()`. Com redução ativa, só opacidade em `dur.fast`.
 7. Anime só `transform` e `opacity`. Em React use `useGSAP` de `@gsap/react`.
 
-## Balão de fala do rei
+## Fala do rei em pichação (LT-47)
 
-`components/ui/Bubble.tsx`. Preenchimento `bg-cream`, contorno de 3 px em `brand-dark`, texto `brand-dark` em `font-comic`, cantos `rounded-lg`, rabinho (quadrado girado) apontando para o mascote. **Nunca inclina** ("nada inclina"): a entrada é um pop de escala com mola do anime.js (`createSpring`, ver `app/landing/bubble.ts`), a saída é um recuo curto. Sem sombra. Uma fala por mascote.
+`components/ui/Bubble.tsx` (o nome ficou por compatibilidade). A fala é grafite no muro, não balão: `font-comic` (Sedgwick Ave Display), preenchimento `ink` (creme no escuro, preto no claro, AA nos dois temas), contorno `brand-dark` de 3 px com `paint-order: stroke`, sombra deslocada em `clip-rose` e uma névoa rosa borrada atrás (decoração), três pingos de tinta escorrendo. Inclina -3°: é a única peça que inclina, porque pichação não sai reta. Entrada em `app/landing/bubble.ts` (anime.js): o texto abre da esquerda para a direita em ~650 ms com ease irregular (traço de spray), a névoa pisca e assenta, os pingos escorrem depois. `showBubble` devolve o estado estático (movimento reduzido). `size="display"` só para o slogan. Uma fala por mascote; nunca cruza texto corrido.
 
 ## Componentes base (`components/ui/`)
 
@@ -138,7 +139,7 @@ Tokens em `lib/motion.ts`. Use sempre esses nomes, nunca número solto.
 | `Money` | valor em $ ou token, mono tabular, `size="hero" \| "lg" \| "md"`, `tone="default" \| "gold" \| "muted"`, conta ao mudar. |
 | `Signal` | semáforo: `level="ok" \| "warn" \| "risk"`, bolinha + palavra. |
 | `NetworkTag` | rótulo mono `DEVNET` ou `MAINNET · READ ONLY`. |
-| `Bubble` | balão de fala do rei, `tail="bottom" \| "left"`. A única peça com `font-comic`. |
+| `Bubble` | fala do rei em pichação, `size="title" \| "display"`. A única peça com `font-comic` (fora as frases-assinatura). |
 | `MoneyLine` | a linha do dinheiro: cliente → cofre → freelancer, com `stage` controlando até onde o ouro pintou. Base do cofre da LT-18. |
 
 ## Acessibilidade e responsividade (não negociável)
@@ -179,6 +180,11 @@ Só em `/` (a página `/how-it-works` é calma, sem movimento pesado, e segue as
 - **Fundo do hero: curvas de keyframe (exceção a "sem glow"; precisa da revisão da Marianne):** no lugar das pistas e das bordas antigas (removidas, `EdgeTracks` e `HeroTracks` não existem mais), o fundo é o motivo de editor de gráfico de animação: três curvas bézier suaves (ondas de ease, tangentes planas) com losangos de keyframe, traço fino de 1,5 px, cor de clipe (`clip-teal`, `clip-rose`, `clip-mango`; nunca ouro) e opacidade baixa (decoração, não texto). Em loop ocioso (o hero nunca para sozinho, para o monitor de feira): cada keyframe "respira" devagar e, de tempos em tempos, o cursor roteirizado (o mesmo de `Cursor.tsx`, com a etiqueta "King") pega um losango e o arrasta, e a curva se refaz ao vivo; depois solta e a curva volta. Tudo pausa com `document.hidden` ou hero fora da tela. Movimento reduzido: curvas estáticas, sem cursor. Mais **um** halo radial dourado baixo, só atrás da moeda e do cofre do hero, com uma sombra suave embaixo. Nada de grão nem de gradiente geral de fundo. O resto da interface continua sem sombra e sem glow.
 - **Nada decorativo cruza texto (regra do hero):** as curvas e o cursor vivem numa zona vazia, atrás do rato (coluna da direita, abaixo do balão, nunca sob o título, os parágrafos, a linha do dinheiro "You, Vault, Editor" ou os botões). A zona é recortada (SVG com `overflow` oculto e máscara na borda esquerda) e os losangos que o cursor arrasta ficam nos lados do rato, visíveis. Conferido por script em 1440 e 390 px (nenhum ponto de curva, losango ou cursor dentro do retângulo de um texto, ao longo de ~20 s). Contraste AA vale para todo texto; decoração fica sempre atrás dele.
 - **Tudo aparece no scroll** (decisão do dono): texto é "cortado" (`clip-path` de `inset(0 100% 0 0)` até 0, em escalonado) e chip ou tag aparece como keyframe (pop com `ease.snap`). Não é o fade-up genérico. O hero mantém só a entrada de carregamento. Movimento reduzido: tudo visível, sem cursor, sem pop.
-- **Balões do rei** entram com pop de mola (anime.js). **Hero sem número grande:** a landing é para leigos; os números grandes ($300, +$70, $294) ficam nos capítulos.
+- **Falas do rei** entram como traço de spray (anime.js, ver "Fala do rei em pichação"). **Hero sem número grande:** a landing é para leigos; os números grandes ($300, +$70, $294) ficam nos capítulos.
+- **Rua de Nova York à noite (LT-45, aprovado pelo Mario em 12/12; precisa da revisão da Marianne):** cada capítulo tem um cenário `aria-hidden` (`app/landing/Street.tsx`) atrás do conteúdo: parede de tijolo em fio `line` com máscara de borda, cone e poça de luz de um poste em `lamp` (o lado alterna por capítulo), grão (feTurbulence, 5%), vinheta nas bordas e 1 ou 2 objetos de rua em traço fino: escada de incêndio, hidrante, bueiro com vapor, cone (`clip-mango`) e a placa "Long Tail Av" (`clip-teal` com texto `on-clip`). Exceção a "sem gradiente/glow" **só** nesse cenário e no halo do hero. Objetos ficam nas margens (≥ 1400 px) ou na faixa de baixo; no celular, um objeto de 40 px na faixa de baixo. Parallax por camada (parede devagar, objetos mais rápido); o vapor é loop ocioso que pausa fora da tela. Movimento reduzido: cenário estático.
+- **Passagem entre capítulos (estudo da Apple, LT-45):** (1) **sobreposição**: no desktop, o conteúdo do capítulo que sai encolhe para 0,94 e apaga para 0,55 enquanto o próximo sobe com uma faixa de sombra de 80 px na borda de cima, como um cartão por cima do outro (a seção nunca recebe transform, por causa dos pins); (2) **tom de fundo gradual** (`--tone` do `main`, `paper` ↔ `surface`); (3) **bastão** (`Baton.tsx`): um elemento do fim de um capítulo voa e vira o primeiro do próximo (Deal → moeda, chave → clipe, clipe → adicional, corte → chip, Paid → botão); (4) **título que acende** palavra por palavra (0,22 → 1, scrub); (5) ponto de corte no scrubber que fica sólido quando o playhead passa.
+- **Slogan "Every rat has a long tail." (LT-47):** seção própria antes do fecho, pichação em `size="display"` e um rabo de rato (um traço `muted` de 3 px) que se desenha com o scroll até o fecho. Movimento reduzido: tudo desenhado.
+- **Linha de metrô no hero (LT-47):** substitui as bolinhas "You, Vault, Editor". Mapa de metrô genérico (sem marca, cor ou fonte da MTA): bolinha de linha "T" (`ink` com letra `paper`), trilho `line` de 6 px, estações `paper` com anel `ink`, rótulos mono. A moeda dourada é o trem (ouro = dinheiro se movendo).
+- **Tokens no CSS:** o `@theme` é `inline static` para que todo `--color-*` exista em `:root` (o `Baton` lê as cores por `getComputedStyle`).
 - Esta mudança de regra precisa da revisão da Marianne antes do merge.
 
