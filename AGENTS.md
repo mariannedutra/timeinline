@@ -163,6 +163,8 @@ Design é critério dos juízes. A demo é julgada nos primeiros segundos.
 | GSAP (core, timeline, react) | `npx skills add https://github.com/greensock/gsap-skills` | Animação do cofre e do medidor com timeline |
 | web-design-guidelines | `npx skills add https://github.com/vercel-labs/agent-skills --skill web-design-guidelines` | Auditoria de acessibilidade e UX antes de cada PR visual |
 
+**Fonte de verdade visual:** [`docs/design-system.md`](docs/design-system.md), com a referência viva em `/design`. Toda tela usa esses tokens e componentes. Mudar um token exige PR revisado pelos dois.
+
 **Direção visual do produto:**
 - **Duas peças-herói:** o **cofre** (linha do tempo cliente → cofre → freelancer, com o adicional recusado se soltando da linha) e o **medidor de risco** do token (ponteiro e semáforo). Elas ocupam o centro da tela, não um canto.
 - **Animação só para estado real:** cada animação corresponde a uma mudança confirmada pelo servidor. Nunca animar "pago" antes do RPC confirmar.
