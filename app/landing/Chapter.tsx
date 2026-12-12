@@ -179,7 +179,7 @@ export function Chapter({
           gsap
             .timeline({ defaults: { ease: "none" }, scrollTrigger: { trigger: box, start: "bottom bottom", end: "bottom top", scrub: true } })
             .to(q("[data-content]"), { scale: 0.94, opacity: 0.55 }, 0)
-            .to(q("[data-shade]"), { opacity: 0.35 }, 0);
+            .to(q("[data-shade]"), { opacity: matchMedia("(prefers-color-scheme: light)").matches ? 0.08 : 0.35 } /* dark shade on a light page reads as grey smog */, 0);
         return () => (off(), cleanup?.());
       });
     },
@@ -195,7 +195,7 @@ export function Chapter({
       <div data-content className="relative">
         {children}
       </div>
-      {n > 1 && <span aria-hidden className="pointer-events-none absolute inset-x-0 bottom-full hidden h-20 bg-gradient-to-t from-brand-dark/40 to-transparent md:block" />}
+      {n > 1 && <span aria-hidden className="pointer-events-none absolute inset-x-0 bottom-full hidden h-20 bg-gradient-to-t from-brand-dark/10 dark:from-brand-dark/40 to-transparent md:block" />}
     </section>
   );
 }
