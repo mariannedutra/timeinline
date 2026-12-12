@@ -13,6 +13,7 @@ import { dur, ease, FULL, ms } from "@/lib/motion";
 import { hideBubble, popBubble } from "./bubble";
 import { gsap } from "./gsap";
 import { Ruler } from "./Ruler";
+import { HeroTracks } from "./HeroTracks";
 import { ghost, PROPOSAL_HREF, primary, wrap } from "./styles";
 
 const NODES = [53, 160, 267]; // x of Client, Vault, Freelancer in the 320-wide mini line
@@ -62,6 +63,8 @@ export function Hero() {
             },
           }),
           animate(slot, { translateX: [-220, r.clientWidth], duration: ms(dur.run), ease: "linear", loop: true }),
+          // Timeline tracks: three layers sliding at different speeds (far, middle, near), looping while idle.
+          ...gsap.utils.toArray<HTMLElement>("[data-layer]", r).map((el, i) => gsap.to(el, { xPercent: -50, duration: [140, 80, 45][i], ease: "none", repeat: -1 })),
         ];
 
         // Pause when the hero is off-screen or the tab is hidden.
@@ -89,10 +92,11 @@ export function Hero() {
 
   return (
     <section ref={root} className={`${wrap} relative flex min-h-svh flex-col overflow-x-clip pt-7`}>
-      <header className="flex items-center justify-between py-4">
+      <HeroTracks />
+      <header className="relative z-10 flex items-center justify-between py-4">
         <Logo variant="horizontal" className="h-7 w-auto" />
       </header>
-      <div className="grid flex-1 content-center gap-8 pb-36 md:grid-cols-12 md:items-start md:gap-6">
+      <div className="relative z-10 grid flex-1 content-center gap-8 pb-36 md:grid-cols-12 md:items-start md:gap-6">
         <div className="flex flex-col gap-5 md:col-span-7">
           <p data-reveal className="font-mono text-label text-muted" aria-hidden>
             TC <span data-tc>00:00:04:12</span>
@@ -136,7 +140,12 @@ export function Hero() {
         </div>
         <div data-reveal className="flex flex-col items-center gap-6 md:col-span-5">
           <Bubble>Psst. Scroll down, I&apos;ll show you.</Bubble>
-          <Mascot state="idle" className="mx-auto w-48 md:w-full md:max-w-80" />
+          <div className="relative mx-auto w-48 md:w-full md:max-w-80">
+            {/* the only glow on the page: a low gold halo behind the vault, plus a soft shadow under it */}
+            <span aria-hidden className="absolute -inset-x-[25%] inset-y-[10%] bg-[radial-gradient(closest-side,color-mix(in_oklab,var(--gold)_26%,transparent),transparent)]" />
+            <span aria-hidden className="absolute inset-x-[6%] -bottom-2 h-6 rounded-[50%] bg-brand-dark/50 blur-md" />
+            <Mascot state="idle" className="relative w-full" />
+          </div>
         </div>
       </div>
       <div aria-hidden data-runner-slot className="pointer-events-none absolute bottom-6 left-0 h-24 w-52">
