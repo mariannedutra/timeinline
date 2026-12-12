@@ -19,7 +19,8 @@ import { AppWindow } from "./Window";
 const body = "text-body text-muted";
 const linkCls = "inline-flex min-h-11 items-center text-body underline underline-offset-4";
 const thumbs = "bg-[repeating-linear-gradient(90deg,var(--brand-dark)_0_2px,transparent_2px_16px)] opacity-25";
-const msg = "flex max-w-sm flex-col gap-1 rounded-lg border px-4 py-3";
+const msg = "flex max-w-sm flex-col gap-1 rounded-lg px-4 py-3";
+const you = `${msg} rounded-bl-none bg-ink text-paper`;
 
 /* 01 · split chat -------------------------------------------------------- */
 export function ChapterAsk() {
@@ -27,6 +28,7 @@ export function ChapterAsk() {
     c.tl
       .from(c.q("[data-who]"), { opacity: 0, duration: 0.1 }, 0)
       .from(c.q("[data-msg]"), { clipPath: "inset(0 100% 0 0)", duration: 0.14, stagger: 0.2, ease: ease.out }, 0.05)
+      .from(c.q("[data-shade]"), { opacity: 0, duration: 0.14, ease: ease.out }, 0.25)
       .from(c.q("[data-stamp]"), { scale: 2.2, rotation: -20, opacity: 0, duration: 0.1, ease: ease.drop }, 0.68);
     return speak(c, 0.85);
   };
@@ -50,18 +52,21 @@ export function ChapterAsk() {
           <p data-who className="hidden font-mono text-label uppercase text-muted md:col-start-2 md:row-start-1 md:block">
             Editor
           </p>
-          <p data-msg className={`${msg} border-line bg-surface md:col-start-1 md:row-start-2`}>
-            <span className="font-mono text-label uppercase text-muted md:hidden">You</span>
+          <p data-msg className={`${you} w-fit md:col-start-1 md:row-start-2`}>
+            <span className="font-mono text-label uppercase text-paper/70 md:hidden">You</span>
             <span className="text-body">Can you cut my video?</span>
           </p>
-          <p data-msg className={`${msg} justify-self-end border-ink md:col-start-2 md:row-start-3 md:justify-self-start`}>
-            <span className="font-mono text-label uppercase text-muted md:hidden">Editor</span>
-            <span className="text-body">
-              3 cuts, $90 each, plus $30 for the edit. <b className="font-medium">$300 total.</b>
-            </span>
-          </p>
-          <p data-msg className={`${msg} border-line bg-surface md:col-start-1 md:row-start-4`}>
-            <span className="font-mono text-label uppercase text-muted md:hidden">You</span>
+          <div className="relative justify-self-end md:col-start-2 md:row-start-3 md:justify-self-start">
+            <span data-shade className="absolute inset-0 translate-x-1.5 translate-y-1.5 rounded-lg rounded-br-none bg-brand-dark" />
+            <p data-msg className={`${msg} relative rounded-br-none border-2 border-ink bg-surface text-ink`}>
+              <span className="font-mono text-label uppercase text-muted md:hidden">Editor</span>
+              <span className="text-body">
+                3 cuts, $90 each, plus $30 for the edit. <b className="font-medium">$300 total.</b>
+              </span>
+            </p>
+          </div>
+          <p data-msg className={`${you} w-fit md:col-start-1 md:row-start-4`}>
+            <span className="font-mono text-label uppercase text-paper/70 md:hidden">You</span>
             <span className="text-body">Sounds good.</span>
           </p>
           <div className="mt-2 flex flex-wrap items-end justify-between gap-6 md:col-span-2 md:row-start-5 md:mt-6">
@@ -229,7 +234,7 @@ export function ChapterAddon() {
     tl.from(q("[data-big]"), { xPercent: -14, opacity: 0, duration: 0.25, ease: ease.out }, 0)
       .from(q("[data-clip]"), { xPercent: -30, opacity: 0, duration: 0.15, stagger: 0.06, ease: ease.out }, 0.1)
       .to(q("[data-peel]"), { rotation: 16, duration: 0.1, ease: ease.out }, 0.45)
-      .fromTo(q("[data-strike]"), { scaleX: 0 }, { scaleX: 1, duration: 0.1 }, 0.5)
+      .fromTo(q("[data-refused]"), { scale: 2.2, rotation: -20, opacity: 0 }, { scale: 1, rotation: -8, opacity: 1, duration: 0.1, ease: ease.drop }, 0.5)
       .to(q("[data-peel]"), { x: 50, y: 360, rotation: 54, duration: 0.3, ease: ease.drop }, 0.56)
       .to(q("[data-peel]"), { opacity: 0, duration: 0.08 }, 0.8)
       .from(q("[data-micro]"), { clipPath: "inset(0 100% 0 0)", duration: 0.1, ease: ease.out }, 0.86);
@@ -249,14 +254,16 @@ export function ChapterAddon() {
               Want a fourth cut? It becomes a separate $70 add-on. Say no, and your original deal stays exactly the same.
             </p>
           </ChapterHead>
-          <div className="flex items-end gap-4">
+          <div className="flex items-end gap-4 md:mb-6">
             <Bubble>Extra cut? Extra price.</Bubble>
             <Mascot state={state} className="w-20 shrink-0 md:w-28" />
           </div>
         </div>
-        <p aria-hidden data-big className="relative z-[31] w-fit text-[30vw] font-medium leading-[0.85] tracking-[-0.06em] text-ink">
+        <p aria-hidden data-big className="relative z-[31] w-fit text-[26vw] font-medium leading-[0.85] tracking-[-0.06em] text-muted md:text-[24vw]">
           +$70
-          <span data-strike className="absolute inset-x-0 top-[52%] h-[0.05em] origin-left bg-risk" />
+          <span data-refused className="absolute left-1/2 top-1/2 -translate-x-1/2 -translate-y-1/2 whitespace-nowrap border-[3px] border-risk-ink bg-paper/70 px-4 py-1 font-mono text-title uppercase md:border-[6px] md:px-7 md:py-2 md:text-[5vw] md:leading-none tracking-normal text-risk-ink">
+            Refused
+          </span>
         </p>
         <div aria-hidden className="relative flex flex-col gap-2">
           <Ruler id="tk-addon" />
@@ -387,7 +394,6 @@ export function ChapterCrown() {
               </div>
               <span
                 data-stamp
-                data-hop="out-5"
                 className="absolute right-5 top-5 inline-block -rotate-[8deg] border-4 border-gold-ink px-4 py-1 font-mono text-title uppercase text-gold-ink md:right-10 md:top-8"
               >
                 Paid

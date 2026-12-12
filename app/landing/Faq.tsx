@@ -36,14 +36,22 @@ function toggle(e: MouseEvent<HTMLElement>) {
 export function Faq() {
   return (
     <div className="flex flex-col border-t border-line">
-      {items.map(([q, a, href]) => (
-        <details key={q} data-cut className="border-b border-line">
-          <summary onClick={toggle} className="flex min-h-11 cursor-pointer items-center py-3 text-body font-medium focus-visible:outline-2 focus-visible:outline-gold">
-            {q}
+      {items.map(([q, a, href], n) => (
+        <details key={q} data-cut className="group border-b border-line transition-colors hover:border-ink">
+          <summary
+            onClick={toggle}
+            className="flex min-h-11 cursor-pointer list-none items-center gap-4 py-6 transition-transform hover:translate-x-1 md:gap-8 md:py-8 [&::-webkit-details-marker]:hidden focus-visible:outline-2 focus-visible:outline-gold"
+          >
+            <span className="font-mono text-label uppercase text-muted">Q{String(n + 1).padStart(2, "0")}</span>
+            <span className="flex-1 text-title font-medium">{q}</span>
+            <span aria-hidden className="relative size-6 shrink-0 md:size-8">
+              <span className="absolute inset-x-0 top-1/2 h-0.5 -translate-y-1/2 bg-ink" />
+              <span className="absolute inset-y-0 left-1/2 w-0.5 -translate-x-1/2 bg-ink transition-transform group-open:rotate-90" />
+            </span>
           </summary>
           <div data-body className="overflow-hidden">
-            <p className="max-w-2xl text-body text-muted">{a}</p>
-            <Link href={href} className="mb-2 inline-flex min-h-11 items-center text-body underline underline-offset-4">
+            <p className="max-w-2xl text-body text-muted md:text-lg">{a}</p>
+            <Link href={href} className="mb-6 inline-flex min-h-11 items-center text-body underline underline-offset-4 md:mb-8">
               How it works
             </Link>
           </div>

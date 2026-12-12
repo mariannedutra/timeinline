@@ -100,8 +100,10 @@ export function streetMotion(section: HTMLElement, box: HTMLElement) {
   const steam = section.querySelectorAll("[data-steam]");
   if (!steam.length) return () => {};
   const loop = gsap.fromTo(steam, { opacity: 0.6, y: 0 }, { opacity: 0, y: -12, duration: 2.4, ease: "power1.out", repeat: -1, stagger: 0.8, paused: true });
-  const st = ScrollTrigger.create({ trigger: box, start: "top bottom", end: "bottom top", onToggle: () => sync() });
-  const sync = () => void loop.paused(document.hidden || !st.isActive);
+  // onToggle fires inside create(), before `st` exists: read the active flag from the callback's own argument
+  let active = false;
+  const sync = () => void loop.paused(document.hidden || !active);
+  ScrollTrigger.create({ trigger: box, start: "top bottom", end: "bottom top", onToggle: (s) => ((active = s.isActive), sync()) });
   document.addEventListener("visibilitychange", sync);
   sync();
   return () => document.removeEventListener("visibilitychange", sync);

@@ -32,11 +32,6 @@ const HOPS: [Look, Look, Hop?][] = [
     { sel: "out-4", bg: "clip-teal", bd: "clip-teal", bw: 0, r: 0.14, text: "CUT 1", fg: "on-clip", fs: 12 },
     { sel: "in-5", bg: "clip-rose", bd: "clip-rose", bw: 0, r: 0.57 },
   ],
-  [
-    { sel: "out-5", bg: "clear", bd: "gold-ink", bw: 4, r: 0, rot: -8, text: "PAID", fg: "gold-ink", fs: 28 },
-    { sel: "in-6", bg: "ink", bd: "ink", bw: 0, r: 0.36, text: "Send a proposal", fg: "paper", fs: 16 },
-    { ky: 1.8, desktop: true },
-  ],
 ];
 
 const hop = (s: string) => document.querySelector<HTMLElement | SVGElement>(`[data-hop="${s}"]`);
@@ -81,7 +76,7 @@ export function Baton() {
         HOPS.forEach(([from, to, opt], i) => {
           const A = hop(from.sel);
           const B = hop(to.sel);
-          const trigger = document.getElementById(i < 4 ? `ch-${i + 2}` : "close");
+          const trigger = document.getElementById(`ch-${i + 2}`);
           const ky = opt?.ky ?? 1;
           const kx = opt?.kx ?? 1;
           if (!A || !B || !trigger || (opt?.desktop && !wide)) return;
