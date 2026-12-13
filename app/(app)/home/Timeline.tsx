@@ -44,7 +44,7 @@ function Clip({ job, clientName, lane }: { job: HomeJob; clientName: string; lan
       className="@container w-full md:absolute md:left-[var(--l)] md:top-[calc(var(--lane)*4.5rem+0.5rem)] md:w-[var(--w)] md:min-w-[8.5rem]"
     >
       <Link
-        href="/proposal/example"
+        href={`/jobs/${job.id}`}
         className={`relative block min-h-14 overflow-hidden rounded-sm px-3 pb-3 pt-2 text-on-clip transition duration-150 hover:-translate-y-0.5 md:h-16 ${fill[job.color]}`}
       >
         <span className="sr-only">{clientName}: </span>
@@ -82,7 +82,7 @@ function Declined({ job, lane }: { job: HomeJob; lane: number }) {
       {/* fio solto: o adicional se descolou do clipe de cima */}
       <span aria-hidden className="absolute -top-2 left-4 hidden h-2 border-l border-dashed border-muted md:block" />
       <Link
-        href="/proposal/example"
+        href={`/jobs/${job.id}`}
         className={`block min-h-14 -rotate-1 rounded-sm border border-dashed bg-transparent px-3 py-2 text-ink transition duration-150 hover:-translate-y-0.5 md:h-14 ${edge[job.color]}`}
       >
         <span className="sr-only">Add-on on {job.title}: </span>
