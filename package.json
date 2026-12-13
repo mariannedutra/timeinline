@@ -7,7 +7,7 @@
     "build": "next build",
     "start": "next start",
     "lint": "eslint",
-    "test": "tsx lib/proposal.test.ts && tsx lib/job.test.ts && tsx lib/margin.test.ts && tsx lib/price.test.ts && tsx lib/devnet.test.ts && tsx lib/approval.test.ts",
+    "test": "tsx lib/proposal.test.ts && tsx lib/job.test.ts && tsx lib/margin.test.ts && tsx lib/price.test.ts && tsx lib/devnet.test.ts && tsx lib/approval.test.ts && tsx lib/price.rede.test.ts && tsx lib/valores.test.ts",
     "icons": "tsx scripts/build-icons.mts",
     "devnet:setup": "tsx --env-file=.env.local scripts/devnet-setup.mts"
   },

@@ -153,7 +153,7 @@ async function ctx() {
 type Ctx = Awaited<ReturnType<typeof ctx>>;
 
 /** Assinatura já enviada com este Memo (sem erro), se houver. */
-async function findByRef(c: Ctx, ref: string): Promise<string | null> {
+export async function findByRef(c: Ctx, ref: string): Promise<string | null> {
   const list = await c.conn.getSignaturesForAddress(c.cofre.publicKey, { limit: 100 }, "confirmed");
   return list.find((s) => !s.err && memoMatches(s.memo, ref))?.signature ?? null;
 }
@@ -171,7 +171,11 @@ async function fetchTx(conn: Connection, sig: string): Promise<ParsedTransaction
 export async function verify(sig: string, expected: { memo: string; signers: string[]; moves: Expected[] }): Promise<{ ok: boolean; reasons: string[] }> {
   const c = connection();
   await genesisOk;
-  const tx = await fetchTx(c, sig);
+  return checkTx(await fetchTx(c, sig), expected);
+}
+
+/** Parte pura da conferência (testável sem RPC). */
+export function checkTx(tx: ParsedTransactionWithMeta | null, expected: { memo: string; signers: string[]; moves: Expected[] }): { ok: boolean; reasons: string[] } {
   if (!tx || !tx.meta) return { ok: false, reasons: ["transaction not found on devnet"] };
   const reasons: string[] = [];
   if (tx.meta.err) reasons.push("transaction failed on chain");
@@ -194,7 +198,7 @@ async function depositedUnits(c: Ctx, sig: string): Promise<bigint> {
 
 const inflight = new Map<string, Promise<unknown>>();
 /** Duas chamadas ao mesmo tempo para a mesma referência esperam a mesma operação (o scan sozinho não pega a corrida). */
-function once<T>(ref: string, fn: () => Promise<T>): Promise<T> {
+export function once<T>(ref: string, fn: () => Promise<T>): Promise<T> {
   const p = (inflight.get(ref) as Promise<T> | undefined) ?? fn().finally(() => inflight.delete(ref));
   inflight.set(ref, p);
   return p;
