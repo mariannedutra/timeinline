@@ -32,4 +32,31 @@ assert.equal(declined.addOn?.status, "declined");
 assert.equal(contractedCents(declined), 30000);
 assert.equal(run(offered, { type: "acceptAddOn" }).addOn?.status, "accepted");
 assert.equal(jobReducer(declined, { type: "acceptAddOn" }), declined, "recusado não volta");
+// dinheiro (LT-16): depósito accepted → confirming_deposit → reserved, só nessa ordem
+assert.equal(jobReducer(accepted, { type: "confirmDeposit" }), accepted, "confirmar sem enviar não vale");
+const sent = run(accepted, { type: "submitDeposit" });
+assert.equal(sent.status, "confirming_deposit");
+assert.equal(sent.attempt, "submitted");
+assert.equal(jobReducer(sent, { type: "submitDeposit" }), sent, "enviado não assina de novo");
+const failed = run(sent, { type: "failAttempt" });
+assert.equal(failed.status, "awaiting_deposit");
+assert.equal(failed.attempt, "failed");
+assert.equal(run(failed, { type: "submitDeposit" }).status, "confirming_deposit", "tentar de novo");
+const expired = run(accepted, { type: "expireAttempt" });
+assert.equal(expired.attempt, "expired");
+assert.equal(jobReducer(expired, { type: "submitDeposit" }), expired, "cotação vencida não assina");
+assert.equal(run(expired, { type: "renewAttempt", }).attempt, "awaiting_signature");
+const reserved = run(sent, { type: "confirmDeposit" });
+assert.equal(reserved.status, "reserved");
+assert.equal(run(reserved, { type: "startProduction" }).status, "in_production");
+
+// liberação: approved → confirming_release → paid
+const approved = run(reserved, { type: "startProduction" }, { type: "sendPreview", note: "" }, { type: "approve" });
+assert.equal(jobReducer(approved, { type: "confirmRelease" }), approved);
+const rel = run(approved, { type: "submitRelease" });
+assert.equal(rel.status, "confirming_release");
+const paid = run(rel, { type: "confirmRelease" });
+assert.equal(paid.status, "paid");
+assert.equal(jobReducer(paid, { type: "submitRelease" }), paid, "pago não repete");
+assert.equal(run(rel, { type: "failAttempt" }).status, "releasing");
 console.log("job.test ok");
