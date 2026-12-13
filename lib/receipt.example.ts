@@ -27,6 +27,8 @@ export interface ReceiptData {
   sigs: { deposit: string; release: string; memo: string };
   /** true quando as duas assinaturas são reais (devnet, conferidas no RPC). */
   real: boolean;
+  /** LT-15: versão aprovada gravada no Memo `escopo:v1:<hash>`; ausente na amostra ou se o servidor não confirmou. */
+  approval?: NonNullable<JobState["approval"]>;
 }
 
 /** Endereço ou hash curto: abcdef…uvwxyz. */
@@ -66,6 +68,7 @@ export function buildReceipt(s: JobState, title: string, client: string, editor:
     priceAt: proof.sourceAt,
     memo: real ? `timeinline:release:${s.jobId}:s1` : "0".repeat(8) + "5a3c1e9b7d24f60812ac4be7d90135f6c8a2e47b19d03f5a6c7e8b21",
     real,
+    approval: s.approval,
     sigs: {
       deposit: s.sigs?.deposit ?? "SAMPLE-deposit-signature-not-on-chain",
       release: s.sigs?.release ?? "SAMPLE-release-signature-not-on-chain",

@@ -8,6 +8,7 @@ import {
 } from "@solana/spl-token";
 import { feeCents } from "./contract";
 import { depositUnits as unitsFor, fetchProof } from "./price";
+import { approvalHash, approvalMemo, type ApprovalFields } from "./approval";
 
 /**
  * LT-06 + LT-14 · Depósito e liberação reais na devnet (servidor). Sem banco: a idempotência vem do Memo
@@ -298,6 +299,20 @@ export function release(a: { jobId: string; stageId: string; amountCents: number
       signature: sig, explorerUrl: explorerUrl(sig), verified: v.ok, reasons: v.reasons, existing,
       amounts: { editorCents: amt.editorCents, feeCents: amt.feeCents, refundUnits: refund.toString(), decimals: c.decimals },
     };
+  });
+}
+
+/** LT-15 · Grava o hash da versão aprovada num Memo assinado pelo cofre. Mesmo hash já gravado → devolve a assinatura existente. */
+export function approve(f: ApprovalFields): Promise<{ signature: string; explorerUrl: string; hash: string; existing: boolean; verified: boolean; reasons: string[] }> {
+  const hash = approvalHash(f);
+  const memo = approvalMemo(hash);
+  return once(memo, async () => {
+    const c = await ctx();
+    let sig = await findByRef(c, memo);
+    const existing = !!sig;
+    sig ??= await sendAndConfirmTransaction(c.conn, new Transaction().add(memoIx(memo)), [c.cofre], { commitment: "confirmed" });
+    const v = await verify(sig, { memo, signers: [c.cofre.publicKey.toBase58()], moves: [] });
+    return { signature: sig, explorerUrl: explorerUrl(sig), hash, existing, verified: v.ok, reasons: v.reasons };
   });
 }
 

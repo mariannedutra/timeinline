@@ -4,6 +4,7 @@ import { useEffect, useRef, useState } from "react";
 import gsap from "gsap";
 import { useGSAP } from "@gsap/react";
 import { NetworkTag } from "@/components/ui/NetworkTag";
+import { approvalHashBrowser } from "@/lib/approval";
 import { short, when, type ReceiptData } from "@/lib/receipt.example";
 import { dur, ease, FULL } from "@/lib/motion";
 
@@ -20,6 +21,69 @@ function Row({ k, children, gold = false, big = false }: { k: string; children: 
       <dt className="shrink-0 text-label uppercase text-muted">{k}</dt>
       <span aria-hidden className="min-w-4 flex-1 border-b border-dotted border-line" />
       <dd className={`min-w-0 text-right font-mono tabular-nums ${big ? "text-title" : ""} ${gold ? "text-gold-ink" : "text-ink"}`}>{children}</dd>
+    </div>
+  );
+}
+
+/** LT-15: a versão aprovada, com o hash do Memo. O botão recalcula o SHA-256 aqui no navegador a partir dos campos mostrados. */
+function Approval({ a }: { a: NonNullable<ReceiptData["approval"]> }) {
+  const [match, setMatch] = useState<boolean | null>(null);
+  const [copied, setCopied] = useState(false);
+  const badge = useRef<HTMLSpanElement>(null);
+  const f = a.fields;
+
+  useEffect(() => {
+    if (!copied) return;
+    const t = setTimeout(() => setCopied(false), 2000);
+    return () => clearTimeout(t);
+  }, [copied]);
+
+  // The pop plays only after the check has a result.
+  useGSAP(
+    () => {
+      if (match === null) return;
+      const mm = gsap.matchMedia();
+      mm.add(FULL, () => void gsap.from(badge.current, { scale: 0.6, duration: dur.base, ease: ease.snap, clearProps: "transform" }));
+      return () => mm.revert();
+    },
+    { dependencies: [match], scope: badge },
+  );
+
+  return (
+    <div className="mt-4 border-t border-dashed border-line pt-3">
+      <p className="text-label uppercase text-muted">Approved version (v{f.version})</p>
+      <dl className="mt-1">
+        <Row k="Approved at">{when(f.approvedAt)}</Row>
+        <Row k="Scope">{f.scope}</Row>
+        <Row k="Preview">{f.previewUrl}</Row>
+      </dl>
+      <p className="mt-2 text-label uppercase text-muted">Memo hash (SHA-256)</p>
+      <div className="mt-1 flex items-center gap-2">
+        <code className="min-w-0 flex-1 break-all font-mono text-small" title={a.hash}>{short(a.hash)}</code>
+        <button
+          type="button"
+          onClick={() => navigator.clipboard?.writeText(a.hash).then(() => setCopied(true), () => {})}
+          className="min-h-11 cursor-pointer rounded-md border border-line px-3 font-mono text-label uppercase text-ink hover:bg-paper"
+        >
+          Copy
+        </button>
+      </div>
+      <div className="flex flex-wrap items-center gap-3">
+        <button
+          type="button"
+          onClick={() => approvalHashBrowser(f).then((h) => setMatch(h === a.hash), () => setMatch(false))}
+          className="min-h-11 cursor-pointer rounded-md border border-ink px-3 font-mono text-label uppercase text-ink hover:bg-paper"
+        >
+          Recompute
+        </button>
+        <span role="status" className="text-small text-ink">
+          {copied && "Hash copied. "}
+          <span ref={badge} className="inline-block">{match === null ? "" : match ? "✓ Hash matches the data above." : "✗ Hash does not match."}</span>
+        </span>
+      </div>
+      <a href={explorer(a.signature)} target="_blank" rel="noreferrer" className="inline-flex min-h-11 items-center font-mono text-small underline underline-offset-4">
+        Approval memo on Solana Explorer<span className="sr-only"> (opens in a new tab)</span>
+      </a>
     </div>
   );
 }
@@ -93,6 +157,8 @@ export function Receipt({ r, stage = "Paid" }: { r: ReceiptData; stage?: string 
           </div>
           <p role="status" className="min-h-5 text-small text-ink">{copied ? "Memo hash copied." : ""}</p>
         </div>
+
+        {r.approval && <Approval a={r.approval} />}
 
         <ul className="mt-2 border-t border-dashed border-line pt-3">
           {links.map(([k, sig]) => (

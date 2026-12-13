@@ -6,6 +6,22 @@ import type { Role } from "@/lib/contract";
 import type { JobAction, JobState } from "@/lib/job.example";
 import { chip, field } from "./shared";
 
+/** LT-15: grava o hash da versão aprovada na devnet. Falhar não trava a liberação: o recibo só mostra a prova se ela existir. */
+async function recordApproval(s: JobState, send: (a: JobAction) => void) {
+  // shortcut: sem prévia real (LT-09) a URL é de exemplo; o escopo é o resumo das linhas contratadas
+  const fields = {
+    jobId: s.jobId, stageId: "s1", version: s.previewVersion,
+    previewUrl: `https://preview.timeinline.app/${s.jobId}/v${s.previewVersion}`,
+    scope: s.items.map((i) => `${i.quantity} x ${i.label} @ ${i.unitCents}c`).join("; "),
+    approvedAt: new Date().toISOString(),
+  };
+  try {
+    const res = await fetch("/api/devnet/approval", { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify(fields) });
+    const j = await res.json();
+    if (res.ok && j.verified) send({ type: "recordApproval", approval: { fields, hash: j.hash, signature: j.signature } });
+  } catch {}
+}
+
 function PreviewCard({ s }: { s: JobState }) {
   return (
     <figure data-enter className="overflow-hidden rounded-lg border border-line">
@@ -50,7 +66,7 @@ function ClientReview({ s, send }: { s: JobState; send: (a: JobAction) => void }
     <div className="grid gap-4">
       <PreviewCard s={s} />
       <div className="flex flex-wrap items-center gap-3">
-        <Button onClick={() => send({ type: "approve" })}>Approve preview</Button>
+        <Button onClick={() => { send({ type: "approve" }); void recordApproval(s, send); }}>Approve preview</Button>
         <span className="font-mono text-label uppercase text-muted">
           Revision {round} of {s.revisionLimit} {left > 0 ? "available" : "used"}
         </span>

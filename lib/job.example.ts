@@ -4,6 +4,7 @@
  * shortcut: o reducer vive no navegador e só persiste em sessionStorage (JobRoom); a persistência real é a LT-09.
  */
 import { feeCents, type AttemptStatus, type Cents, type LineItem, type Role, type StageStatus } from "./contract";
+import type { ApprovalFields } from "./approval";
 import { homeJobs, type HomeJob } from "./home.example";
 
 export interface AddOn {
@@ -35,6 +36,8 @@ export interface JobState {
   attempt: AttemptStatus | null;
   /** Assinaturas reais da devnet, gravadas só depois que o servidor conferiu a transação no RPC. */
   sigs?: { deposit?: string; release?: string };
+  /** LT-15: prova da versão aprovada (campos canônicos + hash + assinatura do Memo), gravada só depois que o servidor confirmou. */
+  approval?: { fields: ApprovalFields; hash: string; signature: string };
   log: LogEntry[];
 }
 
@@ -46,6 +49,7 @@ export type JobAction =
   | { type: "sendPreview"; note: string }
   | { type: "requestRevision"; comment?: string }
   | { type: "approve" }
+  | { type: "recordApproval"; approval: NonNullable<JobState["approval"]> }
   /** Dinheiro (LT-16). shortcut: as transições reais vêm do servidor/RPC (LT-14/LT-15); aqui o reducer só valida a ordem. */
   | { type: "submitDeposit" }
   | { type: "confirmDeposit"; signature?: string }
@@ -168,6 +172,8 @@ export function jobReducer(s: JobState, a: JobAction): JobState {
         : s;
     case "approve":
       return s.status === "preview_sent" ? say(s, "client", `Approved preview v${s.previewVersion}.`, { status: "approved" }) : s;
+    case "recordApproval":
+      return s.status === "approved" && !s.approval ? { ...s, approval: a.approval } : s;
     case "proposeAddOn":
       return !s.addOn && a.cents > 0 && s.status !== "draft" && s.status !== "sent"
         ? say(s, "editor", `Proposed ${a.title}: ${usd(a.cents)}, due ${a.deadline}.`, {
