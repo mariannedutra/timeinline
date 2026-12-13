@@ -13,6 +13,7 @@ import type { Role, StageStatus } from "@/lib/contract";
 import type { HomeClient, HomeJob } from "@/lib/home.example";
 import { contractedCents, initialJob, itemsTotal, jobReducer, type JobAction, type JobState } from "@/lib/job.example";
 import { dur, ease, FULL } from "@/lib/motion";
+import { Review } from "./Review";
 import { card, chip, day, h2, usd } from "./shared";
 
 // shortcut: estados de dinheiro virão do servidor (LT-13/LT-16)
@@ -277,6 +278,7 @@ export function JobRoom({ job, client }: { job: HomeJob; client: HomeClient }) {
             </div>
             <div className="mt-3">
               <Actions s={s} role={role} send={send} />
+              <Review s={s} role={role} send={send} />
               <Share s={s} role={role} send={send} />
             </div>
           </section>

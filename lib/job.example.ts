@@ -113,7 +113,7 @@ export function jobReducer(s: JobState, a: JobAction): JobState {
         : s;
     case "requestRevision":
       return s.status === "preview_sent" && s.revisionsUsed < s.revisionLimit
-        ? say(s, "client", `Asked for a revision (${s.revisionsUsed + 1} of ${s.revisionLimit}).`, {
+        ? say(s, "client", `Asked for a revision (${s.revisionsUsed + 1} of ${s.revisionLimit}).${a.comment?.trim() ? ` "${a.comment.trim()}"` : ""}`, {
             status: "revision_requested",
             revisionsUsed: s.revisionsUsed + 1,
           })

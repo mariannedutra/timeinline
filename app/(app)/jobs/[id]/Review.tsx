@@ -1,0 +1,96 @@
+"use client";
+
+import { useState } from "react";
+import { Button } from "@/components/ui/Button";
+import type { Role } from "@/lib/contract";
+import type { JobAction, JobState } from "@/lib/job.example";
+import { chip, field } from "./shared";
+
+function PreviewCard({ s }: { s: JobState }) {
+  return (
+    <figure data-enter className="overflow-hidden rounded-lg border border-line">
+      {/* shortcut: miniatura de exemplo; a prévia real é um link HTTPS enviado pela editora (LT-09) */}
+      <div className="grid aspect-video place-items-center bg-clip-rose text-on-clip">
+        <span className="font-mono text-label uppercase">Video preview (placeholder)</span>
+      </div>
+      <figcaption className="p-4">
+        <span className={`${chip} border border-line`}>Preview v{s.previewVersion}</span>
+        <span className="mt-2 block">{s.previewNote || "No note this time."}</span>
+      </figcaption>
+    </figure>
+  );
+}
+
+function SendPreview({ s, send }: { s: JobState; send: (a: JobAction) => void }) {
+  const [note, setNote] = useState("");
+  return (
+    <form
+      className="grid gap-3"
+      onSubmit={(e) => {
+        e.preventDefault();
+        send({ type: "sendPreview", note });
+        setNote("");
+      }}
+    >
+      <p className="text-muted">
+        {s.status === "revision_requested" ? "The client asked for a revision. Fix it and send the next preview." : "Editing. Send a preview when the first cut is ready."}
+      </p>
+      <label htmlFor="note" className="text-label uppercase text-muted">Note for the client (optional)</label>
+      <textarea id="note" rows={3} value={note} onChange={(e) => setNote(e.target.value)} className={`${field} py-2`} placeholder="What changed, what to look at." />
+      <Button type="submit" className="justify-self-start">Send preview</Button>
+    </form>
+  );
+}
+
+function ClientReview({ s, send }: { s: JobState; send: (a: JobAction) => void }) {
+  const [comment, setComment] = useState("");
+  const left = s.revisionLimit - s.revisionsUsed;
+  const round = Math.min(s.revisionsUsed + 1, s.revisionLimit);
+  return (
+    <div className="grid gap-4">
+      <PreviewCard s={s} />
+      <div className="flex flex-wrap items-center gap-3">
+        <Button onClick={() => send({ type: "approve" })}>Approve</Button>
+        <span className="font-mono text-label uppercase text-muted">
+          Revision {round} of {s.revisionLimit} {left > 0 ? "available" : "used"}
+        </span>
+      </div>
+      {left > 0 ? (
+        <form
+          className="grid gap-3"
+          onSubmit={(e) => {
+            e.preventDefault();
+            send({ type: "requestRevision", comment });
+            setComment("");
+          }}
+        >
+          <label htmlFor="rev" className="text-label uppercase text-muted">What should change? (optional)</label>
+          <textarea id="rev" rows={3} value={comment} onChange={(e) => setComment(e.target.value)} className={`${field} py-2`} />
+          <Button type="submit" variant="ghost" className="justify-self-start">Request revision</Button>
+        </form>
+      ) : (
+        <p className="text-muted">No revisions left in this scope. Approve, or ask the editor about an add-on.</p>
+      )}
+    </div>
+  );
+}
+
+/** LT-11: prévia da editora e aprovação ou revisão do cliente. */
+export function Review({ s, role, send }: { s: JobState; role: Role; send: (a: JobAction) => void }) {
+  const editor = role === "editor";
+  switch (s.status) {
+    case "in_production":
+    case "revision_requested":
+      return editor ? <SendPreview s={s} send={send} /> : <p className="text-muted">{s.status === "revision_requested" ? "Revision sent. The editor is on it." : "The editor is cutting. You will see a preview here."}</p>;
+    case "preview_sent":
+      return editor ? (
+        <div className="grid gap-4"><PreviewCard s={s} /><p className="text-muted">Waiting for the client to review.</p></div>
+      ) : (
+        <ClientReview s={s} send={send} />
+      );
+    case "approved":
+      return <PreviewCard s={s} />;
+    default:
+      return null;
+  }
+}
