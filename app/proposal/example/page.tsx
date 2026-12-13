@@ -7,6 +7,10 @@ import { exampleJobView as v } from "@/lib/contract.example";
 const usd = (c: number) => (c / 100).toLocaleString("en-US", { style: "currency", currency: "USD" });
 const date = (iso: string) =>
   new Date(iso).toLocaleDateString("en-US", { month: "short", day: "numeric", year: "numeric", timeZone: "America/Araguaina" });
+// o exemplo do contrato (LT-03) está em português; a tela fala inglês sem mexer no arquivo de contrato
+const EN: Record<string, string> = { "Montagem de corte": "Cut edit", "Seleção de trechos": "Clip selection" };
+const TITLE = "Three vertical cuts for the launch";
+const SCOPE = "Vertical 9:16, subtitled, up to 60 s each. One revision round.";
 const tokens = ["KMNO", "USDC", "SOL"]; // lista estática; escolha real vem depois (LT-18)
 
 export default function ProposalExamplePage() {
@@ -15,8 +19,8 @@ export default function ProposalExamplePage() {
   return (
     <main className="mx-auto w-full max-w-[1120px] px-5 py-16 md:px-8 md:py-24">
       <p className="text-label uppercase text-muted">Example proposal · fictional values</p>
-      <h1 className="mt-2 text-title font-medium tracking-[-0.045em]">{v.job.title}</h1>
-      <p className="mt-2 max-w-prose text-muted">{s.scope}</p>
+      <h1 className="mt-2 text-title font-medium tracking-[-0.045em]">{TITLE}</h1>
+      <p className="mt-2 max-w-prose text-muted">{SCOPE}</p>
 
       <div className="mt-10 grid gap-8 md:grid-cols-[1fr_360px]">
         <div className="flex min-w-0 flex-col gap-6">
@@ -25,7 +29,7 @@ export default function ProposalExamplePage() {
             <ul className="mt-3 divide-y divide-line">
               {s.items.map((i) => (
                 <li key={i.label} className="flex justify-between gap-3 py-2">
-                  <span>{i.quantity} × {i.label}</span>
+                  <span>{i.quantity} × {EN[i.label] ?? i.label}</span>
                   <span className="font-mono tabular-nums">{usd(i.quantity * i.unitCents)}</span>
                 </li>
               ))}
@@ -52,7 +56,7 @@ export default function ProposalExamplePage() {
             className="rounded-lg border border-dashed border-line p-5"
           >
             <h2 id="risk" className="text-label uppercase text-muted">Risk meter</h2>
-            <p className="mt-2 text-muted">Reserved for LT-18. Empty on purpose.</p>
+            <p className="mt-2 text-muted">The risk check for your token shows up here before you pay.</p>
           </section>
         </div>
 

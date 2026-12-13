@@ -55,7 +55,7 @@ function Field({
 export function ProposalForm() {
   const router = useRouter();
   const [f, setF] = useState({
-    title: exampleJobView.job.title,
+    title: "Three vertical cuts for the launch",
     quantity: String(cut.quantity),
     format: "Vertical 9:16, subtitled",
     maxDurationMin: "1",
@@ -82,7 +82,9 @@ export function ProposalForm() {
   };
   const errors = validateProposal(data);
   const valid = Object.keys(errors).length === 0;
-  const t = valid ? proposalTotals(data) : null;
+  // totais só dependem de preço e quantidade: aparecem mesmo com a carteira ainda vazia
+  const priced = !errors.quantity && !errors.unitPriceCents && !errors.selectionPriceCents;
+  const t = priced ? proposalTotals(data) : null;
   const rate = exampleJobView.usdBrl;
 
   const p = (id: keyof typeof f, key: string) => ({
