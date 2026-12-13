@@ -142,7 +142,10 @@ async function ctx() {
   return {
     conn,
     cofre,
-    cliente: loadKey("CLIENTE_SECRET_KEY", null, "wallets/cliente.json"),
+    // preguiçoso: o Blink (carteira do visitante) não precisa da chave do cliente de teste
+    get cliente() {
+      return loadKey("CLIENTE_SECRET_KEY", null, "wallets/cliente.json");
+    },
     espelho: new PublicKey(env("ESPELHO_MINT")),
     decimals: Number(process.env.ESPELHO_DECIMALS ?? 6),
     usdc: new PublicKey(env("USDC_TEST_MINT")),
@@ -192,6 +195,32 @@ async function depositedUnits(c: Ctx, sig: string): Promise<bigint> {
   return d.get(`${c.cofre.publicKey.toBase58()}|${c.espelho.toBase58()}`) ?? 0n;
 }
 
+/** Transação de depósito (app e Blink usam esta). Quem paga a taxa pode ser outro que o dono dos tokens. */
+export function depositTx(a: { feePayer: PublicKey; owner: PublicKey; vault: PublicKey; mint: PublicKey; decimals: number; units: bigint; ref: string }): Transaction {
+  const from = getAssociatedTokenAddressSync(a.mint, a.owner);
+  const to = getAssociatedTokenAddressSync(a.mint, a.vault);
+  return new Transaction().add(
+    createAssociatedTokenAccountIdempotentInstruction(a.feePayer, to, a.vault, a.mint),
+    createTransferCheckedInstruction(from, a.mint, to, a.owner, a.units, a.decimals),
+    memoIx(a.ref),
+  );
+}
+
+/** LT-17 · Blink: transação NÃO assinada, com a carteira do visitante como pagadora e dona dos tokens. Nada é enviado. */
+export async function blinkDeposit(account: PublicKey, a: { jobId: string; stageId: string; totalCents: number; days: number }): Promise<{ transaction: string; units: string }> {
+  const ref = memoRef("deposit", a.jobId, a.stageId);
+  const c = await ctx();
+  if (await findByRef(c, ref)) throw new DevnetError(409, "already_deposited", "Already deposited");
+  const proof = await fetchProof({ stageId: a.stageId, totalCents: a.totalCents, days: a.days });
+  if (proof.light === "red") throw new DevnetError(422, "price_red", "Deposit refused: the price check is red", proof.reasons);
+  const units = BigInt(proof.depositUnits);
+  if (units <= 0n) throw new DevnetError(422, "bad_amount", "Deposit refused: zero tokens to deposit");
+  const tx = depositTx({ feePayer: account, owner: account, vault: c.cofre.publicKey, mint: c.espelho, decimals: c.decimals, units, ref });
+  tx.feePayer = account;
+  tx.recentBlockhash = (await c.conn.getLatestBlockhash("confirmed")).blockhash;
+  return { transaction: tx.serialize({ requireAllSignatures: false, verifySignatures: false }).toString("base64"), units: units.toString() };
+}
+
 const inflight = new Map<string, Promise<unknown>>();
 /** Duas chamadas ao mesmo tempo para a mesma referência esperam a mesma operação (o scan sozinho não pega a corrida). */
 function once<T>(ref: string, fn: () => Promise<T>): Promise<T> {
@@ -226,14 +255,9 @@ export function deposit(a: { jobId: string; stageId: string; totalCents: number;
       if (proof.light === "red") throw new DevnetError(422, "price_red", "deposit refused: the price check is red", proof.reasons);
       units = BigInt(proof.depositUnits);
       if (units <= 0n) throw new DevnetError(422, "bad_amount", "deposit refused: zero tokens to deposit");
-      const from = getAssociatedTokenAddressSync(c.espelho, c.cliente.publicKey);
-      const to = getAssociatedTokenAddressSync(c.espelho, c.cofre.publicKey);
-      const tx = new Transaction().add(
-        createAssociatedTokenAccountIdempotentInstruction(c.cofre.publicKey, to, c.cofre.publicKey, c.espelho),
-        createTransferCheckedInstruction(from, c.espelho, to, c.cliente.publicKey, units, c.decimals),
-        memoIx(ref),
-      );
-      sig = await sendAndConfirmTransaction(c.conn, tx, [c.cofre, c.cliente], { commitment: "confirmed" });
+      const cliente = c.cliente;
+      const tx = depositTx({ feePayer: c.cofre.publicKey, owner: cliente.publicKey, vault: c.cofre.publicKey, mint: c.espelho, decimals: c.decimals, units, ref });
+      sig = await sendAndConfirmTransaction(c.conn, tx, [c.cofre, cliente], { commitment: "confirmed" });
     }
     const v = await verify(sig, {
       memo: ref,
@@ -331,3 +355,7 @@ export function errorResponse(e: unknown): Response {
 }
 
 export const noStore = { "cache-control": "no-store" };
+
+/** LT-17 · Só confere as variáveis (sem rede, sem ler chave): o Blink GET avisa "indisponível" em vez de montar um botão que falha. */
+export const devnetConfigured = () =>
+  !!(process.env.ESPELHO_MINT && process.env.USDC_TEST_MINT && process.env.EDITORA_WALLET && process.env.TAXA_WALLET && (process.env.COFRE_SECRET_KEY || process.env.COFRE_KEYPAIR_PATH));
