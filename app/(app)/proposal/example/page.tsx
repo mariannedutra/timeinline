@@ -17,7 +17,7 @@ export default function ProposalExamplePage() {
   const s = v.stages[0];
   const rate = v.usdBrl;
   return (
-    <main className="mx-auto w-full max-w-[1120px] px-5 py-16 md:px-8 md:py-24">
+    <div>
       <p className="text-label uppercase text-muted">Example proposal · fictional values</p>
       <h1 className="mt-2 text-title font-medium tracking-[-0.045em]">{TITLE}</h1>
       <p className="mt-2 max-w-prose text-muted">{SCOPE}</p>
@@ -77,6 +77,6 @@ export default function ProposalExamplePage() {
           <p className="text-label text-muted">Swap simulated. Nothing here moves real money.</p>
         </aside>
       </div>
-    </main>
+    </div>
   );
 }

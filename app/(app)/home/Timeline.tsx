@@ -30,7 +30,7 @@ const edge: Record<ClipColor, string> = {
   mango: "border-clip-mango",
 };
 
-const chip = "rounded-full px-2 py-0.5 font-mono text-label uppercase";
+const chip = "whitespace-nowrap rounded-full px-2 py-0.5 font-mono text-label uppercase";
 const pos = (start: string, end: string, lane: number) =>
   ({ "--l": pct(dayIdx(start)), "--w": pct(dayIdx(end) - dayIdx(start) + 1), "--lane": lane }) as CSSProperties;
 
@@ -41,7 +41,7 @@ function Clip({ job, clientName, lane }: { job: HomeJob; clientName: string; lan
     <li
       data-clip
       style={pos(job.start, job.deadline, lane)}
-      className="@container md:absolute md:left-[var(--l)] md:top-[calc(var(--lane)*4.5rem+0.5rem)] md:w-[var(--w)] md:min-w-[8.5rem]"
+      className="@container w-full md:absolute md:left-[var(--l)] md:top-[calc(var(--lane)*4.5rem+0.5rem)] md:w-[var(--w)] md:min-w-[8.5rem]"
     >
       <Link
         href="/proposal/example"
@@ -52,8 +52,8 @@ function Clip({ job, clientName, lane }: { job: HomeJob; clientName: string; lan
         <span className="mt-0.5 flex items-center gap-2">
           <span className={`${chip} bg-paper text-ink`}>{STATE_LABEL[job.state]}</span>
           <span className="hidden font-mono text-label tabular-nums @[11rem]:inline">{usd(job.totalCents)}</span>
-          <span className="font-mono text-label tabular-nums md:hidden">
-            {usd(job.totalCents)} · {shortDate(job.start)} to {shortDate(job.deadline)}
+          <span className="truncate font-mono text-label tabular-nums md:hidden">
+            {shortDate(job.start)} to {shortDate(job.deadline)}
           </span>
         </span>
         <span className="sr-only">
@@ -96,17 +96,21 @@ function Declined({ job, lane }: { job: HomeJob; lane: number }) {
   );
 }
 
-export function Timeline() {
+export function Timeline({ clientId }: { clientId?: string } = {}) {
   const root = useRef<HTMLDivElement>(null);
   const todayIdx = dayIdx(HOME_TODAY);
 
   useGSAP(
     () => {
       const mm = gsap.matchMedia();
-      mm.add(FULL, () => {
-        // só na carga: os clipes deslizam para a pista. Não sugere dinheiro se movendo.
+      // só na carga: os clipes entram na pista. Não sugere dinheiro se movendo.
+      // No celular a lista é empilhada: nada de `x`, que a empurrava para fora da tela.
+      mm.add(`${FULL} and (min-width: 768px)`, () => {
         gsap.from("[data-clip]", { x: -48, opacity: 0, duration: dur.base, ease: ease.out, stagger: 0.08, clearProps: "transform,opacity" });
         gsap.from("[data-addon]", { y: -14, duration: dur.base, ease: ease.out, delay: 0.5, clearProps: "transform" });
+      });
+      mm.add(`${FULL} and (max-width: 767px)`, () => {
+        gsap.from("[data-clip]", { y: 12, opacity: 0, duration: dur.base, ease: ease.out, stagger: 0.06, clearProps: "transform,opacity" });
       });
       return () => mm.revert();
     },
@@ -116,7 +120,7 @@ export function Timeline() {
   return (
     <div
       ref={root}
-      className="relative"
+      className="relative min-w-0 overflow-x-clip"
       style={{ "--today": (todayIdx + 0.5) / days } as CSSProperties}
     >
       <p className="mb-3 font-mono text-label uppercase text-muted md:hidden">
@@ -149,7 +153,7 @@ export function Timeline() {
       />
 
       <ul aria-label="Clients and their jobs">
-        {homeClients.map((c) => {
+        {homeClients.filter((c) => !clientId || c.id === clientId).map((c) => {
           const jobs = homeJobs.filter((j) => j.clientId === c.id);
           const addOns = jobs.filter((j) => j.declinedAddOn);
           const lanes = jobs.length + (addOns.length ? 1 : 0);
