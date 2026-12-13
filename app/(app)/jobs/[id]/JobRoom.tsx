@@ -13,6 +13,7 @@ import type { Role, StageStatus } from "@/lib/contract";
 import type { HomeClient, HomeJob } from "@/lib/home.example";
 import { contractedCents, initialJob, itemsTotal, jobReducer, type JobAction, type JobState } from "@/lib/job.example";
 import { dur, ease, FULL } from "@/lib/motion";
+import { AddOnCard, AddOnClip } from "./AddOn";
 import { Review } from "./Review";
 import { card, chip, day, h2, usd } from "./shared";
 
@@ -269,7 +270,10 @@ export function JobRoom({ job, client }: { job: HomeJob; client: HomeClient }) {
           <div data-enter data-slot="vault" className="min-h-40 rounded-lg border border-dashed border-line" />
           {/* LT-18: <RiskMeter/> entra aqui */}
           <div data-enter data-slot="risk-meter" className="min-h-40 rounded-lg border border-dashed border-line" />
-          <Timeline s={s} />
+          <div>
+            <Timeline s={s} />
+            <AddOnClip s={s} />
+          </div>
           <Scope s={s} />
           <section data-enter aria-labelledby="next" className={card}>
             <div className="flex items-start justify-between gap-4">
@@ -282,6 +286,7 @@ export function JobRoom({ job, client }: { job: HomeJob; client: HomeClient }) {
               <Share s={s} role={role} send={send} />
             </div>
           </section>
+          <AddOnCard s={s} role={role} send={send} />
         </div>
         <aside className="min-w-0"><Log s={s} /></aside>
       </div>
