@@ -13,13 +13,13 @@ type Props = { client?: HomeClient; label?: string; variant?: "primary" | "gold"
 export function ProposeSheet(props: Props) {
   // Suspense: useSearchParams; o fallback é o próprio botão, para a página prerenderizada já trazê-lo
   return (
-    <Suspense fallback={<Button variant={props.variant}>{props.label ?? "New proposal"}</Button>}>
+    <Suspense fallback={<Button variant={props.variant}>{props.label ?? "Create proposal"}</Button>}>
       <Inner {...props} />
     </Suspense>
   );
 }
 
-function Inner({ client, label = "New proposal", variant }: Props) {
+function Inner({ client, label = "Create proposal", variant }: Props) {
   const query = useSearchParams();
   const [open, setOpen] = useState(query.get("propose") === "1");
   return (

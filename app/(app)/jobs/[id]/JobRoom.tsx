@@ -61,7 +61,7 @@ function Timeline({ s }: { s: JobState }) {
         const cur = i === now;
         const money = "money" in st;
         const checking = s.status === "confirming_deposit" || s.status === "confirming_release";
-        const text = cur ? (money ? (checking ? "Checking on devnet" : "Awaiting signature") : s.status === "revision_requested" ? "Revision requested" : "Now") : done ? (money ? "Confirmed (sample)" : "Done") : "";
+        const text = cur ? (money ? (checking ? "Waiting for devnet" : "Awaiting signature") : s.status === "revision_requested" ? "Revision requested" : "Now") : done ? (money ? "Confirmed (sample)" : "Done") : "";
         return (
           <li
             key={st.label}
@@ -171,11 +171,11 @@ function Actions({ s, role, send }: { s: JobState; role: Role; send: (a: JobActi
     case "reserved":
       return editor ? (
         <div>
-          <Waiting>The deposit is confirmed on devnet and locked in the vault. Time to edit.</Waiting>
+          <Waiting>The king guards the bag. Deposit confirmed on devnet. Time to edit.</Waiting>
           <Button className="mt-4" onClick={() => send({ type: "startProduction" })}>Start editing</Button>
         </div>
       ) : (
-        <Waiting>Deposit confirmed. Your money is locked in the vault until you approve.</Waiting>
+        <Waiting>The king guards the bag. {usd(contractedCents(s))} locked on devnet until you approve.</Waiting>
       );
     case "approved":
     case "releasing":
@@ -187,7 +187,7 @@ function Actions({ s, role, send }: { s: JobState; role: Role; send: (a: JobActi
         </div>
       );
     case "paid":
-      return <Waiting>Paid. The receipt is above.</Waiting>;
+      return <Waiting>{editor ? "Crown claimed. Your USDC is in your wallet. The receipt is above." : "Payment released. The receipt is above."}</Waiting>;
     default:
       return null;
   }

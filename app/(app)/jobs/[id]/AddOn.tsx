@@ -121,15 +121,15 @@ export function AddOnCard({ s, role, send }: { s: JobState; role: Role; send: (a
               <p className="mt-3 text-muted">Waiting for the client to answer.</p>
             ) : (
               <div className="mt-4 flex flex-wrap gap-3">
-                <Button onClick={() => send({ type: "acceptAddOn" })}>Accept</Button>
-                <Button variant="ghost" onClick={() => send({ type: "declineAddOn" })}>Refuse</Button>
+                <Button onClick={() => send({ type: "acceptAddOn" })}>Accept add-on</Button>
+                <Button variant="ghost" onClick={() => send({ type: "declineAddOn" })}>Refuse add-on</Button>
               </div>
             ))}
-          {a.status === "accepted" && <p className="mt-3 text-muted">Accepted. Its own deposit comes next: {`Waiting for devnet confirmation`}.</p>}
+          {a.status === "accepted" && <p className="mt-3 text-muted">Accepted. Its own deposit comes next, and nothing moves until devnet confirms it.</p>}
           {a.status === "declined" && (
             <p className="mt-3 text-muted">
               <span className={`${chip} mr-2 border border-risk text-risk-ink`}>Refused</span>
-              Nothing was added. The contracted total stays {usd(s.items.reduce((t, i) => t + i.quantity * i.unitCents, 0))}.
+              Add-on cut loose. The original scope stays untouched, and the contracted total stays {usd(s.items.reduce((t, i) => t + i.quantity * i.unitCents, 0))}.
             </p>
           )}
         </div>

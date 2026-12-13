@@ -119,7 +119,7 @@ export function jobReducer(s: JobState, a: JobAction): JobState {
         : s;
     case "submitDeposit":
       return (s.status === "accepted" || s.status === "awaiting_deposit") && s.attempt !== "expired"
-        ? say(s, "client", "Signed the deposit. Checking on devnet.", { status: "confirming_deposit", attempt: "submitted" })
+        ? say(s, "client", "Signed the deposit. Waiting for devnet confirmation.", { status: "confirming_deposit", attempt: "submitted" })
         : s;
     case "confirmDeposit":
       return s.status === "confirming_deposit"
@@ -127,11 +127,11 @@ export function jobReducer(s: JobState, a: JobAction): JobState {
         : s;
     case "submitRelease":
       return (s.status === "approved" || s.status === "releasing") && s.attempt !== "expired"
-        ? say(s, "client", "Signed the release. Checking on devnet.", { status: "confirming_release", attempt: "submitted" })
+        ? say(s, "client", "Signed the release. Waiting for devnet confirmation.", { status: "confirming_release", attempt: "submitted" })
         : s;
     case "confirmRelease":
       return s.status === "confirming_release"
-        ? say(s, "client", `Release confirmed on devnet. Paid ${usd(contractedCents(s) - feeCents(contractedCents(s)))} to the editor.`, { status: "paid", attempt: "confirmed" })
+        ? say(s, "client", `Release confirmed on devnet. Crown claimed: ${usd(contractedCents(s) - feeCents(contractedCents(s)))} USDC to the editor.`, { status: "paid", attempt: "confirmed" })
         : s;
     case "failAttempt":
       return s.status === "confirming_deposit" || s.status === "confirming_release"
@@ -178,7 +178,7 @@ export function jobReducer(s: JobState, a: JobAction): JobState {
         : s;
     case "declineAddOn":
       return s.addOn?.status === "sent"
-        ? say(s, "client", `Refused ${s.addOn.title}. The total stays ${usd(itemsTotal(s.items))}.`, {
+        ? say(s, "client", `Refused ${s.addOn.title}. Add-on cut loose; the total stays ${usd(itemsTotal(s.items))}.`, {
             addOn: { ...s.addOn, status: "declined" },
           })
         : s;
