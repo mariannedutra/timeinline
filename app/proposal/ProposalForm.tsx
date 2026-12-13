@@ -55,6 +55,8 @@ function Field({
 export function ProposalForm() {
   const router = useRouter();
   const [f, setF] = useState({
+    clientName: "Northside Coffee",
+    clientContact: "@northsidecoffee",
     title: "Three vertical cuts for the launch",
     quantity: String(cut.quantity),
     format: "Vertical 9:16, subtitled",
@@ -70,6 +72,7 @@ export function ProposalForm() {
     setF({ ...f, [k]: k === "selOn" ? e.target.checked : e.target.value });
 
   const data: ProposalInput = {
+    client: { name: f.clientName.trim(), contact: f.clientContact.trim() },
     title: f.title,
     quantity: toInt(f.quantity),
     format: f.format,
@@ -86,6 +89,8 @@ export function ProposalForm() {
   const priced = !errors.quantity && !errors.unitPriceCents && !errors.selectionPriceCents;
   const t = priced ? proposalTotals(data) : null;
   const rate = exampleJobView.usdBrl;
+  const firstName = data.client.name.split(/\s+/)[0];
+  const sendLabel = firstName ? `Send to ${firstName}` : "Send proposal";
 
   const p = (id: keyof typeof f, key: string) => ({
     id,
@@ -107,6 +112,15 @@ export function ProposalForm() {
       }}
     >
       <div className="grid min-w-0 gap-5 sm:grid-cols-2">
+        <fieldset className="grid min-w-0 gap-5 rounded-lg border border-line bg-surface p-4 sm:col-span-2 sm:grid-cols-2">
+          <legend className="px-2 text-label uppercase text-muted">To</legend>
+          <Field id="clientName" label="Client name" error={errors.clientName}>
+            <input type="text" autoComplete="off" {...p("clientName", "clientName")} />
+          </Field>
+          <Field id="clientContact" label="Client handle or email" error={errors.clientContact}>
+            <input type="text" autoComplete="off" spellCheck={false} {...p("clientContact", "clientContact")} />
+          </Field>
+        </fieldset>
         <div className="sm:col-span-2">
           <Field id="title" label="Title" error={errors.title}>
             <input type="text" {...p("title", "title")} />
@@ -154,6 +168,11 @@ export function ProposalForm() {
       </div>
 
       <aside aria-label="Totals" className="flex min-w-0 flex-col gap-3 self-start rounded-lg border border-line bg-surface p-5">
+        {!errors.clientName && !errors.clientContact && (
+          <span className="self-start rounded-full border border-line px-3 py-1 text-label text-ink">
+            Sending to {data.client.name} · {data.client.contact}
+          </span>
+        )}
         <span className="text-label uppercase text-muted">Client pays</span>
         <Money value={(t?.totalCents ?? 0) / 100} size="lg" tone="gold" />
         {t && rate && (
@@ -173,7 +192,7 @@ export function ProposalForm() {
           </div>
         </dl>
         <Button type="submit" disabled={!valid} className="mt-2 w-full">
-          Send proposal
+          {sendLabel}
         </Button>
         {!valid && <p className="text-label text-muted">Fix the highlighted fields to send.</p>}
       </aside>
