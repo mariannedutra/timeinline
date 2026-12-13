@@ -61,7 +61,7 @@ function Timeline({ s }: { s: JobState }) {
         const cur = i === now;
         const money = "money" in st;
         const checking = s.status === "confirming_deposit" || s.status === "confirming_release";
-        const text = cur ? (money ? (checking ? "Waiting for devnet" : "Awaiting signature") : s.status === "revision_requested" ? "Revision requested" : "Now") : done ? (money ? "Confirmed (sample)" : "Done") : "";
+        const text = cur ? (money ? (checking ? "Waiting for devnet" : "Awaiting signature") : s.status === "revision_requested" ? "Revision requested" : "Now") : done ? (money ? (s.sigs ? "Confirmed" : "Confirmed (sample)") : "Done") : "";
         return (
           <li
             key={st.label}
@@ -238,12 +238,15 @@ function Room({ job, client, init }: { job: HomeJob; client: HomeClient; init: J
   const [mood, setMood] = useState<MascotState>("idle");
   const root = useRef<HTMLDivElement>(null);
   useEffect(() => saveJob(s), [s]);
+  // the confirm arrives async from the server, after the click: compare with the latest status, not the one captured at click time
+  const status = useRef(s.status);
+  useEffect(() => { status.current = s.status; }, [s.status]);
   const send = (a: JobAction) => {
     dispatch(a);
     if (a.type === "approve") setMood("guarding");
     if (a.type === "declineAddOn") setMood("refusing");
     // the one gold celebration: only on the confirmed transition into paid, never on reload
-    if (a.type === "confirmRelease" && s.status === "confirming_release") setMood("cheering");
+    if (a.type === "confirmRelease" && status.current === "confirming_release") setMood("cheering");
   };
 
   useGSAP(

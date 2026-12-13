@@ -33,6 +33,8 @@ export interface JobState {
   addOn: AddOn | null;
   /** Tentativa de dinheiro atual (depósito ou liberação); `null` = ainda não assinada. */
   attempt: AttemptStatus | null;
+  /** Assinaturas reais da devnet, gravadas só depois que o servidor conferiu a transação no RPC. */
+  sigs?: { deposit?: string; release?: string };
   log: LogEntry[];
 }
 
@@ -46,9 +48,9 @@ export type JobAction =
   | { type: "approve" }
   /** Dinheiro (LT-16). shortcut: as transições reais vêm do servidor/RPC (LT-14/LT-15); aqui o reducer só valida a ordem. */
   | { type: "submitDeposit" }
-  | { type: "confirmDeposit" }
+  | { type: "confirmDeposit"; signature?: string }
   | { type: "submitRelease" }
-  | { type: "confirmRelease" }
+  | { type: "confirmRelease"; signature?: string }
   /** Falha recuperável ou cotação vencida na tentativa atual; `renewAttempt` volta a pedir assinatura. */
   | { type: "failAttempt" }
   | { type: "expireAttempt" }
@@ -123,7 +125,7 @@ export function jobReducer(s: JobState, a: JobAction): JobState {
         : s;
     case "confirmDeposit":
       return s.status === "confirming_deposit"
-        ? say(s, "client", `Deposit confirmed on devnet. ${usd(contractedCents(s))} locked in the vault.`, { status: "reserved", attempt: "confirmed" })
+        ? say(s, "client", `Deposit confirmed on devnet. ${usd(contractedCents(s))} locked in the vault.`, { status: "reserved", attempt: "confirmed", sigs: { ...s.sigs, deposit: a.signature ?? s.sigs?.deposit } })
         : s;
     case "submitRelease":
       return (s.status === "approved" || s.status === "releasing") && s.attempt !== "expired"
@@ -131,7 +133,7 @@ export function jobReducer(s: JobState, a: JobAction): JobState {
         : s;
     case "confirmRelease":
       return s.status === "confirming_release"
-        ? say(s, "client", `Release confirmed on devnet. Crown claimed: ${usd(contractedCents(s) - feeCents(contractedCents(s)))} USDC to the editor.`, { status: "paid", attempt: "confirmed" })
+        ? say(s, "client", `Release confirmed on devnet. Crown claimed: ${usd(contractedCents(s) - feeCents(contractedCents(s)))} USDC to the editor.`, { status: "paid", attempt: "confirmed", sigs: { ...s.sigs, release: a.signature ?? s.sigs?.release } })
         : s;
     case "failAttempt":
       return s.status === "confirming_deposit" || s.status === "confirming_release"

@@ -1,5 +1,6 @@
 "use client";
 
+import { useState } from "react";
 import { Button } from "@/components/ui/Button";
 import { NetworkTag } from "@/components/ui/NetworkTag";
 import { feeCents, type AttemptStatus, type Role } from "@/lib/contract";
@@ -32,6 +33,7 @@ function Row({ k, children }: { k: string; children: React.ReactNode }) {
 
 /** Painel do passo de dinheiro. O botão só reflete `s.attempt`; quem confirma é o servidor (LT-14/LT-15). */
 export function Payment({ s, role, send }: { s: JobState; role: Role; send: (a: JobAction) => void }) {
+  const [problem, setProblem] = useState<string | null>(null);
   const kind = PAY[s.status];
   if (!kind) return null;
   const dep = kind === "deposit";
@@ -39,7 +41,23 @@ export function Payment({ s, role, send }: { s: JobState; role: Role; send: (a: 
   const attempt: AttemptStatus = s.attempt ?? "awaiting_signature";
   const client = role === "client";
   const label = dep ? `Deposit ${usd(total)}` : "Release payment";
-  const sign = () => send({ type: dep ? "submitDeposit" : "submitRelease" });
+  // O servidor monta, envia e confere a transação na devnet; só com verified:true o estado avança (e a animação dispara).
+  const sign = async () => {
+    setProblem(null);
+    send({ type: dep ? "submitDeposit" : "submitRelease" });
+    const body = dep
+      ? { jobId: s.jobId, stageId: "s1", totalCents: total, days: proof.days }
+      : { jobId: s.jobId, stageId: "s1", amountCents: total, days: proof.days };
+    try {
+      const res = await fetch(`/api/devnet/${kind}`, { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify(body) });
+      const j = await res.json();
+      if (res.ok && j.verified) return send({ type: dep ? "confirmDeposit" : "confirmRelease", signature: j.signature });
+      setProblem(j.error?.reasons?.[0] ?? j.error?.message ?? j.reasons?.[0] ?? "Devnet did not confirm it.");
+    } catch {
+      setProblem("Could not reach the server.");
+    }
+    send({ type: "failAttempt" });
+  };
 
   return (
     <section aria-labelledby="pay-h" className="mt-4 rounded-md border border-line p-4">
@@ -66,13 +84,13 @@ export function Payment({ s, role, send }: { s: JobState; role: Role; send: (a: 
 
       <div className="mt-4" role="status" aria-live="polite">
         {attempt === "failed" && (
-          <p className="mb-3 text-risk-ink">Devnet could not confirm it. Nothing moved: your money is where it was.</p>
+          <p className="mb-3 text-risk-ink">Devnet could not confirm it. Nothing moved: your money is where it was.{problem ? ` (${problem})` : ""}</p>
         )}
         {attempt === "expired" && <p className="mb-3 text-ink">The price quote expired. Nothing moved. Get a new one to continue.</p>}
         {attempt === "submitted" && (
           <p className="mb-3 flex items-center gap-2 text-ink">
             <span aria-hidden className="size-4 shrink-0 rounded-full border-2 border-current border-t-transparent motion-safe:animate-spin" />
-            Waiting for Solana… Nothing moves until the network confirms.
+            Waiting for Solana… Nothing moves until the server checks the transaction on devnet.
           </p>
         )}
         {!client && attempt !== "submitted" && <p className="text-muted">Waiting for the client to sign.</p>}
@@ -84,21 +102,15 @@ export function Payment({ s, role, send }: { s: JobState; role: Role; send: (a: 
       {client && attempt === "submitted" && (
         <Button disabled aria-disabled="true">Waiting for devnet…</Button>
       )}
+      {client && dep && <p className="mb-2 text-label text-muted">Demo client wallet on devnet: a test wallet held by the server, no browser wallet needed.</p>}
       {client && (attempt === "awaiting_signature" || attempt === "failed") && (
         <Button variant="gold" onClick={sign}>{attempt === "failed" ? (dep ? "Retry deposit" : "Retry release") : label}</Button>
       )}
 
-      {/* shortcut: confirmação real vem do servidor (LT-14/LT-15); estes botões só levam a demo adiante */}
+      {/* shortcut: só simula a cotação vencida; a confirmação nunca é simulada, vem do servidor/RPC */}
       <div className="mt-4 flex flex-wrap items-center gap-2 border-t border-dashed border-line pt-3">
         <span className={`${chip} border border-line text-muted`}>Sample only</span>
-        {attempt === "submitted" ? (
-          <>
-            <Button variant="ghost" onClick={() => send({ type: dep ? "confirmDeposit" : "confirmRelease" })}>Sample: confirm on devnet</Button>
-            <Button variant="ghost" onClick={() => send({ type: "failAttempt" })}>Sample: fail the attempt</Button>
-          </>
-        ) : (
-          attempt !== "expired" && <Button variant="ghost" onClick={() => send({ type: "expireAttempt" })}>Sample: expire the quote</Button>
-        )}
+        {attempt !== "submitted" && attempt !== "expired" && <Button variant="ghost" onClick={() => send({ type: "expireAttempt" })}>Sample: expire the quote</Button>}
       </div>
     </section>
   );

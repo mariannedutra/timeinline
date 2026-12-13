@@ -45,11 +45,11 @@ export function Receipt({ r, stage = "Paid" }: { r: ReceiptData; stage?: string 
     { scope: root },
   );
 
-  const links = [
+  const links = (r.real ? [["Deposit", r.sigs.deposit], ["Release", r.sigs.release]] : [
     ["Deposit", r.sigs.deposit],
     ["Release", r.sigs.release],
     ["Memo", r.sigs.memo],
-  ] as const;
+  ]) as readonly (readonly [string, string])[];
 
   return (
     <article ref={root} aria-labelledby="receipt-h" className="mx-auto w-full max-w-md text-body">
@@ -80,9 +80,9 @@ export function Receipt({ r, stage = "Paid" }: { r: ReceiptData; stage?: string 
         <p className="mt-1 text-label text-muted">Price: CoinGecko · mainnet read only. Money moved on devnet.</p>
 
         <div className="mt-4 border-t border-dashed border-line pt-3">
-          <p className="text-label uppercase text-muted">Memo hash</p>
+          <p className="text-label uppercase text-muted">{r.real ? "Memo reference" : "Memo hash"}</p>
           <div className="mt-1 flex items-center gap-2">
-            <code className="min-w-0 flex-1 break-all font-mono text-small" title={r.memo}>{short(r.memo)}</code>
+            <code className="min-w-0 flex-1 break-all font-mono text-small" title={r.memo}>{r.real ? r.memo : short(r.memo)}</code>
             <button
               type="button"
               onClick={() => navigator.clipboard?.writeText(r.memo).then(() => setCopied(true), () => {})}
@@ -105,11 +105,11 @@ export function Receipt({ r, stage = "Paid" }: { r: ReceiptData; stage?: string 
               >
                 {k} on Solana Explorer<span className="sr-only"> (opens in a new tab)</span>
               </a>
-              <span className="font-mono text-label uppercase text-muted">sample</span>
+              <span className="font-mono text-label uppercase text-muted">{r.real ? "devnet" : "sample"}</span>
             </li>
           ))}
         </ul>
-        <p className="mt-1 text-label text-muted">Sample signatures: they are not on the real devnet yet.</p>
+        <p className="mt-1 text-label text-muted">{r.real ? "Real devnet transactions, checked on the RPC. The demo client wallet is a devnet test wallet." : "Sample signatures: they are not on the real devnet yet."}</p>
       </div>
       <div className={edge} aria-hidden />
     </article>

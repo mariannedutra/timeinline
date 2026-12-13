@@ -25,6 +25,8 @@ export interface ReceiptData {
   priceAt: string;
   memo: string;
   sigs: { deposit: string; release: string; memo: string };
+  /** true quando as duas assinaturas são reais (devnet, conferidas no RPC). */
+  real: boolean;
 }
 
 /** Endereço ou hash curto: abcdef…uvwxyz. */
@@ -40,6 +42,7 @@ export function fmtUnits(units: bigint, decimals: number): string {
 }
 
 export function buildReceipt(s: JobState, title: string, client: string, editor: string): ReceiptData {
+  const real = !!(s.sigs?.deposit && s.sigs?.release);
   const total = contractedCents(s);
   const fee = feeCents(total);
   const dec = BigInt(proof.decimals);
@@ -61,10 +64,11 @@ export function buildReceipt(s: JobState, title: string, client: string, editor:
     depositUnits: fmtUnits(BigInt(proof.depositUnits), proof.decimals),
     priceUsd: proof.priceUsd,
     priceAt: proof.sourceAt,
-    memo: "0".repeat(8) + "5a3c1e9b7d24f60812ac4be7d90135f6c8a2e47b19d03f5a6c7e8b21",
+    memo: real ? `timeinline:release:${s.jobId}:s1` : "0".repeat(8) + "5a3c1e9b7d24f60812ac4be7d90135f6c8a2e47b19d03f5a6c7e8b21",
+    real,
     sigs: {
-      deposit: "SAMPLE-deposit-signature-not-on-chain",
-      release: "SAMPLE-release-signature-not-on-chain",
+      deposit: s.sigs?.deposit ?? "SAMPLE-deposit-signature-not-on-chain",
+      release: s.sigs?.release ?? "SAMPLE-release-signature-not-on-chain",
       memo: "SAMPLE-memo-signature-not-on-chain",
     },
   };
