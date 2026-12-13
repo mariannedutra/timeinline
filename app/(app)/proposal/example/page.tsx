@@ -65,7 +65,7 @@ export default function ProposalExamplePage() {
           <Money value={s.totalCents / 100} size="lg" tone="gold" />
           {rate && (
             <p className="text-label text-muted">
-              ≈ R$ {((s.totalCents / 100) * Number(rate.rate)).toLocaleString("pt-BR", { minimumFractionDigits: 2 })} · estimate · source: CoinGecko
+              ≈ R$ {((s.totalCents / 100) * Number(rate.rate)).toLocaleString("en-US", { minimumFractionDigits: 2 })} · estimate · source: CoinGecko
             </p>
           )}
           <div className="flex flex-wrap items-center gap-2 border-t border-line pt-3">

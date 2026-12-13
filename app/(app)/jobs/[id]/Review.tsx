@@ -50,7 +50,7 @@ function ClientReview({ s, send }: { s: JobState; send: (a: JobAction) => void }
     <div className="grid gap-4">
       <PreviewCard s={s} />
       <div className="flex flex-wrap items-center gap-3">
-        <Button onClick={() => send({ type: "approve" })}>Approve</Button>
+        <Button onClick={() => send({ type: "approve" })}>Approve preview</Button>
         <span className="font-mono text-label uppercase text-muted">
           Revision {round} of {s.revisionLimit} {left > 0 ? "available" : "used"}
         </span>
@@ -84,7 +84,7 @@ export function Review({ s, role, send }: { s: JobState; role: Role; send: (a: J
       return editor ? <SendPreview s={s} send={send} /> : <p className="text-muted">{s.status === "revision_requested" ? "Revision sent. The editor is on it." : "The editor is cutting. You will see a preview here."}</p>;
     case "preview_sent":
       return editor ? (
-        <div className="grid gap-4"><PreviewCard s={s} /><p className="text-muted">Waiting for the client to review.</p></div>
+        <div className="grid gap-4"><PreviewCard s={s} /><p className="text-muted"><strong className="font-medium text-ink">Rats ship.</strong> Preview delivered. {s.revisionLimit - s.revisionsUsed} revision round{s.revisionLimit - s.revisionsUsed === 1 ? "" : "s"} left.</p></div>
       ) : (
         <ClientReview s={s} send={send} />
       );

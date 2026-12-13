@@ -66,13 +66,13 @@ export function Payment({ s, role, send }: { s: JobState; role: Role; send: (a: 
 
       <div className="mt-4" role="status" aria-live="polite">
         {attempt === "failed" && (
-          <p className="mb-3 text-risk-ink">Devnet could not confirm it. Nothing moved. Your money is where it was.</p>
+          <p className="mb-3 text-risk-ink">Devnet could not confirm it. Nothing moved: your money is where it was.</p>
         )}
         {attempt === "expired" && <p className="mb-3 text-ink">The price quote expired. Nothing moved. Get a new one to continue.</p>}
         {attempt === "submitted" && (
           <p className="mb-3 flex items-center gap-2 text-ink">
             <span aria-hidden className="size-4 shrink-0 rounded-full border-2 border-current border-t-transparent motion-safe:animate-spin" />
-            Waiting for Solana. Only the RPC says it is done.
+            Waiting for Solana… Nothing moves until the network confirms.
           </p>
         )}
         {!client && attempt !== "submitted" && <p className="text-muted">Waiting for the client to sign.</p>}
@@ -82,10 +82,10 @@ export function Payment({ s, role, send }: { s: JobState; role: Role; send: (a: 
         <Button onClick={() => send({ type: "renewAttempt" })}>Get a new quote</Button>
       )}
       {client && attempt === "submitted" && (
-        <Button disabled aria-disabled="true">Checking on devnet…</Button>
+        <Button disabled aria-disabled="true">Waiting for devnet…</Button>
       )}
       {client && (attempt === "awaiting_signature" || attempt === "failed") && (
-        <Button variant="gold" onClick={sign}>{attempt === "failed" ? "Try again" : label}</Button>
+        <Button variant="gold" onClick={sign}>{attempt === "failed" ? (dep ? "Retry deposit" : "Retry release") : label}</Button>
       )}
 
       {/* shortcut: confirmação real vem do servidor (LT-14/LT-15); estes botões só levam a demo adiante */}
@@ -94,7 +94,7 @@ export function Payment({ s, role, send }: { s: JobState; role: Role; send: (a: 
         {attempt === "submitted" ? (
           <>
             <Button variant="ghost" onClick={() => send({ type: dep ? "confirmDeposit" : "confirmRelease" })}>Sample: confirm on devnet</Button>
-            <Button variant="ghost" onClick={() => send({ type: "failAttempt" })}>Sample: fail</Button>
+            <Button variant="ghost" onClick={() => send({ type: "failAttempt" })}>Sample: fail the attempt</Button>
           </>
         ) : (
           attempt !== "expired" && <Button variant="ghost" onClick={() => send({ type: "expireAttempt" })}>Sample: expire the quote</Button>

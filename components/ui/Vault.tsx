@@ -13,7 +13,7 @@ function where(s: StageStatus): Where {
   switch (s) {
     case "awaiting_deposit":
     case "confirming_deposit":
-      return { p: 0.25, closed: 0, pending: true, word: "Confirming on devnet", words: "on its way to the vault, confirming on devnet" };
+      return { p: 0.25, closed: 0, pending: true, word: "Waiting for Solana…", words: "on its way to the vault, waiting for devnet to confirm" };
     case "reserved":
     case "in_production":
     case "preview_sent":
@@ -22,7 +22,7 @@ function where(s: StageStatus): Where {
       return { p: 0.5, closed: 1, pending: false, word: "Locked in the vault", words: "locked in the vault" };
     case "releasing":
     case "confirming_release":
-      return { p: 0.75, closed: 0, pending: true, word: "Confirming on devnet", words: "on its way to the editor, confirming on devnet" };
+      return { p: 0.75, closed: 0, pending: true, word: "Waiting for Solana…", words: "on its way to the editor, waiting for devnet to confirm" };
     case "paid":
       return { p: 1, closed: 0, pending: false, word: "Paid", words: "paid to the editor" };
     default:

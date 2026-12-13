@@ -128,8 +128,8 @@ export function ProposalForm({ client }: { client?: HomeClient } = {}) {
         <div data-cheer>
           <Mascot className="h-40 w-auto" />
         </div>
-        <p className="text-title font-medium tracking-[-0.03em]">Sent to {firstName}.</p>
-        <p className="text-muted">They will see it in their inbox. Nothing is paid yet.</p>
+        <p className="text-title font-medium tracking-[-0.03em]">Proposal sent.</p>
+        <p className="text-muted">{firstName} sees three cuts and one price each. Nothing is paid yet.</p>
       </div>
     );
 
@@ -217,7 +217,7 @@ export function ProposalForm({ client }: { client?: HomeClient } = {}) {
         <Money value={(t?.totalCents ?? 0) / 100} size="lg" tone="gold" />
         {t && rate && (
           <p className="text-label text-muted">
-            ≈ R$ {((t.totalCents / 100) * Number(rate.rate)).toLocaleString("pt-BR", { minimumFractionDigits: 2, maximumFractionDigits: 2 })}{" "}
+            ≈ R$ {((t.totalCents / 100) * Number(rate.rate)).toLocaleString("en-US", { minimumFractionDigits: 2, maximumFractionDigits: 2 })}{" "}
             · estimate at {rate.rate} BRL/USD · source: CoinGecko
           </p>
         )}
