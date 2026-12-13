@@ -1,4 +1,5 @@
 import { notFound } from "next/navigation";
+import { Suspense } from "react";
 import { ClientCard } from "@/components/ui/ClientCard";
 import { ProposeSheet } from "@/components/ui/ProposeSheet";
 import { homeClients } from "@/lib/home.example";
@@ -12,7 +13,7 @@ export async function generateMetadata({ params }: PageProps<"/clients/[handle]"
   return { title: `${c?.name ?? "Client"} — Timeinline` };
 }
 
-export default async function ClientPage({ params }: PageProps<"/clients/[handle]">) {
+async function Client({ params }: { params: PageProps<"/clients/[handle]">["params"] }) {
   const { handle } = await params;
   const c = homeClients.find((x) => x.handle === `@${handle}`);
   if (!c) notFound();
@@ -31,5 +32,14 @@ export default async function ClientPage({ params }: PageProps<"/clients/[handle
         <p className="mt-6 text-label text-muted">Sample data until saved proposals ship.</p>
       </section>
     </>
+  );
+}
+
+// Suspense around the params read keeps the static shell instant (Next 16 instant navigation)
+export default function ClientPage({ params }: PageProps<"/clients/[handle]">) {
+  return (
+    <Suspense fallback={<div aria-busy className="min-h-96" />}>
+      <Client params={params} />
+    </Suspense>
   );
 }

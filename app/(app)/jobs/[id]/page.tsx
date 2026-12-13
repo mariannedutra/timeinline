@@ -12,7 +12,7 @@ export async function generateMetadata({ params }: PageProps<"/jobs/[id]">) {
   return { title: `${job?.title ?? "Job"} — Timeinline` };
 }
 
-export default async function JobPage({ params }: PageProps<"/jobs/[id]">) {
+async function Room({ params }: { params: PageProps<"/jobs/[id]">["params"] }) {
   const job = sampleJob((await params).id);
   const client = homeClients.find((c) => c.id === job?.clientId);
   if (!job || !client) notFound();
@@ -20,6 +20,15 @@ export default async function JobPage({ params }: PageProps<"/jobs/[id]">) {
   return (
     <Suspense>
       <JobRoom job={job} client={client} />
+    </Suspense>
+  );
+}
+
+// Suspense around the params read keeps the static shell instant (Next 16 instant navigation)
+export default function JobPage({ params }: PageProps<"/jobs/[id]">) {
+  return (
+    <Suspense fallback={<div aria-busy className="min-h-96" />}>
+      <Room params={params} />
     </Suspense>
   );
 }
