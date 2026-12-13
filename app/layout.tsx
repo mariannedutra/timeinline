@@ -9,6 +9,7 @@ const mono = JetBrains_Mono({ variable: "--font-jetbrains", subsets: ["latin"] }
 const comic = Sedgwick_Ave_Display({ variable: "--font-sedgwick", subsets: ["latin"], weight: "400" });
 
 export const metadata: Metadata = {
+  metadataBase: new URL(process.env.NEXT_PUBLIC_SITE_URL ?? (process.env.VERCEL_URL ? `https://${process.env.VERCEL_URL}` : "http://localhost:3000")),
   title: "Timeinline — Get paid like a king.",
   description: "Crypto escrow for freelancers. Paid in USDC, guarded by the Rat King.",
 };
