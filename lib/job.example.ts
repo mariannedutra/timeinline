@@ -1,9 +1,9 @@
 /**
  * LT-10/11/12 · Estado de exemplo da página do trabalho (FICTÍCIO).
  * shortcut: estados de dinheiro virão do servidor (LT-13/LT-16); aqui só escopo, produção e adicional.
- * shortcut: o reducer vive no navegador e não persiste; a persistência é a LT-09.
+ * shortcut: o reducer vive no navegador e só persiste em sessionStorage (JobRoom); a persistência real é a LT-09.
  */
-import { type Cents, type LineItem, type Role, type StageStatus } from "./contract";
+import { feeCents, type AttemptStatus, type Cents, type LineItem, type Role, type StageStatus } from "./contract";
 import { homeJobs, type HomeJob } from "./home.example";
 
 export interface AddOn {
@@ -31,6 +31,8 @@ export interface JobState {
   previewVersion: number;
   previewNote: string;
   addOn: AddOn | null;
+  /** Tentativa de dinheiro atual (depósito ou liberação); `null` = ainda não assinada. */
+  attempt: AttemptStatus | null;
   log: LogEntry[];
 }
 
@@ -42,6 +44,15 @@ export type JobAction =
   | { type: "sendPreview"; note: string }
   | { type: "requestRevision"; comment?: string }
   | { type: "approve" }
+  /** Dinheiro (LT-16). shortcut: as transições reais vêm do servidor/RPC (LT-14/LT-15); aqui o reducer só valida a ordem. */
+  | { type: "submitDeposit" }
+  | { type: "confirmDeposit" }
+  | { type: "submitRelease" }
+  | { type: "confirmRelease" }
+  /** Falha recuperável ou cotação vencida na tentativa atual; `renewAttempt` volta a pedir assinatura. */
+  | { type: "failAttempt" }
+  | { type: "expireAttempt" }
+  | { type: "renewAttempt" }
   | { type: "proposeAddOn"; title: string; cents: Cents; deadline: string }
   | { type: "acceptAddOn" }
   | { type: "declineAddOn" }
@@ -82,6 +93,7 @@ export function initialJob(h: HomeJob): JobState {
     previewVersion: plan || h.state !== "preview" ? 0 : 1,
     previewNote: "",
     addOn: null,
+    attempt: null,
     log: [],
   };
 }
@@ -102,7 +114,41 @@ export function jobReducer(s: JobState, a: JobAction): JobState {
     case "accept":
       return s.status === "sent" ? say(s, "client", "Accepted the scope.", { status: "accepted" }) : s;
     case "startProduction":
-      return s.status === "accepted" ? say(s, "editor", "Started editing (sample shortcut).", { status: "in_production" }) : s;
+      return s.status === "accepted" || s.status === "reserved"
+        ? say(s, "editor", "Started editing.", { status: "in_production", attempt: null })
+        : s;
+    case "submitDeposit":
+      return (s.status === "accepted" || s.status === "awaiting_deposit") && s.attempt !== "expired"
+        ? say(s, "client", "Signed the deposit. Checking on devnet.", { status: "confirming_deposit", attempt: "submitted" })
+        : s;
+    case "confirmDeposit":
+      return s.status === "confirming_deposit"
+        ? say(s, "client", `Deposit confirmed on devnet. ${usd(contractedCents(s))} locked in the vault.`, { status: "reserved", attempt: "confirmed" })
+        : s;
+    case "submitRelease":
+      return (s.status === "approved" || s.status === "releasing") && s.attempt !== "expired"
+        ? say(s, "client", "Signed the release. Checking on devnet.", { status: "confirming_release", attempt: "submitted" })
+        : s;
+    case "confirmRelease":
+      return s.status === "confirming_release"
+        ? say(s, "client", `Release confirmed on devnet. Paid ${usd(contractedCents(s) - feeCents(contractedCents(s)))} to the editor.`, { status: "paid", attempt: "confirmed" })
+        : s;
+    case "failAttempt":
+      return s.status === "confirming_deposit" || s.status === "confirming_release"
+        ? say(s, "client", "Devnet could not confirm it. Nothing moved.", {
+            status: s.status === "confirming_deposit" ? "awaiting_deposit" : "releasing",
+            attempt: "failed",
+          })
+        : s;
+    case "expireAttempt":
+      return (s.status === "accepted" || s.status === "awaiting_deposit" || s.status === "approved" || s.status === "releasing") && s.attempt !== "expired"
+        ? say(s, "client", "The price quote expired. Nothing moved.", {
+            status: s.status === "accepted" || s.status === "awaiting_deposit" ? "awaiting_deposit" : "releasing",
+            attempt: "expired",
+          })
+        : s;
+    case "renewAttempt":
+      return s.attempt === "expired" ? say(s, "client", "Got a new quote.", { attempt: "awaiting_signature" }) : s;
     case "sendPreview":
       return s.status === "in_production" || s.status === "revision_requested"
         ? say(s, "editor", `Sent preview v${s.previewVersion + 1}.`, {
