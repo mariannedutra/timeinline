@@ -143,6 +143,17 @@ Tokens em `lib/motion.ts`. Use sempre esses nomes, nunca número solto.
 6. **`prefers-reduced-motion`:** todo GSAP passa por `gsap.matchMedia()`. Com redução ativa, só opacidade em `dur.fast`.
 7. Anime só `transform` e `opacity`. Em React use `useGSAP` de `@gsap/react`.
 
+### Encanto em toda interação (LT-55)
+
+Regra obrigatória, estilo Duolingo: toda interação tem uma resposta pequena, em GSAP ou CSS. Sempre dentro de `FULL` (`lib/motion.ts`) ou `motion-safe:`; com `prefers-reduced-motion` não há movimento nenhum.
+- **Botão primário:** aperto tátil. Sobe a borda de baixo (`border-b-4`) e, no clique, desce 2 px e a borda cai para 2 px. Sombra só assim, com borda; nenhuma outra sombra projetada.
+- **Painel (`Sheet`):** abre com mola curta (`ease.snap`).
+- **Cartões de cliente:** entram em escalonado.
+- **Ícone da aba ativa:** pula ao ativar.
+- **Campo em foco:** sobe 1 px.
+- **Envio com sucesso:** o rei aparece e pula antes de navegar. É "enviado", não "pago": sem ouro, sem celebração de dinheiro.
+- **Limites:** dinheiro e estado nunca animam antes de o servidor confirmar. Um componente por finalidade: todo botão é o `Button`, sem botão avulso.
+
 ## Fala do rei em pichação (LT-47)
 
 `components/ui/Bubble.tsx` (o nome ficou por compatibilidade). A fala é grafite no muro, não balão: `font-comic` (Sedgwick Ave Display), preenchimento `ink` (creme no escuro, preto no claro, AA nos dois temas), contorno `brand-dark` de 3 px com `paint-order: stroke`, sombra deslocada em `clip-rose` e uma névoa rosa borrada atrás (decoração), três pingos de tinta escorrendo. Inclina -3°: é a única peça que inclina, porque pichação não sai reta. Entrada em `app/landing/bubble.ts` (anime.js): o texto abre da esquerda para a direita em ~650 ms com ease irregular (traço de spray), a névoa pisca e assenta, os pingos escorrem depois. `showBubble` devolve o estado estático (movimento reduzido). `size="display"` só para o slogan. Uma fala por mascote; nunca cruza texto corrido.

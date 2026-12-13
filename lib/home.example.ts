@@ -2,7 +2,7 @@
  * LT-54 · Dados de exemplo da home do editor (FICTÍCIOS, centavos inteiros).
  * Atalho até a LT-09 (persistência): a home lê isto no lugar do banco.
  */
-import type { Cents } from "./contract";
+import { feeCents, type Cents } from "./contract";
 
 export type HomeJobState = "draft" | "sent" | "reserved" | "in_edit" | "preview" | "paid";
 export type ClipColor = "teal" | "rose" | "mango";
@@ -11,7 +11,20 @@ export interface HomeClient {
   id: string;
   name: string;
   handle: string;
+  initials: string;
+  /** Jobs já feitos com este cliente (histórico de exemplo). */
+  jobsCount: number;
+  /** "Paga em dia": `onTime` de `paidJobs` pagamentos saíram no prazo. */
+  paidJobs: number;
+  onTime: number;
+  /** Token que o cliente costuma usar. */
+  token: string;
+  /** AAAA-MM-DD */
+  since: string;
 }
+
+/** O editor logado (exemplo). */
+export const homeEditor = { name: "Rafa Lima", handle: "@rafacuts", initials: "RL" } as const;
 export interface HomeAddOn {
   id: string;
   title: string;
@@ -51,9 +64,9 @@ export const STATE_LABEL: Record<HomeJobState, string> = {
 };
 
 export const homeClients: HomeClient[] = [
-  { id: "c_north", name: "Northside Coffee", handle: "@northsidecoffee" },
-  { id: "c_marlow", name: "Marlow & Co", handle: "@marlowco" },
-  { id: "c_kite", name: "Kite Fitness", handle: "@kitefit" },
+  { id: "c_north", name: "Northside Coffee", handle: "@northsidecoffee", initials: "NC", jobsCount: 4, paidJobs: 3, onTime: 3, token: "USDC", since: "2026-09-02" },
+  { id: "c_marlow", name: "Marlow & Co", handle: "@marlowco", initials: "M&", jobsCount: 7, paidJobs: 6, onTime: 5, token: "SOL", since: "2026-06-18" },
+  { id: "c_kite", name: "Kite Fitness", handle: "@kitefit", initials: "KF", jobsCount: 1, paidJobs: 0, onTime: 0, token: "KMNO", since: "2026-12-01" },
 ];
 
 export const homeJobs: HomeJob[] = [
@@ -104,3 +117,11 @@ export const homeJobs: HomeJob[] = [
     color: "teal",
   },
 ];
+
+/** Guardado agora e já pago ao editor (total menos a taxa de 2%), em centavos. */
+export function homeTotals() {
+  return {
+    reservedCents: homeJobs.reduce((s, j) => s + j.reservedCents, 0),
+    paidCents: homeJobs.filter((j) => j.state === "paid").reduce((s, j) => s + j.totalCents - feeCents(j.totalCents), 0),
+  };
+}

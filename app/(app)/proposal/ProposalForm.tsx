@@ -1,8 +1,14 @@
 "use client";
 
-import { useState } from "react";
+import { useRef, useState } from "react";
 import { useRouter } from "next/navigation";
+import gsap from "gsap";
+import { useGSAP } from "@gsap/react";
 import { Button } from "@/components/ui/Button";
+import { ClientCard } from "@/components/ui/ClientCard";
+import { Mascot } from "@/components/ui/Mascot";
+import type { HomeClient } from "@/lib/home.example";
+import { dur, ease, FULL } from "@/lib/motion";
 import { Money } from "@/components/ui/Money";
 import { exampleJobView } from "@/lib/contract.example";
 import { proposalTotals, validateProposal, type ProposalInput } from "@/lib/proposal";
@@ -17,7 +23,7 @@ const toInt = (s: string) => (/^-?\d+$/.test(s.trim()) ? Number(s) : NaN);
 const usd = (c: number) => (c / 100).toLocaleString("en-US", { style: "currency", currency: "USD" });
 
 const input =
-  "min-h-11 w-full rounded-sm border border-line bg-surface px-3 text-body text-ink aria-[invalid=true]:border-risk";
+  "min-h-11 w-full rounded-sm border border-line bg-surface px-3 text-body text-ink aria-[invalid=true]:border-risk motion-safe:transition motion-safe:duration-150 focus:motion-safe:-translate-y-px";
 
 function Field({
   id,
@@ -52,11 +58,26 @@ function Field({
   );
 }
 
-export function ProposalForm() {
+export function ProposalForm({ client }: { client?: HomeClient } = {}) {
   const router = useRouter();
+  const [sent, setSent] = useState(false);
+  const cheer = useRef<HTMLDivElement>(null);
+  // celebra o envio (não o pagamento): o rei só pula, sem ouro
+  useGSAP(
+    () => {
+      if (!sent) return;
+      const mm = gsap.matchMedia();
+      mm.add(FULL, () => {
+        gsap.fromTo("[data-cheer]", { scale: 0.6, opacity: 0 }, { scale: 1, opacity: 1, duration: dur.base, ease: ease.snap });
+        gsap.to("[data-cheer]", { y: -12, duration: dur.base, ease: ease.out, yoyo: true, repeat: 3, delay: dur.base });
+      });
+      return () => mm.revert();
+    },
+    { scope: cheer, dependencies: [sent] },
+  );
   const [f, setF] = useState({
-    clientName: "Northside Coffee",
-    clientContact: "@northsidecoffee",
+    clientName: client?.name ?? "Northside Coffee",
+    clientContact: client?.handle ?? "@northsidecoffee",
     title: "Three vertical cuts for the launch",
     quantity: String(cut.quantity),
     format: "Vertical 9:16, subtitled",
@@ -101,6 +122,17 @@ export function ProposalForm() {
     className: input,
   });
 
+  if (sent)
+    return (
+      <div ref={cheer} role="status" className="mt-10 flex flex-col items-center gap-3 py-8 text-center">
+        <div data-cheer>
+          <Mascot className="h-40 w-auto" />
+        </div>
+        <p className="text-title font-medium tracking-[-0.03em]">Sent to {firstName}.</p>
+        <p className="text-muted">They will see it in their inbox. Nothing is paid yet.</p>
+      </div>
+    );
+
   return (
     <form
       noValidate
@@ -108,19 +140,27 @@ export function ProposalForm() {
       onSubmit={(e) => {
         e.preventDefault();
         // atalho até a LT-10 gravar a proposta: só navega para o exemplo
-        if (valid) router.push("/proposal/example");
+        if (!valid) return;
+        setSent(true);
+        setTimeout(() => router.push("/proposal/example"), 1600);
       }}
     >
       <div className="grid min-w-0 gap-5 sm:grid-cols-2">
-        <fieldset className="grid min-w-0 gap-5 rounded-lg border border-line bg-surface p-4 sm:col-span-2 sm:grid-cols-2">
-          <legend className="px-2 text-label uppercase text-muted">To</legend>
-          <Field id="clientName" label="Client name" error={errors.clientName}>
-            <input type="text" autoComplete="off" {...p("clientName", "clientName")} />
-          </Field>
-          <Field id="clientContact" label="Client handle or email" error={errors.clientContact}>
-            <input type="text" autoComplete="off" spellCheck={false} {...p("clientContact", "clientContact")} />
-          </Field>
-        </fieldset>
+        {client ? (
+          <div className="sm:col-span-2">
+            <ClientCard client={client} />
+          </div>
+        ) : (
+          <fieldset className="grid min-w-0 gap-5 rounded-lg border border-line bg-surface p-4 sm:col-span-2 sm:grid-cols-2">
+            <legend className="px-2 text-label uppercase text-muted">To</legend>
+            <Field id="clientName" label="Client name" error={errors.clientName}>
+              <input type="text" autoComplete="off" {...p("clientName", "clientName")} />
+            </Field>
+            <Field id="clientContact" label="Client handle or email" error={errors.clientContact}>
+              <input type="text" autoComplete="off" spellCheck={false} {...p("clientContact", "clientContact")} />
+            </Field>
+          </fieldset>
+        )}
         <div className="sm:col-span-2">
           <Field id="title" label="Title" error={errors.title}>
             <input type="text" {...p("title", "title")} />
