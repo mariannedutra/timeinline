@@ -16,6 +16,14 @@ O usuário não é "cliente" de um app de pagamento. Ele entra para a corte. O f
 
 **Cuidado com "rat" em inglês:** sozinho, quer dizer dedo-duro ou golpista. Por isso a gente sempre amarra o rato à coroa, ao trabalho ou à honestidade (`No rug. Just rats.`). Nunca "rat" solto como xingamento, nunca piada com golpe.
 
+## Landing para leigos
+
+**Landing para leigos; termos técnicos só em `/how-it-works`.** A home fala com quem usa pouco o computador: frases curtas, palavras do dia a dia. Nada de `σ`, fórmula de margem, `RPC`, `memo`, `mainnet` ou `devnet` por extenso na home. Entram na landing só a etiqueta `DEVNET` e o aviso de rede de teste (AGENTS.md, seção 4). Todo detalhe técnico vive em `/how-it-works` (`#network`, `#margin`, `#fees`, `#trust`), com link da home ("See the math", "How it works").
+
+- Na landing, "client" vira "you" e "freelancer" vira "editor". Na linha do dinheiro do hero: `You → Vault → Editor`.
+- Descritor no hero da home: **Crypto escrow for freelancers. Paid in USDC, a digital dollar.** O descritor completo ("guarded by the Rat King") continua valendo para meta tags, README, `/design` e redes.
+- Marcadores do scrubber: `1 Agree · 2 Vault · 3 Edit · 4 Extras · 5 Paid`.
+
 ## Slogan
 
 > **Get paid like a king.**
@@ -38,6 +46,25 @@ Usar com moderação: uma por tela no máximo, sempre em lugar de destaque (hero
 | **Ship the work. Claim the crown.** | lista de etapas do freelancer |
 | **Every rat has a long tail.** | rodapé, README, post do hackathon |
 | **From the sewer to the throne.** | história do produto, fim do vídeo |
+
+### Falas do rei (pichação no muro, fonte `font-comic`)
+
+O rei fala pichando o muro (LT-47), curto, sem gíria de cripto. Cada fala aparece uma vez, com o traço de spray se desenhando. Máximo de uma **assinatura** por tela (um balão de assinatura conta como a assinatura da tela).
+
+| Onde | Fala | Assinatura? |
+|---|---|---|
+| Hero | **Psst. Scroll down, I'll show you.** | não (substitui o eyebrow "We are the rats." no hero da home) |
+| Capítulo 1, preço | **Name your price. I'll hold it.** | não |
+| Capítulo 2, cofre | **Mine now. Safe till you ship.** | não |
+| Capítulo 3, cortes | **Snip, snip. Your money's still safe.** | não |
+| Capítulo 4, extra | **Extra cut? Extra price.** | não |
+| Capítulo 5, pagamento | **Rats ship. Kings get paid.** | sim |
+| Fecho da home | **Be a rat. Be a king.** (título em `font-comic`) | sim |
+| `/how-it-works#trust` | **No rug. Just rats.** (em `font-comic`) | sim |
+
+Quando o rei cochila no capítulo 2 (8 s sem entrada), não há balão: só um "zzz" subindo, sem texto de fala. Qualquer entrada o acorda.
+
+"Every rat has a long tail." ganhou tela própria na home, antes do fecho, como grafite grande (é a frase do Long Tail, conta como a assinatura daquela tela). No rodapé ela continua em fonte normal.
 
 Nome da comunidade: **the Court**. Freelancer com o primeiro pagamento liberado ganha o selo **Crowned**.
 
