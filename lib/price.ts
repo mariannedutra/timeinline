@@ -195,8 +195,8 @@ async function jupiterImplied(mint: string, decimals: number): Promise<string | 
 }
 
 export async function fetchProof(args: { stageId: string; totalCents: number; days: number }): Promise<PriceProof> {
-  const mint = process.env.REAL_TOKEN_MINT;
-  if (!mint) throw new PriceError("not_configured", "REAL_TOKEN_MINT is not set");
+  // Kamino (KMNO) na mainnet: endereço público, só leitura de preço (LT-01). O env só troca o token.
+  const mint = process.env.REAL_TOKEN_MINT || "KMNo3nJsBXfcpJTVhZcXLW7RmTwTt4GVFE7suUBo9sS";
   const { base, headers } = cgConfig();
   const net = `${base}/networks/solana`;
 
