@@ -2,6 +2,8 @@
 import { feeCents, type Cents } from "./contract";
 
 export interface ProposalInput {
+  /** Quem compra: nome e contato (@handle ou e-mail). */
+  client: { name: string; contact: string };
   title: string;
   quantity: number;
   format: string;
@@ -23,11 +25,14 @@ export function proposalTotals(i: ProposalInput) {
 }
 
 const WALLET = /^[1-9A-HJ-NP-Za-km-z]{32,44}$/;
+const CONTACT = /^(@[A-Za-z0-9_.]{2,30}|[^\s@]+@[^\s@]+\.[^\s@]+)$/;
 const isCents = (n: number) => Number.isInteger(n) && n >= 0;
 
 /** Mapa campo → mensagem. Vazio = válido. `now` injetável para teste. */
 export function validateProposal(i: ProposalInput, now = new Date()): Record<string, string> {
   const e: Record<string, string> = {};
+  if (!i.client.name.trim()) e.clientName = "Add the client's name.";
+  if (!CONTACT.test(i.client.contact.trim())) e.clientContact = "Use a @handle or an email, like @northsidecoffee.";
   if (!i.title.trim()) e.title = "Add a title.";
   if (!Number.isInteger(i.quantity) || i.quantity < 1 || i.quantity > 20)
     e.quantity = "Use a whole number from 1 to 20.";

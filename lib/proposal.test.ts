@@ -3,6 +3,7 @@ import assert from "node:assert/strict";
 import { proposalTotals, validateProposal, type ProposalInput } from "./proposal";
 
 const ok: ProposalInput = {
+  client: { name: "Northside Coffee", contact: "@northsidecoffee" },
   title: "Three cuts",
   quantity: 3,
   format: "Vertical 9:16",
@@ -34,4 +35,9 @@ bad("wallet", { wallet: "0".repeat(40) });
 bad("unitPriceCents", { unitPriceCents: -1 });
 bad("unitPriceCents", { unitPriceCents: 10.5 });
 bad("title", { title: "  " });
+bad("clientName", { client: { name: "  ", contact: "@northsidecoffee" } });
+bad("clientContact", { client: { name: "Northside Coffee", contact: "" } });
+bad("clientContact", { client: { name: "Northside Coffee", contact: "northside" } });
+bad("clientContact", { client: { name: "Northside Coffee", contact: "@" } });
+assert.deepEqual(validateProposal({ ...ok, client: { name: "Ana", contact: "ana@studio.com" } }, now), {});
 console.log("proposal: ok");
