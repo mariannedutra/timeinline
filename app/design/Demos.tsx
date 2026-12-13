@@ -5,6 +5,8 @@ import { Button } from "@/components/ui/Button";
 import { Mascot, type MascotState } from "@/components/ui/Mascot";
 import { Money } from "@/components/ui/Money";
 import { MoneyLine } from "@/components/ui/MoneyLine";
+import { Vault } from "@/components/ui/Vault";
+import type { StageStatus } from "@/lib/contract";
 
 export function MoneyDemo() {
   const [v, setV] = useState(300);
@@ -76,6 +78,35 @@ export function LineDemo() {
         </p>
       </div>
       <Mascot state={mascot} className="w-32 md:w-40" />
+    </div>
+  );
+}
+
+const FLOW: StageStatus[] = ["accepted", "awaiting_deposit", "reserved", "approved", "releasing", "paid"];
+
+export function VaultDemo() {
+  const [status, setStatus] = useState<StageStatus>("accepted");
+  const [declined, setDeclined] = useState(false);
+  return (
+    <div className="flex flex-col gap-6">
+      <Vault
+        status={status}
+        amountCents={30000}
+        feeCents={600}
+        client="Client"
+        editor="Editor"
+        addOn={{ label: "+ cut", amountCents: 7000, declined }}
+      />
+      <div className="flex flex-wrap gap-3">
+        {FLOW.map((s) => (
+          <Button key={s} variant="ghost" aria-pressed={s === status} onClick={() => setStatus(s)}>
+            {s}
+          </Button>
+        ))}
+        <Button variant="ghost" aria-pressed={declined} onClick={() => setDeclined(!declined)}>
+          {declined ? "Restore add-on" : "Refuse add-on"}
+        </Button>
+      </div>
     </div>
   );
 }

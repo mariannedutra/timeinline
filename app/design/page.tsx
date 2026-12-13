@@ -7,7 +7,8 @@ import { Money } from "@/components/ui/Money";
 import { NetworkTag } from "@/components/ui/NetworkTag";
 import { Signal } from "@/components/ui/Signal";
 import { dur, ease } from "@/lib/motion";
-import { LineDemo, MascotDemo, MoneyDemo } from "./Demos";
+import { RiskMeter } from "@/components/ui/RiskMeter";
+import { LineDemo, MascotDemo, MoneyDemo, VaultDemo } from "./Demos";
 
 export const metadata = { title: "Design system · Timeinline" };
 
@@ -282,6 +283,18 @@ export default function DesignPage() {
               </div>
             ),
           )}
+        </div>
+      </Section>
+
+      <Section n="14" label="VAULT">
+        <VaultDemo />
+      </Section>
+
+      <Section n="15" label="RISK METER">
+        <div className="grid gap-6">
+          <RiskMeter token="KMNO" marginDec="0.1240" deviationDec="0.0042" liquidityUsd={2_400_000} light="green" asOf="2026-12-13T14:02:00Z" />
+          <RiskMeter token="WIF" marginDec="0.2771" deviationDec="0.0180" liquidityUsd={74_000} light="yellow" asOf="2026-12-13T14:02:00Z" />
+          <RiskMeter token="MOON" marginDec="0.5400" deviationDec="0.0410" liquidityUsd={18_000} light="red" asOf="2026-12-13T14:02:00Z" />
         </div>
       </Section>
     </main>
