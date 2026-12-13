@@ -12,7 +12,6 @@ import { NetworkTag } from "@/components/ui/NetworkTag";
 import { RiskMeter } from "@/components/ui/RiskMeter";
 import { Vault } from "@/components/ui/Vault";
 import { feeCents, type Role, type StageStatus } from "@/lib/contract";
-import { exampleJobView } from "@/lib/contract.example";
 import { Receipt } from "@/components/ui/Receipt";
 import { buildReceipt } from "@/lib/receipt.example";
 import { homeEditor, type HomeClient, type HomeJob } from "@/lib/home.example";
@@ -22,6 +21,7 @@ import { AddOnCard, AddOnClip } from "./AddOn";
 import { Payment } from "./Payment";
 import { Review } from "./Review";
 import { saveJob, useStoredJob } from "./store";
+import { useQuote, type Quote } from "./useQuote";
 import { card, chip, day, h2, usd } from "./shared";
 
 /** Passo da linha do tempo; `money` = só o servidor confirma (a tela só assina e espera). */
@@ -145,7 +145,7 @@ function Share({ s, role, send }: { s: JobState; role: Role; send: (a: JobAction
   );
 }
 
-function Actions({ s, role, send }: { s: JobState; role: Role; send: (a: JobAction) => void }) {
+function Actions({ s, role, send, quote }: { s: JobState; role: Role; send: (a: JobAction) => void; quote: Quote }) {
   const editor = role === "editor";
   switch (s.status) {
     case "draft":
@@ -165,17 +165,17 @@ function Actions({ s, role, send }: { s: JobState; role: Role; send: (a: JobActi
       return (
         <div>
           <Waiting>{editor ? "Scope accepted. Editing starts once the client's deposit is confirmed." : "Scope accepted. Next you reserve the payment in the vault."}</Waiting>
-          <Payment s={s} role={role} send={send} />
+          <Payment s={s} role={role} send={send} quote={quote} />
         </div>
       );
     case "reserved":
       return editor ? (
         <div>
-          <Waiting>The king guards the bag. Deposit confirmed on devnet. Time to edit.</Waiting>
+          <Waiting>The king guards the bag. {s.sigs?.deposit ? "Deposit confirmed on devnet." : "Deposit confirmed (sample)."} Time to edit.</Waiting>
           <Button className="mt-4" onClick={() => send({ type: "startProduction" })}>Start editing</Button>
         </div>
       ) : (
-        <Waiting>The king guards the bag. {usd(contractedCents(s))} locked on devnet until you approve.</Waiting>
+        <Waiting>The king guards the bag. {usd(contractedCents(s))} {s.sigs?.deposit ? "locked on devnet" : "locked (sample)"} until you approve.</Waiting>
       );
     case "approved":
     case "releasing":
@@ -183,7 +183,7 @@ function Actions({ s, role, send }: { s: JobState; role: Role; send: (a: JobActi
       return (
         <div>
           <Waiting>{editor ? "Approved. The client releases the payment next." : "Approved. Release the payment to the editor."}</Waiting>
-          <Payment s={s} role={role} send={send} />
+          <Payment s={s} role={role} send={send} quote={quote} />
         </div>
       );
     case "paid":
@@ -223,7 +223,9 @@ function Log({ s }: { s: JobState }) {
   );
 }
 
-const proof = exampleJobView.stages[0].priceProof!;
+const DEPOSIT_STEP = new Set<StageStatus>(["accepted", "awaiting_deposit", "confirming_deposit"]);
+/** Dias até o prazo (1-365), que a margem usa. */
+const daysTo = (deadline: string) => Math.min(365, Math.max(1, Math.ceil((Date.parse(`${deadline}T00:00:00Z`) - Date.now()) / 864e5)));
 
 export function JobRoom({ job, client }: { job: HomeJob; client: HomeClient }) {
   // Wait for the stored state before mounting, so a reload never replays the paid celebration.
@@ -237,6 +239,8 @@ function Room({ job, client, init }: { job: HomeJob; client: HomeClient; init: J
   const [s, dispatch] = useReducer(jobReducer, init);
   const [mood, setMood] = useState<MascotState>("idle");
   const root = useRef<HTMLDivElement>(null);
+  const quote = useQuote(DEPOSIT_STEP.has(s.status), "s1", contractedCents(s), daysTo(job.deadline));
+  const proof = quote.proof;
   useEffect(() => saveJob(s), [s]);
   // the confirm arrives async from the server, after the click: compare with the latest status, not the one captured at click time
   const status = useRef(s.status);
@@ -312,16 +316,23 @@ function Room({ job, client, init }: { job: HomeJob; client: HomeClient; init: J
               </p>
             </section>
           )}
-          {/* shortcut: prova de preço do exemplo (LT-03); a real vem do servidor com LT-04/LT-05 */}
           <div data-enter>
-            <RiskMeter
-              token={proof.symbol}
-              marginDec={proof.margin}
-              deviationDec={proof.deviation}
-              liquidityUsd={proof.liquidityUsd}
-              light={proof.light}
-              asOf={proof.sourceAt}
-            />
+            {quote.loading && quote.sample ? (
+              <div aria-busy role="status" className="grid min-h-64 place-items-center rounded-lg border border-line bg-surface p-6 text-muted motion-safe:animate-pulse">
+                Getting a live quote…
+              </div>
+            ) : (
+              <RiskMeter
+                token={proof.symbol}
+                marginDec={proof.margin}
+                deviationDec={proof.deviation}
+                liquidityUsd={proof.liquidityUsd}
+                light={proof.light}
+                asOf={proof.sourceAt}
+                comparedWith={proof.comparedWith}
+                sample={quote.sample}
+              />
+            )}
           </div>
           <div>
             <Timeline s={s} />
@@ -334,7 +345,7 @@ function Room({ job, client, init }: { job: HomeJob; client: HomeClient; init: J
               <Mascot state={mood} className="-mt-2 h-20 w-auto shrink-0" />
             </div>
             <div className="mt-3">
-              <Actions s={s} role={role} send={send} />
+              <Actions s={s} role={role} send={send} quote={quote} />
               <Review s={s} role={role} send={send} />
               <Share s={s} role={role} send={send} />
             </div>

@@ -105,7 +105,7 @@ export function checkDeltas(deltas: Map<string, bigint>, expected: Expected[]): 
 
 function env(name: string): string {
   const v = process.env[name];
-  if (!v) throw new DevnetError(503, "not_configured", `${name} is not set. Run pnpm devnet:setup`);
+  if (!v) throw new DevnetError(503, "devnet_not_configured", `${name} is not set. Run pnpm devnet:setup`);
   return v;
 }
 
@@ -116,7 +116,7 @@ function loadKey(envName: string, pathEnv: string | null, fallbackFile: string):
     const json = raw ?? readFileSync(path.resolve(process.cwd(), (pathEnv && process.env[pathEnv]) || fallbackFile), "utf8");
     return Keypair.fromSecretKey(Uint8Array.from(JSON.parse(json)));
   } catch {
-    throw new DevnetError(503, "not_configured", `${envName} (or its wallet file) is missing or invalid`);
+    throw new DevnetError(503, "devnet_not_configured", `${envName} (or its wallet file) is missing or invalid`);
   }
 }
 

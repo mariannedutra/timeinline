@@ -27,6 +27,8 @@ export function RiskMeter({
   liquidityUsd,
   light,
   asOf,
+  comparedWith = "jupiter",
+  sample = false,
 }: {
   token: string;
   marginDec: string;
@@ -34,6 +36,9 @@ export function RiskMeter({
   liquidityUsd: number;
   light: Light;
   asOf: string;
+  comparedWith?: "jupiter" | "pool";
+  /** true = números de exemplo, não uma cotação real. */
+  sample?: boolean;
 }) {
   const root = useRef<HTMLDivElement>(null);
   const frac = Math.min(Math.max(Number(marginDec) / SCALE, 0), 1);
@@ -68,7 +73,7 @@ export function RiskMeter({
   const when = asOf.slice(0, 16).replace("T", " ") + " UTC";
   const facts: [string, string, boolean][] = [
     ["Margin", pct(marginDec), Number(marginDec) > Number(RULES.marginMax)],
-    ["Price vs Jupiter", pct(deviationDec), Number(deviationDec) > Number(RULES.deviationMax)],
+    [`Price vs ${comparedWith === "pool" ? "pool" : "Jupiter"}`, pct(deviationDec), Number(deviationDec) > Number(RULES.deviationMax)],
     ["Pool liquidity", usd.format(liquidityUsd), liquidityUsd < RULES.liquidityMinUsd],
   ];
 
@@ -99,6 +104,7 @@ export function RiskMeter({
         <div className="flex flex-wrap items-center gap-3">
           <span className="font-mono text-title uppercase">{token}</span>
           <Signal level={level[light]} />
+          {sample && <span className="rounded-full border border-line px-2 py-0.5 font-mono text-label uppercase text-muted">Sample</span>}
         </div>
         <div>
           <p className="text-title font-medium">{title}</p>
