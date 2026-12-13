@@ -9,8 +9,11 @@ import { Button } from "@/components/ui/Button";
 import { ClientCard } from "@/components/ui/ClientCard";
 import { Mascot, type MascotState } from "@/components/ui/Mascot";
 import { NetworkTag } from "@/components/ui/NetworkTag";
-import type { Role, StageStatus } from "@/lib/contract";
-import type { HomeClient, HomeJob } from "@/lib/home.example";
+import { RiskMeter } from "@/components/ui/RiskMeter";
+import { Vault } from "@/components/ui/Vault";
+import { feeCents, type Role, type StageStatus } from "@/lib/contract";
+import { exampleJobView } from "@/lib/contract.example";
+import { homeEditor, type HomeClient, type HomeJob } from "@/lib/home.example";
 import { contractedCents, initialJob, itemsTotal, jobReducer, type JobAction, type JobState } from "@/lib/job.example";
 import { dur, ease, FULL } from "@/lib/motion";
 import { AddOnCard, AddOnClip } from "./AddOn";
@@ -212,6 +215,8 @@ function Log({ s }: { s: JobState }) {
   );
 }
 
+const proof = exampleJobView.stages[0].priceProof!;
+
 export function JobRoom({ job, client }: { job: HomeJob; client: HomeClient }) {
   const role: Role = useSearchParams().get("as") === "client" ? "client" : "editor";
   const [s, dispatch] = useReducer(jobReducer, job, initialJob);
@@ -266,10 +271,27 @@ export function JobRoom({ job, client }: { job: HomeJob; client: HomeClient }) {
 
       <div className="mt-8 grid gap-8 lg:grid-cols-[1fr_320px]">
         <div className="flex min-w-0 flex-col gap-6">
-          {/* LT-18: <Vault/> entra aqui */}
-          <div data-enter data-slot="vault" className="min-h-40 rounded-lg border border-dashed border-line" />
-          {/* LT-18: <RiskMeter/> entra aqui */}
-          <div data-enter data-slot="risk-meter" className="min-h-40 rounded-lg border border-dashed border-line" />
+          <div data-enter>
+            <Vault
+              status={s.status}
+              amountCents={contractedCents(s)}
+              feeCents={feeCents(contractedCents(s))}
+              client={client.name}
+              editor={homeEditor.name}
+              addOn={s.addOn ? { label: s.addOn.title, amountCents: s.addOn.cents, declined: s.addOn.status === "declined" } : undefined}
+            />
+          </div>
+          {/* shortcut: prova de preço do exemplo (LT-03); a real vem do servidor com LT-04/LT-05 */}
+          <div data-enter>
+            <RiskMeter
+              token={proof.symbol}
+              marginDec={proof.margin}
+              deviationDec={proof.deviation}
+              liquidityUsd={proof.liquidityUsd}
+              light={proof.light}
+              asOf={proof.sourceAt}
+            />
+          </div>
           <div>
             <Timeline s={s} />
             <AddOnClip s={s} />
