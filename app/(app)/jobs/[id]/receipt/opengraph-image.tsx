@@ -45,7 +45,7 @@ export default async function Image({ params }: { params: Promise<{ id: string }
         {/* Timeline bar echoes the hero: client, vault, editor */}
         <div style={row}>
           {stops.map((t, i) => (
-            <div key={t} style={{ ...row, flex: i < 2 ? 1 : undefined }}>
+            <div key={t} style={i < 2 ? { ...row, flex: 1 } : row}>
               <div style={{ ...row, background: i === 1 ? c.gold : c.surface, color: i === 1 ? c.onGold : c.ink, border: `2px solid ${i === 1 ? c.gold : c.line}`, borderRadius: 12, padding: "10px 24px", fontSize: 26, fontWeight: 600 }}>{t}</div>
               {i < 2 && <div style={{ flex: 1, height: 4, background: c.line, margin: "0 8px" }} />}
             </div>
