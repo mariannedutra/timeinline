@@ -13,17 +13,18 @@ import { RiskMeter } from "@/components/ui/RiskMeter";
 import { Vault } from "@/components/ui/Vault";
 import { feeCents, type Role, type StageStatus } from "@/lib/contract";
 import { exampleJobView } from "@/lib/contract.example";
+import { Receipt } from "@/components/ui/Receipt";
+import { buildReceipt } from "@/lib/receipt.example";
 import { homeEditor, type HomeClient, type HomeJob } from "@/lib/home.example";
 import { contractedCents, initialJob, itemsTotal, jobReducer, type JobAction, type JobState } from "@/lib/job.example";
 import { dur, ease, FULL } from "@/lib/motion";
 import { AddOnCard, AddOnClip } from "./AddOn";
+import { Payment } from "./Payment";
 import { Review } from "./Review";
+import { saveJob, useStoredJob } from "./store";
 import { card, chip, day, h2, usd } from "./shared";
 
-// shortcut: estados de dinheiro virão do servidor (LT-13/LT-16)
-const WAITING = "Waiting for devnet confirmation";
-
-/** Passo da linha do tempo; `money` = só o servidor move (nunca um botão desta tela). */
+/** Passo da linha do tempo; `money` = só o servidor confirma (a tela só assina e espera). */
 const STEPS = [
   { label: "Draft" },
   { label: "Sent" },
@@ -39,10 +40,16 @@ const NOW: Partial<Record<StageStatus, number>> = {
   draft: 0,
   sent: 1,
   accepted: 3,
+  awaiting_deposit: 3,
+  confirming_deposit: 3,
+  reserved: 4,
   in_production: 4,
   revision_requested: 4,
   preview_sent: 5,
   approved: 7,
+  releasing: 7,
+  confirming_release: 7,
+  paid: 8,
 };
 
 function Timeline({ s }: { s: JobState }) {
@@ -53,7 +60,8 @@ function Timeline({ s }: { s: JobState }) {
         const done = i < now;
         const cur = i === now;
         const money = "money" in st;
-        const text = cur ? (money ? "Waiting for devnet" : s.status === "revision_requested" ? "Revision requested" : "Now") : done ? (money ? "Assumed (sample)" : "Done") : "";
+        const checking = s.status === "confirming_deposit" || s.status === "confirming_release";
+        const text = cur ? (money ? (checking ? "Checking on devnet" : "Awaiting signature") : s.status === "revision_requested" ? "Revision requested" : "Now") : done ? (money ? "Confirmed (sample)" : "Done") : "";
         return (
           <li
             key={st.label}
@@ -96,15 +104,6 @@ function Scope({ s }: { s: JobState }) {
 
 function Waiting({ children }: { children: ReactNode }) {
   return <p className="text-muted">{children}</p>;
-}
-
-function MoneyWait({ label }: { label: string }) {
-  return (
-    <div className="mt-4">
-      <Button disabled aria-describedby="money-wait">{label}</Button>
-      <p id="money-wait" className="mt-2 text-small text-muted">{WAITING}. Only the server confirms money.</p>
-    </div>
-  );
 }
 
 function Share({ s, role, send }: { s: JobState; role: Role; send: (a: JobAction) => void }) {
@@ -161,25 +160,34 @@ function Actions({ s, role, send }: { s: JobState; role: Role; send: (a: JobActi
         </div>
       );
     case "accepted":
+    case "awaiting_deposit":
+    case "confirming_deposit":
       return (
         <div>
           <Waiting>{editor ? "Scope accepted. Editing starts once the client's deposit is confirmed." : "Scope accepted. Next you reserve the payment in the vault."}</Waiting>
-          <MoneyWait label={editor ? "Deposit pending" : "Reserve payment"} />
-          {/* shortcut: simula o depósito confirmado para a demo seguir; sai quando a LT-13 chegar */}
-          {editor && (
-            <Button variant="ghost" className="mt-4" onClick={() => send({ type: "startProduction" })}>
-              Sample: skip to editing
-            </Button>
-          )}
+          <Payment s={s} role={role} send={send} />
         </div>
+      );
+    case "reserved":
+      return editor ? (
+        <div>
+          <Waiting>The deposit is confirmed on devnet and locked in the vault. Time to edit.</Waiting>
+          <Button className="mt-4" onClick={() => send({ type: "startProduction" })}>Start editing</Button>
+        </div>
+      ) : (
+        <Waiting>Deposit confirmed. Your money is locked in the vault until you approve.</Waiting>
       );
     case "approved":
+    case "releasing":
+    case "confirming_release":
       return (
         <div>
-          <Waiting>Approved. The release comes next.</Waiting>
-          <MoneyWait label={editor ? "Release pending" : "Release in progress"} />
+          <Waiting>{editor ? "Approved. The client releases the payment next." : "Approved. Release the payment to the editor."}</Waiting>
+          <Payment s={s} role={role} send={send} />
         </div>
       );
+    case "paid":
+      return <Waiting>Paid. The receipt is above.</Waiting>;
     default:
       return null;
   }
@@ -218,14 +226,24 @@ function Log({ s }: { s: JobState }) {
 const proof = exampleJobView.stages[0].priceProof!;
 
 export function JobRoom({ job, client }: { job: HomeJob; client: HomeClient }) {
+  // Wait for the stored state before mounting, so a reload never replays the paid celebration.
+  const stored = useStoredJob(job.id);
+  if (stored === undefined) return <div aria-busy className="min-h-96" />;
+  return <Room job={job} client={client} init={stored ?? initialJob(job)} />;
+}
+
+function Room({ job, client, init }: { job: HomeJob; client: HomeClient; init: JobState }) {
   const role: Role = useSearchParams().get("as") === "client" ? "client" : "editor";
-  const [s, dispatch] = useReducer(jobReducer, job, initialJob);
+  const [s, dispatch] = useReducer(jobReducer, init);
   const [mood, setMood] = useState<MascotState>("idle");
   const root = useRef<HTMLDivElement>(null);
+  useEffect(() => saveJob(s), [s]);
   const send = (a: JobAction) => {
     dispatch(a);
     if (a.type === "approve") setMood("guarding");
     if (a.type === "declineAddOn") setMood("refusing");
+    // the one gold celebration: only on the confirmed transition into paid, never on reload
+    if (a.type === "confirmRelease" && s.status === "confirming_release") setMood("cheering");
   };
 
   useGSAP(
@@ -281,6 +299,16 @@ export function JobRoom({ job, client }: { job: HomeJob; client: HomeClient }) {
               addOn={s.addOn ? { label: s.addOn.title, amountCents: s.addOn.cents, declined: s.addOn.status === "declined" } : undefined}
             />
           </div>
+          {s.status === "paid" && (
+            <section data-enter aria-labelledby="receipt-h" className={card}>
+              <Receipt r={buildReceipt(s, job.title, client.name, homeEditor.name)} />
+              <p className="mt-4 text-center">
+                <Link href={`/jobs/${s.jobId}/receipt`} className="inline-flex min-h-11 items-center underline underline-offset-4">
+                  Open the shareable receipt
+                </Link>
+              </p>
+            </section>
+          )}
           {/* shortcut: prova de preço do exemplo (LT-03); a real vem do servidor com LT-04/LT-05 */}
           <div data-enter>
             <RiskMeter

@@ -11,6 +11,7 @@ const states = {
   guarding: "guarding the money in the vault",
   releasing: "releasing the payment",
   refusing: "refusing the add-on",
+  cheering: "cheering the payment",
 } as const;
 export type MascotState = keyof typeof states;
 
@@ -68,6 +69,7 @@ export function Mascot({ state = "idle", className = "" }: { state?: MascotState
         if (!first.current) {
           if (state === "guarding") hop(1.03).add(blink(), "<");
           if (state === "releasing") hop(1.07).add(blink(2), "<");
+          if (state === "cheering") hop(1.12).add(blink(2), "<").add(hop(1.08), ">-0.1");
           if (state === "refusing") {
             // Lean side to side from the paws: a skew keeps the paw line still.
             const k = [-4, 3.5, -2, 1, 0].map((skewX) => ({ skewX, duration: dur.fast / 2, ease: ease.out }));
