@@ -7,6 +7,7 @@
     "build": "next build",
     "start": "next start",
     "lint": "eslint",
+    "test": "tsx lib/proposal.test.ts",
     "devnet:setup": "tsx --env-file=.env.local scripts/devnet-setup.mts"
   },
   "dependencies": {
