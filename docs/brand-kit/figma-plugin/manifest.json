@@ -1,0 +1,10 @@
+{
+  "name": "Timeinline Kit · Importar",
+  "id": "timeinline-kit-importar-local",
+  "api": "1.0.0",
+  "main": "code.js",
+  "ui": "ui.html",
+  "editorType": ["figma"],
+  "documentAccess": "dynamic-page",
+  "networkAccess": { "allowedDomains": ["none"] }
+}
