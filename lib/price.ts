@@ -158,6 +158,7 @@ async function getJson(url: string, headers: Record<string, string> = {}, retry 
       await new Promise((r) => setTimeout(r, wait));
       return getJson(url, headers, false);
     }
+    if (res.status === 404) throw new PriceError("no_data", "CoinGecko has no pool for this token");
     if (!res.ok) throw new PriceError("upstream_http", `upstream returned ${res.status}`);
     return await res.json();
   } catch (e) {
@@ -178,6 +179,7 @@ function cgConfig(): { base: string; headers: Record<string, string> } {
 
 /* eslint-disable @typescript-eslint/no-explicit-any */
 async function jupiterImplied(mint: string, decimals: number): Promise<string | null> {
+  if (mint === RULES.mainnetUsdcMint) return null; // o Jupiter não cota USDC→USDC
   try {
     const inAmt = 100_000_000; // 100 USDC (6 decimais)
     const q: any = await getJson(
@@ -194,9 +196,13 @@ async function jupiterImplied(mint: string, decimals: number): Promise<string | 
   }
 }
 
-export async function fetchProof(args: { stageId: string; totalCents: number; days: number }): Promise<PriceProof> {
-  // Kamino (KMNO) na mainnet: endereço público, só leitura de preço (LT-01). O env só troca o token.
-  const mint = process.env.REAL_TOKEN_MINT || "KMNo3nJsBXfcpJTVhZcXLW7RmTwTt4GVFE7suUBo9sS";
+/** Endereço base58 de 32 a 44 caracteres. Nada fora disso entra em URL. */
+export const MINT_RE = /^[1-9A-HJ-NP-Za-km-z]{32,44}$/;
+
+export async function fetchProof(args: { stageId: string; totalCents: number; days: number; mint?: string }): Promise<PriceProof> {
+  // Sem mint: Kamino (KMNO) na mainnet, endereço público, só leitura de preço (LT-01). O env só troca o padrão.
+  const mint = args.mint ?? (process.env.REAL_TOKEN_MINT || "KMNo3nJsBXfcpJTVhZcXLW7RmTwTt4GVFE7suUBo9sS");
+  if (!MINT_RE.test(mint)) throw new PriceError("bad_mint", "invalid token address");
   const { base, headers } = cgConfig();
   const net = `${base}/networks/solana`;
 
@@ -207,7 +213,11 @@ export async function fetchProof(args: { stageId: string; totalCents: number; da
   const ta = tok?.data?.attributes;
   const list: any[] = pools?.data ?? [];
   if (!ta || list.length === 0) throw new PriceError("no_data", "token or pools not found");
-  const top = list.reduce((a, b) => (Number(b.attributes.reserve_in_usd) > Number(a.attributes.reserve_in_usd) ? b : a));
+  // Pool de referência = maior reserva entre os pools DO token (ele é a base). Sem isso, SOL e USDC caíam em pools de outros
+  // tokens com reserva inflada e poucos dias de vida. Moeda que só aparece como cotação (USDC): vale o maior volume em 24 h.
+  const own = list.filter((p) => p.relationships?.base_token?.data?.id?.endsWith(mint) ?? true);
+  const by = (p: any) => Number(own.length ? p.attributes.reserve_in_usd : p.attributes.volume_usd?.h24) || 0;
+  const top = (own.length ? own : list).reduce((a, b) => (by(b) > by(a) ? b : a));
   const isBase = top.relationships?.base_token?.data?.id?.endsWith(mint) ?? true;
   const poolPrice: string = isBase ? top.attributes.base_token_price_usd : top.attributes.quote_token_price_usd;
   const decimals = Number(ta.decimals);

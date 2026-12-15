@@ -7,7 +7,7 @@ import {
   getAssociatedTokenAddressSync,
 } from "@solana/spl-token";
 import { feeCents } from "./contract";
-import { depositUnits as unitsFor, fetchProof } from "./price";
+import { depositUnits as unitsFor, fetchProof, MINT_RE } from "./price";
 import { approvalHash, approvalMemo, type ApprovalFields } from "./approval";
 
 /**
@@ -40,6 +40,16 @@ export const memoRef = (kind: "deposit" | "release", jobId: string, stageId: str
 /** O campo `memo` do RPC vem como "[34] texto" e junta vários memos com "; ". Igualdade exata, nunca prefixo. */
 export function memoMatches(memoField: string | null | undefined, ref: string): boolean {
   return !!memoField && memoField.split("; ").some((m) => m.replace(/^\[\d+\] /, "") === ref);
+}
+
+/** Segundo Memo do depósito: token e preço usados, gravados na cadeia (a liberação lê daqui, não do navegador). */
+export const quoteMemo = (mint: string, priceUsd: string, margin: string, sourceAt: string) =>
+  `timeinline:quote:v1:${mint}:${priceUsd}:${margin}:${Math.floor(Date.parse(sourceAt) / 1000)}`;
+
+export function parseQuoteMemo(text: string): { mint: string; priceUsd: string; margin: string; at: string } | null {
+  const m = /^timeinline:quote:v1:([^:]+):(\d+(?:\.\d+)?):(\d+(?:\.\d+)?):(\d{1,12})$/.exec(text);
+  if (!m || !MINT_RE.test(m[1])) return null;
+  return { mint: m[1], priceUsd: m[2], margin: m[3], at: new Date(Number(m[4]) * 1000).toISOString() };
 }
 
 export interface ReleaseAmounts {
@@ -113,7 +123,7 @@ function env(name: string): string {
 function loadKey(envName: string, pathEnv: string | null, fallbackFile: string): Keypair {
   const raw = process.env[envName]?.trim();
   try {
-    const json = raw ?? readFileSync(path.resolve(process.cwd(), (pathEnv && process.env[pathEnv]) || fallbackFile), "utf8");
+    const json = raw ?? readFileSync(path.resolve(/*turbopackIgnore: true*/ process.cwd(), (pathEnv && process.env[pathEnv]) || fallbackFile), "utf8");
     return Keypair.fromSecretKey(Uint8Array.from(JSON.parse(json)));
   } catch {
     throw new DevnetError(503, "devnet_not_configured", `${envName} (or its wallet file) is missing or invalid`);
@@ -191,35 +201,40 @@ export function checkTx(tx: ParsedTransactionWithMeta | null, expected: { memo: 
   return { ok: reasons.length === 0, reasons };
 }
 
-/** Lê quanto o cofre recebeu nesta transação de depósito (a prova é a própria cadeia). */
-async function depositedUnits(c: Ctx, sig: string): Promise<bigint> {
+/** Lê quanto o cofre recebeu e qual cotação foi gravada nesta transação de depósito (a prova é a própria cadeia). */
+async function depositOnChain(c: Ctx, sig: string): Promise<{ units: bigint; quote: ReturnType<typeof parseQuoteMemo> }> {
   const tx = await fetchTx(c.conn, sig);
   if (!tx?.meta) throw new DevnetError(502, "tx_unreadable", "could not read the deposit transaction");
   const d = tokenDeltas((tx.meta.preTokenBalances ?? []) as TokenBal[], (tx.meta.postTokenBalances ?? []) as TokenBal[]);
-  return d.get(`${c.cofre.publicKey.toBase58()}|${c.espelho.toBase58()}`) ?? 0n;
+  const memos = tx.transaction.message.instructions.filter((i) => i.programId.equals(MEMO_PROGRAM)).map((i) => ("parsed" in i ? String(i.parsed) : ""));
+  const quote = memos.map(parseQuoteMemo).find((q) => q) ?? null;
+  return { units: d.get(`${c.cofre.publicKey.toBase58()}|${c.espelho.toBase58()}`) ?? 0n, quote };
 }
 
 /** Transação de depósito (app e Blink usam esta). Quem paga a taxa pode ser outro que o dono dos tokens. */
-export function depositTx(a: { feePayer: PublicKey; owner: PublicKey; vault: PublicKey; mint: PublicKey; decimals: number; units: bigint; ref: string }): Transaction {
+export function depositTx(a: { feePayer: PublicKey; owner: PublicKey; vault: PublicKey; mint: PublicKey; decimals: number; units: bigint; ref: string; quote?: string }): Transaction {
   const from = getAssociatedTokenAddressSync(a.mint, a.owner);
   const to = getAssociatedTokenAddressSync(a.mint, a.vault);
-  return new Transaction().add(
+  const tx = new Transaction().add(
     createAssociatedTokenAccountIdempotentInstruction(a.feePayer, to, a.vault, a.mint),
     createTransferCheckedInstruction(from, a.mint, to, a.owner, a.units, a.decimals),
     memoIx(a.ref),
   );
+  return a.quote ? tx.add(memoIx(a.quote)) : tx;
 }
 
 /** LT-17 · Blink: transação NÃO assinada, com a carteira do visitante como pagadora e dona dos tokens. Nada é enviado. */
-export async function blinkDeposit(account: PublicKey, a: { jobId: string; stageId: string; totalCents: number; days: number }): Promise<{ transaction: string; units: string }> {
+export async function blinkDeposit(account: PublicKey, a: { jobId: string; stageId: string; totalCents: number; days: number; mint?: string }): Promise<{ transaction: string; units: string }> {
   const ref = memoRef("deposit", a.jobId, a.stageId);
   const c = await ctx();
   if (await findByRef(c, ref)) throw new DevnetError(409, "already_deposited", "Already deposited");
-  const proof = await fetchProof({ stageId: a.stageId, totalCents: a.totalCents, days: a.days });
+  const proof = await fetchProof({ stageId: a.stageId, totalCents: a.totalCents, days: a.days, mint: a.mint });
   if (proof.light === "red") throw new DevnetError(422, "price_red", "Deposit refused: the price check is red", proof.reasons);
-  const units = BigInt(proof.depositUnits);
+  // mesma quantidade humana do token real, com as casas do espelho
+  const units = BigInt(unitsFor(a.totalCents, proof.margin, proof.priceUsd, c.decimals));
   if (units <= 0n) throw new DevnetError(422, "bad_amount", "Deposit refused: zero tokens to deposit");
-  const tx = depositTx({ feePayer: account, owner: account, vault: c.cofre.publicKey, mint: c.espelho, decimals: c.decimals, units, ref });
+  const quote = quoteMemo(proof.mint, proof.priceUsd, proof.margin, proof.sourceAt);
+  const tx = depositTx({ feePayer: account, owner: account, vault: c.cofre.publicKey, mint: c.espelho, decimals: c.decimals, units, ref, quote });
   tx.feePayer = account;
   tx.recentBlockhash = (await c.conn.getLatestBlockhash("confirmed")).blockhash;
   return { transaction: tx.serialize({ requireAllSignatures: false, verifySignatures: false }).toString("base64"), units: units.toString() };
@@ -243,7 +258,7 @@ export interface Result {
   amounts: Record<string, string | number>;
 }
 
-export function deposit(a: { jobId: string; stageId: string; totalCents: number; days: number }): Promise<Result> {
+export function deposit(a: { jobId: string; stageId: string; totalCents: number; days: number; mint?: string }): Promise<Result> {
   const ref = memoRef("deposit", a.jobId, a.stageId);
   return once(ref, async () => {
     const c = await ctx();
@@ -253,14 +268,17 @@ export function deposit(a: { jobId: string; stageId: string; totalCents: number;
     let sig = await findByRef(c, ref);
     const existing = !!sig;
     let units: bigint;
-    if (sig) units = await depositedUnits(c, sig);
+    let quote: ReturnType<typeof parseQuoteMemo> = null;
+    if (sig) ({ units, quote } = await depositOnChain(c, sig));
     else {
-      const proof = await fetchProof({ stageId: a.stageId, totalCents: a.totalCents, days: a.days });
+      const proof = await fetchProof({ stageId: a.stageId, totalCents: a.totalCents, days: a.days, mint: a.mint });
       if (proof.light === "red") throw new DevnetError(422, "price_red", "deposit refused: the price check is red", proof.reasons);
-      units = BigInt(proof.depositUnits);
+      units = BigInt(unitsFor(a.totalCents, proof.margin, proof.priceUsd, c.decimals));
       if (units <= 0n) throw new DevnetError(422, "bad_amount", "deposit refused: zero tokens to deposit");
       const cliente = c.cliente;
-      const tx = depositTx({ feePayer: c.cofre.publicKey, owner: cliente.publicKey, vault: c.cofre.publicKey, mint: c.espelho, decimals: c.decimals, units, ref });
+      const q = quoteMemo(proof.mint, proof.priceUsd, proof.margin, proof.sourceAt);
+      quote = parseQuoteMemo(q);
+      const tx = depositTx({ feePayer: c.cofre.publicKey, owner: cliente.publicKey, vault: c.cofre.publicKey, mint: c.espelho, decimals: c.decimals, units, ref, quote: q });
       sig = await sendAndConfirmTransaction(c.conn, tx, [c.cofre, cliente], { commitment: "confirmed" });
     }
     const v = await verify(sig, {
@@ -268,7 +286,11 @@ export function deposit(a: { jobId: string; stageId: string; totalCents: number;
       signers: [me, client],
       moves: [{ owner: client, mint, delta: -units }, { owner: me, mint, delta: units }],
     });
-    return { signature: sig, explorerUrl: explorerUrl(sig), verified: v.ok, reasons: v.reasons, existing, amounts: { depositUnits: units.toString(), decimals: c.decimals } };
+    return { signature: sig, explorerUrl: explorerUrl(sig), verified: v.ok, reasons: v.reasons, existing, amounts: {
+        depositUnits: units.toString(), decimals: c.decimals,
+        ...(quote && { mint: quote.mint, priceUsd: quote.priceUsd, margin: quote.margin, priceAt: quote.at }),
+      },
+    };
   });
 }
 
@@ -282,16 +304,17 @@ export function release(a: { jobId: string; stageId: string; amountCents: number
     const fee = c.taxa.toBase58();
     const depSig = await findByRef(c, memoRef("deposit", a.jobId, a.stageId));
     if (!depSig) throw new DevnetError(409, "no_deposit", "no confirmed deposit found for this stage");
-    const dep = await depositedUnits(c, depSig);
+    const { units: dep, quote } = await depositOnChain(c, depSig);
     let sig = await findByRef(c, ref);
     const existing = !!sig;
     // Preço novo: só leitura da mainnet. Vermelho não bloqueia a liberação (o editor já entregou), mas preço zero sim.
     // Chamada repetida não consulta preço: o reembolso conferido vem da própria transação (abaixo).
     let price = "1";
+    let newPrice: string | undefined;
     if (!sig) {
-      const proof = await fetchProof({ stageId: a.stageId, totalCents: a.amountCents, days: a.days });
+      const proof = await fetchProof({ stageId: a.stageId, totalCents: a.amountCents, days: a.days, mint: quote?.mint });
       if (!(Number(proof.priceUsd) > 0)) throw new DevnetError(503, "no_price", "release paused: no valid price for the refund", proof.reasons);
-      price = proof.priceUsd;
+      price = newPrice = proof.priceUsd;
     }
     const amt = releaseAmounts(a.amountCents, dep, price, c.decimals);
     if (!sig) {
@@ -325,7 +348,7 @@ export function release(a: { jobId: string; stageId: string; amountCents: number
     const v = await verify(sig, { memo: ref, signers: [me], moves });
     return {
       signature: sig, explorerUrl: explorerUrl(sig), verified: v.ok, reasons: v.reasons, existing,
-      amounts: { editorCents: amt.editorCents, feeCents: amt.feeCents, refundUnits: refund.toString(), decimals: c.decimals },
+      amounts: { editorCents: amt.editorCents, feeCents: amt.feeCents, refundUnits: refund.toString(), decimals: c.decimals, ...(newPrice && { priceUsd: newPrice }) },
     };
   });
 }

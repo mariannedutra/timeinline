@@ -41,7 +41,7 @@ export function marginFromCloses(
       sigma: "0.0000",
       margin: "0.0000",
       ok: false,
-      reason: `only ${closes.length} daily candles, need ${RULES.ohlcvCandles}`,
+      reason: `only ${closes.length} day${closes.length === 1 ? "" : "s"} of price history, need ${RULES.ohlcvCandles}`,
     };
   }
   const sigma = sigmaDaily(closes);

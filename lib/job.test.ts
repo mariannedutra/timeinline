@@ -1,6 +1,6 @@
 // Rodar: pnpm test
 import assert from "node:assert/strict";
-import { contractedCents, initialJob, jobReducer, sampleJob, type JobAction, type JobState } from "./job.example";
+import { chainJobId, contractedCents, initialJob, jobReducer, sampleJob, type JobAction, type JobState } from "./job.example";
 
 const run = (s: JobState, ...as: JobAction[]) => as.reduce(jobReducer, s);
 const plan = initialJob(sampleJob("job_plan")!);
@@ -59,4 +59,20 @@ const paid = run(rel, { type: "confirmRelease" });
 assert.equal(paid.status, "paid");
 assert.equal(jobReducer(paid, { type: "submitRelease" }), paid, "pago não repete");
 assert.equal(run(rel, { type: "failAttempt" }).status, "releasing");
+
+// rodada própria na cadeia: a 1ª tentativa grava `run`, as seguintes o reusam; reset limpa
+assert.equal(chainJobId(accepted), "job_plan");
+const r1 = run(accepted, { type: "submitDeposit", run: "a1b2c3d4" });
+assert.equal(chainJobId(r1), "job_plan-a1b2c3d4");
+const r2 = run(r1, { type: "failAttempt" }, { type: "submitDeposit", run: "ffffffff" });
+assert.equal(r2.run, "a1b2c3d4", "retry reusa a rodada");
+assert.equal(jobReducer(r2, { type: "reset", to: plan }).run, undefined);
+// números da cadeia: depósito grava, liberação completa
+const chain = { symbol: "KMNO", depositUnits: "1000000", decimals: 6, priceUsd: "0.05", priceAt: "2026-12-14T12:00:00Z" };
+const dep = run(r1, { type: "confirmDeposit", signature: "sig", chain });
+assert.deepEqual(dep.chain, chain);
+const done = run(dep, { type: "startProduction" }, { type: "sendPreview", note: "" }, { type: "approve" }, { type: "submitRelease" }, { type: "confirmRelease", refundUnits: "500", releasePriceUsd: "0.04" });
+assert.equal(done.chain?.refundUnits, "500");
+assert.equal(done.chain?.releasePriceUsd, "0.04");
+assert.equal(run(sent, { type: "confirmDeposit" }).chain, undefined, "sem dados da cadeia segue como exemplo");
 console.log("job.test ok");

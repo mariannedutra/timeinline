@@ -1,5 +1,6 @@
 import assert from "node:assert/strict";
-import { checkDeltas, memoMatches, memoRef, releaseAmounts, tokenDeltas, type TokenBal } from "./devnet";
+import { Keypair, PublicKey } from "@solana/web3.js";
+import { checkDeltas, depositTx, memoMatches, memoRef, parseQuoteMemo, quoteMemo, releaseAmounts, tokenDeltas, type TokenBal } from "./devnet";
 
 // taxa: US$ 90 → 2% = 180c (acima do mínimo de 100c); US$ 30 → 60c sobe para 100c
 const a90 = releaseAmounts(9000, 100_000_000n, "0.002", 6);
@@ -35,4 +36,20 @@ assert.ok(checkDeltas(d, [{ owner: "cliente", mint: "E", delta: -600n }, { owner
 assert.ok(checkDeltas(d, [{ owner: "cliente", mint: "E", delta: -600n }, { owner: "outro", mint: "E", delta: 600n }]).length > 0); // destino errado
 assert.ok(checkDeltas(d, [{ owner: "cliente", mint: "E", delta: -600n }]).length > 0); // movimento inesperado
 assert.deepEqual(checkDeltas(tokenDeltas([], [bal("x", "E", "5")]), [{ owner: "x", mint: "E", delta: 5n }]), []); // conta nova
+// Memo de cotação: ida e volta, e lixo vira null
+const KM = "KMNo3nJsBXfcpJTVhZcXLW7RmTwTt4GVFE7suUBo9sS";
+const qm = quoteMemo(KM, "0.0123", "0.2771", "2026-12-14T15:00:00.000Z");
+assert.equal(qm, `timeinline:quote:v1:${KM}:0.0123:0.2771:1797260400`);
+assert.deepEqual(parseQuoteMemo(qm), { mint: KM, priceUsd: "0.0123", margin: "0.2771", at: "2026-12-14T15:00:00.000Z" });
+assert.equal(parseQuoteMemo("timeinline:deposit:j:s1"), null);
+assert.equal(parseQuoteMemo(`timeinline:quote:v1:../x:0.1:0.1:1`), null); // mint malformado
+assert.equal(parseQuoteMemo(`timeinline:quote:v1:${KM}:1e-5:0.1:1`), null); // preço não decimal puro
+// a busca por ref continua achando o memo certo com dois memos na mesma transação
+assert.ok(memoMatches(`[34] timeinline:deposit:j:s1; [${qm.length}] ${qm}`, "timeinline:deposit:j:s1"));
+// depósito com cotação leva dois Memos; sem cotação, um só
+const k = () => Keypair.generate().publicKey;
+const dep = { feePayer: k(), owner: k(), vault: k(), mint: k(), decimals: 5, units: 10n, ref: "timeinline:deposit:j:s1" };
+const memos = (t: ReturnType<typeof depositTx>) => t.instructions.filter((i) => i.programId.equals(new PublicKey("MemoSq4gqABAXKb96qnH8TysNcWxMyWCqXgDLGmfcHr"))).map((i) => i.data.toString());
+assert.deepEqual(memos(depositTx({ ...dep, quote: qm })), [dep.ref, qm]);
+assert.deepEqual(memos(depositTx(dep)), [dep.ref]);
 console.log("devnet ok");

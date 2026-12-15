@@ -23,6 +23,8 @@ export interface LogEntry {
 
 export interface JobState {
   jobId: string;
+  /** 8 hex da rodada do exemplo: dá um id próprio na cadeia a cada "Restart sample". */
+  run?: string;
   status: StageStatus;
   items: LineItem[];
   /** AAAA-MM-DD */
@@ -38,8 +40,13 @@ export interface JobState {
   sigs?: { deposit?: string; release?: string };
   /** LT-15: prova da versão aprovada (campos canônicos + hash + assinatura do Memo), gravada só depois que o servidor confirmou. */
   approval?: { fields: ApprovalFields; hash: string; signature: string };
+  /** Números reais da cadeia, gravados só depois que o servidor confirmou. */
+  chain?: { symbol: string; depositUnits: string; decimals: number; priceUsd: string; priceAt: string; refundUnits?: string; releasePriceUsd?: string };
   log: LogEntry[];
 }
+
+/** Id do trabalho na devnet; links internos continuam com `jobId`. */
+export const chainJobId = (s: Pick<JobState, "jobId" | "run">) => (s.run ? `${s.jobId}-${s.run}` : s.jobId);
 
 export type JobAction =
   | { type: "share" }
@@ -51,10 +58,10 @@ export type JobAction =
   | { type: "approve" }
   | { type: "recordApproval"; approval: NonNullable<JobState["approval"]> }
   /** Dinheiro (LT-16). shortcut: as transições reais vêm do servidor/RPC (LT-14/LT-15); aqui o reducer só valida a ordem. */
-  | { type: "submitDeposit" }
-  | { type: "confirmDeposit"; signature?: string }
+  | { type: "submitDeposit"; run?: string }
+  | { type: "confirmDeposit"; signature?: string; chain?: NonNullable<JobState["chain"]> }
   | { type: "submitRelease" }
-  | { type: "confirmRelease"; signature?: string }
+  | { type: "confirmRelease"; signature?: string; refundUnits?: string; releasePriceUsd?: string }
   /** Falha recuperável ou cotação vencida na tentativa atual; `renewAttempt` volta a pedir assinatura. */
   | { type: "failAttempt" }
   | { type: "expireAttempt" }
@@ -125,11 +132,11 @@ export function jobReducer(s: JobState, a: JobAction): JobState {
         : s;
     case "submitDeposit":
       return (s.status === "accepted" || s.status === "awaiting_deposit") && s.attempt !== "expired"
-        ? say(s, "client", "Signed the deposit. Waiting for devnet confirmation.", { status: "confirming_deposit", attempt: "submitted" })
+        ? say(s, "client", "Signed the deposit. Waiting for devnet confirmation.", { status: "confirming_deposit", attempt: "submitted", run: s.run ?? a.run })
         : s;
     case "confirmDeposit":
       return s.status === "confirming_deposit"
-        ? say(s, "client", `Deposit confirmed on devnet. ${usd(contractedCents(s))} locked in the vault.`, { status: "reserved", attempt: "confirmed", sigs: { ...s.sigs, deposit: a.signature ?? s.sigs?.deposit } })
+        ? say(s, "client", `Deposit confirmed on devnet. ${usd(contractedCents(s))} locked in the vault.`, { status: "reserved", attempt: "confirmed", sigs: { ...s.sigs, deposit: a.signature ?? s.sigs?.deposit }, chain: a.chain ?? s.chain })
         : s;
     case "submitRelease":
       return (s.status === "approved" || s.status === "releasing") && s.attempt !== "expired"
@@ -137,7 +144,7 @@ export function jobReducer(s: JobState, a: JobAction): JobState {
         : s;
     case "confirmRelease":
       return s.status === "confirming_release"
-        ? say(s, "client", `Release confirmed on devnet. Crown claimed: ${usd(contractedCents(s) - feeCents(contractedCents(s)))} USDC to the editor.`, { status: "paid", attempt: "confirmed", sigs: { ...s.sigs, release: a.signature ?? s.sigs?.release } })
+        ? say(s, "client", `Release confirmed on devnet. Crown claimed: ${usd(contractedCents(s) - feeCents(contractedCents(s)))} USDC to the editor.`, { status: "paid", attempt: "confirmed", sigs: { ...s.sigs, release: a.signature ?? s.sigs?.release }, chain: s.chain && { ...s.chain, refundUnits: a.refundUnits, releasePriceUsd: a.releasePriceUsd } })
         : s;
     case "failAttempt":
       return s.status === "confirming_deposit" || s.status === "confirming_release"

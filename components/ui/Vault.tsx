@@ -105,7 +105,7 @@ export function Vault({
 
   const disc =
     "absolute grid size-16 place-items-center rounded-full border-2 border-ink bg-surface font-mono text-label uppercase md:size-20";
-  const pos = (top: string, left: string) => `left-0 ${top} -translate-y-1/2 md:top-1/2 md:${left} md:-translate-x-1/2`;
+  const pos = "left-0 -translate-y-1/2 md:top-1/2 md:-translate-x-1/2"; // md:left-* vai escrito por extenso: o Tailwind não vê classe montada em runtime
   const tag =
     "absolute left-full top-1/2 ml-4 w-44 -translate-y-1/2 md:left-1/2 md:top-full md:ml-0 md:mt-3 md:w-48 md:-translate-x-1/2 md:translate-y-0 md:text-center";
 
@@ -127,7 +127,7 @@ export function Vault({
         >
           <div className="absolute inset-y-0 left-8 w-1.5 -translate-x-1/2 rounded-full bg-line md:inset-x-0 md:inset-y-auto md:left-0 md:top-1/2 md:h-1.5 md:w-auto md:translate-x-0 md:-translate-y-1/2" />
           {/* client */}
-          <div className={`${disc} ${pos("top-0", "left-0")}`}>
+          <div className={`${disc} ${pos} top-0 md:left-0`}>
             <span aria-hidden>You</span>
             <span className={tag}>
               <span className="block text-body font-medium normal-case text-ink">{client}</span>
@@ -138,7 +138,7 @@ export function Vault({
           <div
             data-door
             style={{ "--closed": w.closed } as React.CSSProperties}
-            className={`${disc} ${pos("top-1/2", "left-1/2")}`}
+            className={`${disc} ${pos} top-1/2 md:left-1/2`}
           >
             <svg viewBox="0 0 40 40" className="size-10 md:size-12" fill="none" stroke="currentColor" strokeWidth="2.5">
               <rect x="5" y="5" width="30" height="30" rx="4" className="stroke-ink" />
@@ -151,7 +151,7 @@ export function Vault({
             </span>
           </div>
           {/* editor */}
-          <div className={`${disc} ${pos("top-full", "left-full")}`}>
+          <div className={`${disc} ${pos} top-full md:left-full`}>
             <span aria-hidden>Edit</span>
             <span className={tag}>
               <span className="block text-body font-medium normal-case text-ink">{editor}</span>

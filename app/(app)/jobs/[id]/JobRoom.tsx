@@ -20,6 +20,7 @@ import { dur, ease, FULL } from "@/lib/motion";
 import { AddOnCard, AddOnClip } from "./AddOn";
 import { Payment } from "./Payment";
 import { Review } from "./Review";
+import { DEFAULT_MINT, TokenPicker } from "./TokenPicker";
 import { saveJob, useStoredJob } from "./store";
 import { useQuote, type Quote } from "./useQuote";
 import { card, chip, day, h2, usd } from "./shared";
@@ -239,7 +240,8 @@ function Room({ job, client, init }: { job: HomeJob; client: HomeClient; init: J
   const [s, dispatch] = useReducer(jobReducer, init);
   const [mood, setMood] = useState<MascotState>("idle");
   const root = useRef<HTMLDivElement>(null);
-  const quote = useQuote(DEPOSIT_STEP.has(s.status), "s1", contractedCents(s), daysTo(job.deadline));
+  const [mint, setMint] = useState<string>(DEFAULT_MINT);
+  const quote = useQuote(DEPOSIT_STEP.has(s.status), "s1", contractedCents(s), daysTo(job.deadline), mint);
   const proof = quote.proof;
   useEffect(() => saveJob(s), [s]);
   // the confirm arrives async from the server, after the click: compare with the latest status, not the one captured at click time
@@ -316,8 +318,16 @@ function Room({ job, client, init }: { job: HomeJob; client: HomeClient; init: J
               </p>
             </section>
           )}
+          {role === "client" && DEPOSIT_STEP.has(s.status) && s.status !== "confirming_deposit" && (
+            <div data-enter><TokenPicker mint={mint} onPick={setMint} /></div>
+          )}
           <div data-enter>
-            {quote.loading && quote.sample ? (
+            {quote.error ? (
+              <div role="alert" className="rounded-lg border border-risk bg-surface p-6 text-risk-ink">
+                <p className="font-medium">No quote for this token.</p>
+                <p className="mt-1">{quote.error}</p>
+              </div>
+            ) : quote.loading && quote.sample ? (
               <div aria-busy role="status" className="grid min-h-64 place-items-center rounded-lg border border-line bg-surface p-6 text-muted motion-safe:animate-pulse">
                 Getting a live quote…
               </div>
@@ -331,6 +341,7 @@ function Room({ job, client, init }: { job: HomeJob; client: HomeClient; init: J
                 asOf={proof.sourceAt}
                 comparedWith={proof.comparedWith}
                 sample={quote.sample}
+                reasons={proof.reasons}
               />
             )}
           </div>
