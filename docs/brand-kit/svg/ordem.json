@@ -1,0 +1,26 @@
+[
+  {
+    "pagina": "Social",
+    "linha": "Avatar",
+    "nome": "Avatar X 400x400",
+    "arquivo": "Social/Avatar/Avatar X 400x400.svg"
+  },
+  {
+    "pagina": "Social",
+    "linha": "Banners",
+    "nome": "Banner X 1500x500",
+    "arquivo": "Social/Banners/Banner X 1500x500.svg"
+  },
+  {
+    "pagina": "Posts",
+    "linha": "Lançamento",
+    "nome": "Post quadrado 1080x1080",
+    "arquivo": "Posts/Lançamento/Post quadrado 1080x1080.svg"
+  },
+  {
+    "pagina": "Posts",
+    "linha": "Discord",
+    "nome": "Card Discord 1200x630",
+    "arquivo": "Posts/Discord/Card Discord 1200x630.svg"
+  }
+]

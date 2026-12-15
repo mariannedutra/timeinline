@@ -46,6 +46,7 @@ Tokens em `app/globals.css`. Use as classes do Tailwind geradas por `@theme` (`b
 | `ink` | `#F5EFE2` | `#0C0A08` | texto principal, botão primário |
 | `muted` | `#A39A88` | `#6B6253` | texto secundário, legenda |
 | `line` | `#2B2620` | `#E2D9C6` | fio, borda, divisor |
+| `focus` | `#8AB4D8` | `#1D4F7A` | anel de foco (`:focus-visible`, 2 px + 2 px de recuo). Azul frio, nunca gold. Contraste 9,0:1 (paper) e 8,3:1 (surface) no escuro; 7,6:1 e 8,4:1 no claro |
 | `gold` | `#C9A45A` | `#C9A45A` | **só dinheiro em movimento ou confirmado**. Fundo ou traço, com `on-gold` em cima |
 | `on-gold` | `#0C0A08` | `#0C0A08` | texto sobre `gold` |
 | `gold-ink` | `#D9B66C` | `#7A5A12` | valor confirmado escrito como texto |
@@ -88,15 +89,32 @@ Tokens em `app/globals.css`. Use as classes do Tailwind geradas por `@theme` (`b
 
 | Token | Tamanho | Uso |
 |---|---|---|
-| `text-money` | `clamp(3.5rem, 14vw, 7.5rem)` | o valor principal da tela |
-| `text-display` | `clamp(2.5rem, 8vw, 5.5rem)` | título de página |
-| `text-title` | `clamp(1.5rem, 4vw, 2rem)` | título de seção e cartão |
+| `text-money` | `clamp(3.815rem, 14vw, 7.451rem)` | o valor principal da tela |
+| `text-display` | `clamp(2.441rem, 8vw, 5.96rem)` | título de página |
+| `text-title` | `clamp(1.563rem, 4vw, 1.953rem)` | título de seção e cartão |
 | `text-body` | `1rem` | texto |
+| `text-small` | `0.8rem` | texto secundário, legenda |
 | `text-label` | `0.75rem`, mono, caixa-alta, `tracking-[0.08em]` | rótulos técnicos |
+
+Escala 1,25 sobre 16 px (12,8 / 16 / 20 / 25 / 31 / 39 / 49 / 61 / 76 / 95 / 119); os tokens fluidos usam os extremos da escala. Fibonacci descartado: passos crescem rápido demais para interface.
 
 ## Espaço, forma e grade
 
-- Base de 4 px. Seção com `py-16` no celular e `py-24` no desktop.
+- Base de 4 px. Passos usados:
+
+| px | Tailwind | Uso típico |
+|---|---|---|
+| 4 | `1` | ícone e texto |
+| 8 | `2` | itens de um grupo |
+| 12 | `3` | padding de chip e botão |
+| 16 | `4` | padding de cartão |
+| 24 | `6` | entre blocos |
+| 32 | `8` | margem lateral desktop |
+| 48 | `12` | entre grupos |
+| 64 | `16` | seção no celular |
+| 96 | `24` | seção no desktop |
+
+- Seção com `py-16` no celular e `py-24` no desktop.
 - Raio preciso, de fintech: `rounded-sm` 4 px (chip, input), `rounded-md` 8 px (botão), `rounded-lg` 12 px (cartão). Pílula só em chip de status.
 - Sem sombra na interface. Profundidade vem de `surface` sobre `paper` e do fio `line`. O mascote tem o próprio contorno grosso, que já separa do fundo.
 - Grade: uma coluna até 768 px, conteúdo com `max-w-[1120px]`, margem lateral `px-5` no celular e `px-8` acima de 768 px. Bordas esquerda e direita iguais.
@@ -124,6 +142,17 @@ Tokens em `lib/motion.ts`. Use sempre esses nomes, nunca número solto.
 5. **Microinterações:** botão sobe 1 px no hover e afunda no clique; cartão com link sobe 2 px; sublinhado se desenha. Nada inclina.
 6. **`prefers-reduced-motion`:** todo GSAP passa por `gsap.matchMedia()`. Com redução ativa, só opacidade em `dur.fast`.
 7. Anime só `transform` e `opacity`. Em React use `useGSAP` de `@gsap/react`.
+
+### Encanto em toda interação (LT-55)
+
+Regra obrigatória, estilo Duolingo: toda interação tem uma resposta pequena, em GSAP ou CSS. Sempre dentro de `FULL` (`lib/motion.ts`) ou `motion-safe:`; com `prefers-reduced-motion` não há movimento nenhum.
+- **Botão primário:** aperto tátil. Sobe a borda de baixo (`border-b-4`) e, no clique, desce 2 px e a borda cai para 2 px. Sombra só assim, com borda; nenhuma outra sombra projetada.
+- **Painel (`Sheet`):** abre com mola curta (`ease.snap`).
+- **Cartões de cliente:** entram em escalonado.
+- **Ícone da aba ativa:** pula ao ativar.
+- **Campo em foco:** sobe 1 px.
+- **Envio com sucesso:** o rei aparece e pula antes de navegar. É "enviado", não "pago": sem ouro, sem celebração de dinheiro.
+- **Limites:** dinheiro e estado nunca animam antes de o servidor confirmar. Um componente por finalidade: todo botão é o `Button`, sem botão avulso.
 
 ## Fala do rei em pichação (LT-47)
 

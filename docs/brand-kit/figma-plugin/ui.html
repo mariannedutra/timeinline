@@ -1,0 +1,42 @@
+<div style="font: 13px/1.4 Inter, system-ui, sans-serif; padding: 16px; color: #0F172A">
+  <b style="font-size: 15px">Timeinline Kit · Importar</b>
+  <p>Escolha a pasta <b>svg</b> do kit. Cada subpasta vira uma página; com ordem.json, as peças seguem a ordem do kit.</p>
+  <input id="pasta" type="file" webkitdirectory multiple>
+  <p id="prog" style="margin: 12px 0 4px; color: #3B4658"></p>
+  <div id="erros" style="color: #C2410C; max-height: 80px; overflow: auto"></div>
+</div>
+<script>
+const prog = document.getElementById('prog'), erros = document.getElementById('erros');
+let espera = null;
+onmessage = (e) => {
+  const m = e.data.pluginMessage;
+  if (m.type === 'erro') erros.insertAdjacentText('beforeend', `erro em ${m.msg}\n`);
+  if (espera) { espera(); espera = null; }
+};
+document.getElementById('pasta').onchange = async (e) => {
+  const files = [...e.target.files];
+  const ordemF = files.find((f) => f.name === 'ordem.json');
+  // sem a pasta escolhida no começo: "<página>/<linha>/<nome>.svg"
+  const rel = (f) => f.webkitRelativePath.split('/').slice(1).join('/');
+  let ordem;
+  if (ordemF) ordem = JSON.parse(await ordemF.text());
+  else {
+    // sem ordem.json: 1ª subpasta = página, subpastas seguintes = linha, ordem alfabética
+    ordem = files.filter((f) => f.name.endsWith('.svg')).map(rel).sort().map((a) => {
+      const p = a.split('/'), nome = p.pop().replace(/\.svg$/, '');
+      return { pagina: p[0] || 'Geral', linha: p.slice(1).join(' · ') || p[0] || 'Geral', nome, arquivo: a };
+    });
+  }
+  const porCaminho = new Map(files.map((f) => [rel(f), f]));
+  let n = 0;
+  for (const p of ordem) {
+    const f = porCaminho.get(p.arquivo);
+    if (!f) { erros.insertAdjacentText('beforeend', `faltou ${p.arquivo}\n`); continue; }
+    const svg = await f.text();
+    await new Promise((ok) => { espera = ok; parent.postMessage({ pluginMessage: { type: 'svg', page: p.pagina, row: p.linha, name: p.nome, svg } }, '*'); });
+    prog.textContent = `Importando ${++n} de ${ordem.length}…`;
+  }
+  parent.postMessage({ pluginMessage: { type: 'fim', total: n } }, '*');
+  prog.textContent = `Pronto: ${n} peças.`;
+};
+</script>
