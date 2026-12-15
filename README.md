@@ -34,6 +34,16 @@ Timeinline fixes three things:
 
 Plan example: a $300 job is 3 cuts x $90 + $30. A $70 add-on is a separate item. On release the editor receives **$294.00**, the fee is **$6.00**.
 
+## Screenshots
+
+| Your jobs, on the clock | Risk check before you pay |
+|---|---|
+| ![App home: money reserved, clients and a timeline of jobs](docs/screenshots/home.jpg) | ![Risk meter for KMNO with live CoinGecko price, pool liquidity and Jupiter deviation](docs/screenshots/risk-meter.jpg) |
+
+![Receipt after release on Solana devnet: $176.40 USDC to the editor, $3.60 fee](docs/screenshots/receipt.jpg)
+
+Taken on the live demo on Dec 15, 2026, after a full run: accept, deposit, preview, approve and release on Solana devnet.
+
 ## Network honesty
 
 | What | Network | Mode |
