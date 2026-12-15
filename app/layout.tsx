@@ -1,9 +1,12 @@
 import type { Metadata } from "next";
-import { Epilogue, JetBrains_Mono } from "next/font/google";
+import { Epilogue, JetBrains_Mono, Sedgwick_Ave_Display } from "next/font/google";
 import "./globals.css";
 
 const sans = Epilogue({ variable: "--font-epilogue", subsets: ["latin"] });
 const mono = JetBrains_Mono({ variable: "--font-jetbrains", subsets: ["latin"] });
+
+// Só para os balões do rei e as frases-assinatura (docs/design-system.md).
+const comic = Sedgwick_Ave_Display({ variable: "--font-sedgwick", subsets: ["latin"], weight: "400" });
 
 export const metadata: Metadata = {
   title: "Timeinline — Get paid like a king.",
@@ -12,7 +15,8 @@ export const metadata: Metadata = {
 
 export default function RootLayout({ children }: LayoutProps<"/">) {
   return (
-    <html lang="en" className={`${sans.variable} ${mono.variable} h-full antialiased`}>
+    // suppressHydrationWarning: the landing intro script sets html[data-intro] before hydration
+    <html lang="en" suppressHydrationWarning className={`${sans.variable} ${mono.variable} ${comic.variable} h-full antialiased`}>
       <body className="min-h-full flex flex-col">{children}</body>
     </html>
   );
