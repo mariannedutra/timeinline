@@ -17,7 +17,7 @@
 > **Crypto as the answer, not the add-on.** Timeinline is our proposal to put crypto at the center of a real, everyday problem: freelancers who deliver the work and still don't get paid in full, or on time. Here the blockchain is not a feature on the side. It is the vault, the receipt and the paycheck.
 
 - Demo: https://timeinline.ghosttp.dev
-- Video: `<video URL>` (TODO: fill in before submission)
+- Video: https://youtu.be/uyMLbC7PRbQ
 
 Built for the **Long Tail** hackathon (CoinGecko x Superteam), **Consumer Apps** track.
 Authors: Marianne Dutra ([@mariannedutra](https://github.com/mariannedutra)) and Mario Matheus Pombal ([@MarioMatheusPombal](https://github.com/MarioMatheusPombal)).
