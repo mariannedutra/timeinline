@@ -20,7 +20,7 @@ function Row({ k, children, gold = false, big = false }: { k: string; children: 
     <div className="flex items-baseline gap-2 py-1">
       <dt className="shrink-0 text-label uppercase text-muted">{k}</dt>
       <span aria-hidden className="min-w-4 flex-1 border-b border-dotted border-line" />
-      <dd className={`min-w-0 text-right font-mono tabular-nums ${big ? "text-title" : ""} ${gold ? "text-gold-ink" : "text-ink"}`}>{children}</dd>
+      <dd className={`min-w-0 break-words text-right font-mono tabular-nums ${big ? "text-title" : ""} ${gold ? "text-gold-ink" : "text-ink"}`}>{children}</dd>
     </div>
   );
 }

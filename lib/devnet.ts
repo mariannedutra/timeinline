@@ -287,7 +287,7 @@ export function deposit(a: { jobId: string; stageId: string; totalCents: number;
       moves: [{ owner: client, mint, delta: -units }, { owner: me, mint, delta: units }],
     });
     return { signature: sig, explorerUrl: explorerUrl(sig), verified: v.ok, reasons: v.reasons, existing, amounts: {
-        depositUnits: units.toString(), decimals: c.decimals,
+        depositUnits: units.toString(), decimals: c.decimals, editorWallet: c.editora.toBase58(),
         ...(quote && { mint: quote.mint, priceUsd: quote.priceUsd, margin: quote.margin, priceAt: quote.at }),
       },
     };

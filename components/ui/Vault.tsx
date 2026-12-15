@@ -167,7 +167,7 @@ export function Vault({
           </div>
           {/* add-on, hangs on the line at 75% and falls off when declined */}
           {addOn && (
-            <div className="absolute left-24 top-3/4 -translate-y-1/2 md:left-3/4 md:top-1/2 md:-translate-x-1/2 md:-translate-y-[calc(100%+1.5rem)]">
+            <div className={`absolute left-24 top-3/4 -translate-y-1/2 md:left-3/4 md:top-1/2 md:-translate-x-1/2 md:-translate-y-[calc(100%+1.5rem)] ${status === "paid" && declined ? "md:hidden" : ""}`}>
               <div
                 data-fall
                 style={{ "--fall": declined ? 1 : 0 } as React.CSSProperties}

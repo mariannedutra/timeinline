@@ -12,7 +12,7 @@ async function recordApproval(s: JobState, send: (a: JobAction) => void) {
   // shortcut: sem prévia real (LT-09) a URL é de exemplo; o escopo é o resumo das linhas contratadas
   const fields = {
     jobId: chainJobId(s), stageId: "s1", version: s.previewVersion,
-    previewUrl: `https://preview.timeinline.app/${s.jobId}/v${s.previewVersion}`,
+    previewUrl: "https://github.com/mariannedutra/timeinline/tree/develop/public/demo",
     scope: s.items.map((i) => `${i.quantity} x ${i.label} @ ${i.unitCents}c`).join("; "),
     approvedAt: new Date().toISOString(),
   };

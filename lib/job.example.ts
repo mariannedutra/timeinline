@@ -41,7 +41,7 @@ export interface JobState {
   /** LT-15: prova da versão aprovada (campos canônicos + hash + assinatura do Memo), gravada só depois que o servidor confirmou. */
   approval?: { fields: ApprovalFields; hash: string; signature: string };
   /** Números reais da cadeia, gravados só depois que o servidor confirmou. */
-  chain?: { symbol: string; depositUnits: string; decimals: number; priceUsd: string; priceAt: string; refundUnits?: string; releasePriceUsd?: string };
+  chain?: { symbol: string; depositUnits: string; decimals: number; priceUsd: string; priceAt: string; refundUnits?: string; releasePriceUsd?: string; editorWallet?: string };
   log: LogEntry[];
 }
 

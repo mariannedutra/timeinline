@@ -63,7 +63,7 @@ export function buildReceipt(s: JobState, title: string, client: string, editor:
     title,
     client,
     editor,
-    editorWallet: exampleJobView.job.editorWallet,
+    editorWallet: c?.editorWallet ?? exampleJobView.job.editorWallet,
     contractedCents: total,
     editorCents: total - fee,
     feeCents: fee,

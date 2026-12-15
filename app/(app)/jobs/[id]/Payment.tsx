@@ -87,7 +87,7 @@ export function Payment({ s, role, send, quote }: { s: JobState; role: Role; sen
         const a = j.amounts ?? {};
         if (!dep) return send({ type: "confirmRelease", signature: j.signature, refundUnits: a.refundUnits != null ? String(a.refundUnits) : undefined, releasePriceUsd: a.priceUsd != null ? String(a.priceUsd) : undefined });
         const chain = a.depositUnits != null && a.decimals != null
-          ? { symbol: proof.symbol, depositUnits: String(a.depositUnits), decimals: Number(a.decimals), priceUsd: String(a.priceUsd ?? proof.priceUsd), priceAt: String(a.priceAt ?? proof.sourceAt) }
+          ? { symbol: proof.symbol, depositUnits: String(a.depositUnits), decimals: Number(a.decimals), priceUsd: String(a.priceUsd ?? proof.priceUsd), priceAt: String(a.priceAt ?? proof.sourceAt), editorWallet: a.editorWallet }
           : undefined;
         return send({ type: "confirmDeposit", signature: j.signature, chain });
       }
@@ -119,7 +119,7 @@ export function Payment({ s, role, send, quote }: { s: JobState; role: Role; sen
             <Row k="Fee (2%)">{usd(feeCents(total))}</Row>
           </>
         )}
-        <Row k="Sent to">{dep ? "Timeinline vault (devnet)" : `Editor wallet ${short(wallet)}`}</Row>
+        <Row k="Sent to">{dep ? "Timeinline vault (devnet)" : `Editor wallet ${short(s.chain?.editorWallet ?? wallet)}`}</Row>
         {dep && !quote.failed && (
           <>
             <Row k="Price">
