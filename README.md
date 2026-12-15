@@ -1,9 +1,22 @@
-# Timeinline
+<p align="center">
+  <img src="docs/brand-kit/png/Banner%20X%201500x500.png" alt="Get paid like a king. Crypto escrow for freelancers, guarded by the Rat King." width="100%">
+</p>
 
-**Crypto escrow for freelancers. Paid in USDC, guarded by the Rat King.**
-*Every rat has a long tail.*
+<h1 align="center">
+  <picture>
+    <source media="(prefers-color-scheme: dark)" srcset="public/brand/logo-horizontal-escuro.svg">
+    <img src="public/brand/logo-horizontal-claro.svg" alt="Timeinline" height="72">
+  </picture>
+</h1>
 
-- Demo: `<demo URL>` (TODO: fill in before submission)
+<p align="center">
+  <b>Get paid like a king.</b><br>
+  Crypto escrow for freelancers. Paid in USDC, guarded by the Rat King.
+</p>
+
+> **Crypto as the answer, not the add-on.** Timeinline is our proposal to put crypto at the center of a real, everyday problem: freelancers who deliver the work and still don't get paid in full, or on time. Here the blockchain is not a feature on the side. It is the vault, the receipt and the paycheck.
+
+- Demo: https://timeinline.ghosttp.dev
 - Video: `<video URL>` (TODO: fill in before submission)
 
 Built for the **Long Tail** hackathon (CoinGecko x Superteam), **Consumer Apps** track.
@@ -85,6 +98,17 @@ All settlement is on **devnet** (`lib/devnet.ts`, routes under `app/api/devnet/`
 - **Devnet guard:** every route checks the RPC's genesis hash and refuses anything that is not devnet.
 - The UI only says "paid" after the RPC confirms.
 
+## The brand
+
+<img src="public/brand/mascote.svg" alt="The Rat King sitting on the vault with the key" width="140" align="right">
+
+Timeinline has a guardian: a street rat with a scrap-metal crown. He sits on the vault with the key on his shoulder and only opens it when the work is delivered. The world calls freelancers the rats of the market, the ones doing the work nobody sees, living in the long tail. We take the name with pride: **every rat has a long tail**, and every rat who ships becomes a king.
+
+- **Warm black and gold.** Sewer black `#0C0A08`, paper `#F6F1E7`, gold `#C9A45A`. Gold only shows where money moves or is confirmed.
+- **Type:** Epilogue (display and text), JetBrains Mono (numbers and data), Sedgwick Ave Display (the king's graffiti).
+- **Voice:** short, plain words, no crypto jargon on the landing page. *No rug. Just rats.*
+- Logos, mascot and social kit: [`public/brand/`](public/brand) and [`docs/brand-kit/`](docs/brand-kit).
+
 ## Run it locally
 
 Prerequisites: Node.js 20+ and [pnpm](https://pnpm.io/) 11.
@@ -153,3 +177,7 @@ docs/           design system, brand voice (Portuguese, internal)
 Tests (`pnpm test`): `lib/proposal`, `lib/job`, `lib/margin`, `lib/price`, `lib/devnet`, `lib/approval`. Each runs with `tsx`, offline.
 
 Stack: Next.js, React, Tailwind, GSAP, `@solana/web3.js`, `@solana/spl-token`.
+
+---
+
+<p align="center"><img src="public/brand/simbolo.svg" alt="" width="40"><br><i>Every rat has a long tail.</i></p>
