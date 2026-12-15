@@ -28,11 +28,21 @@ Freelancers get paid in crypto, but crypto moves. A client who holds a volatile 
 
 Timeinline fixes three things:
 
-1. **The client pays in the token they hold.** The service reads the token's price, liquidity and 30-day volatility, and reserves the deposit with a safety margin.
+1. **The client pays in the token they hold.** Pick one of the suggested tokens or paste any Solana token address. The service reads the token's price, liquidity and 30-day volatility, and reserves the deposit with a safety margin.
 2. **Every extra request is an add-on** with its own price and deadline. A refused add-on is cut loose and the original scope stays untouched.
 3. **The freelancer receives USDC.** The service takes 2% on release (minimum $1).
 
 Plan example: a $300 job is 3 cuts x $90 + $30. A $70 add-on is a separate item. On release the editor receives **$294.00**, the fee is **$6.00**.
+
+## Screenshots
+
+| A risky token is refused | A steady token gets in |
+|---|---|
+| ![Risk meter in red: Punch needs a 78% margin, above the 50% limit](docs/screenshots/1-risky-token-refused.png) | ![Risk meter in green: KMNO is steady](docs/screenshots/2-steady-token-accepted.png) |
+| **The deposit is locked in the vault** | **The editor is paid $294.00, fee $6.00** |
+| ![Vault holding $300.00 after the devnet deposit](docs/screenshots/3-locked-in-the-vault.png) | ![Payment released to the editor after devnet confirmation](docs/screenshots/4-paid.png) |
+
+Prices by [CoinGecko](https://www.coingecko.com) (mainnet, read only). Deposits and releases are real transactions on Solana devnet.
 
 ## Network honesty
 
@@ -43,7 +53,7 @@ Plan example: a $300 job is 3 cuts x $90 + $30. A $70 add-on is a separate item.
 | Deposit, release, fee, Memo | Solana **devnet** | Real transactions |
 | Token swap | Simulated | See below |
 
-- The swap is simulated. The client deposits a devnet **mirror token** whose amount is priced at the real mainnet token (KMNO). The release pays **test USDC** from the vault.
+- The swap is simulated. The client deposits a devnet **mirror token** whose amount is priced at the real mainnet token the client picked. The release pays **test USDC** from the vault.
 - The demo client wallet is a devnet test wallet held by the server. No real funds are involved.
 - The UI shows `DEVNET`, `MAINNET · READ ONLY` and `Swap simulated` wherever they apply.
 
@@ -52,7 +62,6 @@ Plan example: a $300 job is 3 cuts x $90 + $30. A $70 add-on is a separate item.
 - No database yet. Job state lives in the browser session.
 - The `/api/devnet/*` routes have no authentication. They only touch devnet test wallets.
 - Idempotency scans the vault's last 100 signatures for the matching Memo. Fine for a demo, a direct query once there is a database.
-- Solana Actions (Blinks) are not implemented.
 
 ## How the CoinGecko API is used
 
@@ -63,8 +72,10 @@ Endpoints, all under `/networks/solana`:
 | Endpoint | Used for |
 |---|---|
 | `/tokens/{mint}` | USD price and decimals of the token |
-| `/tokens/{mint}/pools?page=1` | Pool list. The pool with the highest `reserve_in_usd` is the reference pool, and that value is the liquidity |
+| `/tokens/{mint}/pools?page=1` | Pool list. The reference pool is the one with the highest `reserve_in_usd` among the pools where the token is the base token (if there is none, the one with the highest 24h volume). Its reserve is the liquidity |
 | `/pools/{pool}/ohlcv/day?limit=31` | 31 daily candles |
+
+The token is the client's choice: `GET /api/price?mint=<address>` runs the same checks for any Solana token. A token with fewer than 31 daily candles, or with no pool on CoinGecko, is refused and the app says why.
 
 What the numbers drive:
 
@@ -80,7 +91,7 @@ What the numbers drive:
 
 All settlement is on **devnet** (`lib/devnet.ts`, routes under `app/api/devnet/`).
 
-- **Deposit** `POST /api/devnet/deposit`: an SPL `transferChecked` of the mirror token, client to vault, with Memo `timeinline:deposit:<job>:<stage>`.
+- **Deposit** `POST /api/devnet/deposit`: an SPL `transferChecked` of the mirror token, client to vault, with Memo `timeinline:deposit:<job>:<stage>`. A second Memo, `timeinline:quote:v1:<mint>:<price>:<margin>:<unix time>`, records the CoinGecko quote behind the amount, so anyone can check what the deposit was worth.
 - **Approval** `POST /api/devnet/approval`: the approved scope (job, stage, version, preview URL, scope text, timestamp) is serialized as canonical JSON (sorted keys), hashed with SHA-256 and written as Memo `escopo:v1:<sha256>`. The receipt recomputes the hash in the browser, so anyone can check it against the chain (`lib/approval.ts`).
 - **Release** `POST /api/devnet/release`: one transaction that sends test USDC to the editor (amount minus fee), sends the fee to the fee wallet, returns the leftover mirror token to the client, and writes Memo `timeinline:release:<job>:<stage>`.
 - **The server decides the money.** Amounts are computed server-side. The browser never confirms a payment: each route re-reads the transaction from the RPC and checks `meta.err` is null, the signers, token account owners, mints and exact balance deltas.
@@ -142,11 +153,12 @@ pnpm build
 2. **App home** (`/home`): your jobs.
 3. **Open a job** (`/jobs`, then a job). The plan shows three cuts and one price each.
 4. **Accept the scope.**
-5. **Deposit.** The risk meter shows the price proof (CoinGecko price, pool liquidity, volatility margin, Jupiter deviation). Confirm and wait for Solana. The vault holds the deposit.
-6. **Deliver a preview**, then **approve** it. The approval Memo goes on-chain.
-7. **Release payment.** The editor gets $294.00 USDC, the fee is $6.00.
-8. **Receipt** (`/jobs/<id>/receipt`): Explorer links for deposit, approval and release, plus **Recompute** to rebuild the approval hash in your browser.
-9. **The refused add-on.** Refuse the $70 add-on: it separates from the timeline and the original scope is unchanged.
+5. **Check a token.** Pick SOL, KMNO, JUP, BONK, WIF or USDC, or paste any Solana token address. Risky tokens cannot be deposited.
+6. **Deposit.** The risk meter shows the price proof (CoinGecko price, pool liquidity, volatility margin, Jupiter deviation). Confirm and wait for Solana. The vault holds the deposit.
+7. **Deliver a preview**, then **approve** it. The approval Memo goes on-chain.
+8. **Release payment.** The editor gets $294.00 USDC, the fee is $6.00.
+9. **Receipt** (`/jobs/<id>/receipt`): Explorer links for deposit, approval and release, plus **Recompute** to rebuild the approval hash in your browser.
+10. **The refused add-on** (try it between steps 6 and 7). Refuse the $70 add-on: it separates from the timeline and the original scope is unchanged.
 
 Finding the proof on Explorer: open any link from the receipt (`https://explorer.solana.com/tx/<signature>?cluster=devnet`). Memos are shown under the transaction's instructions: `timeinline:deposit:...`, `escopo:v1:<sha256>` and `timeinline:release:...`. Always keep `cluster=devnet` in the URL.
 

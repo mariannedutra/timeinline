@@ -20,7 +20,7 @@ function Row({ k, children, gold = false, big = false }: { k: string; children: 
     <div className="flex items-baseline gap-2 py-1">
       <dt className="shrink-0 text-label uppercase text-muted">{k}</dt>
       <span aria-hidden className="min-w-4 flex-1 border-b border-dotted border-line" />
-      <dd className={`min-w-0 text-right font-mono tabular-nums ${big ? "text-title" : ""} ${gold ? "text-gold-ink" : "text-ink"}`}>{children}</dd>
+      <dd className={`min-w-0 break-words text-right font-mono tabular-nums ${big ? "text-title" : ""} ${gold ? "text-gold-ink" : "text-ink"}`}>{children}</dd>
     </div>
   );
 }
@@ -130,9 +130,9 @@ export function Receipt({ r, stage = "Paid" }: { r: ReceiptData; stage?: string 
           <Row k="Contracted">{usd(r.contractedCents)}</Row>
           <Row k="To the editor" gold big>{usd(r.editorCents)}</Row>
           <Row k="Fee (2%)" gold>{usd(r.feeCents)}</Row>
-          <Row k="Back to client" gold>{r.leftoverUnits} {r.symbol} ≈ {usd(r.leftoverUsdCents)}</Row>
+          <Row k="Back to client" gold>{r.leftoverUnits} {r.symbol}{r.leftoverUsdCents !== null && ` ≈ ${usd(r.leftoverUsdCents)}`}</Row>
         </dl>
-        <p className="mt-1 text-small text-muted">Back to client is the part of the deposit above what the job needed (sample numbers).</p>
+        <p className="mt-1 text-small text-muted">Back to client is the part of the deposit above what the job needed{r.onchain ? "." : " (sample numbers)."}</p>
 
         <dl className="mt-4 border-t border-dashed border-line pt-3">
           <Row k="Deposited">{r.depositUnits} {r.symbol}</Row>

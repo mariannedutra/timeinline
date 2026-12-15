@@ -1,17 +1,18 @@
 "use client";
 
-import { useState } from "react";
+import { useState, useSyncExternalStore } from "react";
 import { Button } from "@/components/ui/Button";
 import type { Role } from "@/lib/contract";
-import type { JobAction, JobState } from "@/lib/job.example";
+import { REDUCED } from "@/lib/motion";
+import { chainJobId, type JobAction, type JobState } from "@/lib/job.example";
 import { chip, field } from "./shared";
 
 /** LT-15: grava o hash da versão aprovada na devnet. Falhar não trava a liberação: o recibo só mostra a prova se ela existir. */
 async function recordApproval(s: JobState, send: (a: JobAction) => void) {
   // shortcut: sem prévia real (LT-09) a URL é de exemplo; o escopo é o resumo das linhas contratadas
   const fields = {
-    jobId: s.jobId, stageId: "s1", version: s.previewVersion,
-    previewUrl: `https://preview.timeinline.app/${s.jobId}/v${s.previewVersion}`,
+    jobId: chainJobId(s), stageId: "s1", version: s.previewVersion,
+    previewUrl: "https://github.com/mariannedutra/timeinline/tree/develop/public/demo",
     scope: s.items.map((i) => `${i.quantity} x ${i.label} @ ${i.unitCents}c`).join("; "),
     approvedAt: new Date().toISOString(),
   };
@@ -22,16 +23,39 @@ async function recordApproval(s: JobState, send: (a: JobAction) => void) {
   } catch {}
 }
 
+const watchReduced = (cb: () => void) => {
+  const m = matchMedia(REDUCED);
+  m.addEventListener("change", cb);
+  return () => m.removeEventListener("change", cb);
+};
+
 function PreviewCard({ s }: { s: JobState }) {
+  const reduced = useSyncExternalStore(watchReduced, () => matchMedia(REDUCED).matches, () => false);
   return (
     <figure data-enter className="overflow-hidden rounded-lg border border-line">
-      {/* shortcut: miniatura de exemplo; a prévia real é um link HTTPS enviado pela editora (LT-09) */}
-      <div className="grid aspect-video place-items-center bg-clip-rose text-on-clip">
-        <span className="font-mono text-label uppercase">Video preview (placeholder)</span>
+      {/* shortcut: três cortes de exemplo (trecho do trailer); a prévia real é um link HTTPS enviado pela editora (LT-09) */}
+      <div className="grid grid-cols-3 gap-2 bg-surface p-2">
+        {[1, 2, 3].map((n) => (
+          <div key={n} data-cut className="min-w-0">
+            <video
+              src={`/demo/cut-${n}.mp4`}
+              aria-label={`Cut ${n}, sample footage`}
+              className="aspect-[9/16] w-full rounded-sm bg-ink object-cover"
+              muted
+              loop
+              playsInline
+              preload="metadata"
+              autoPlay={!reduced}
+              controls={reduced}
+            />
+            <span className="mt-1 block font-mono text-label uppercase text-muted">Cut {n}</span>
+          </div>
+        ))}
       </div>
       <figcaption className="p-4">
         <span className={`${chip} border border-line`}>Preview v{s.previewVersion}</span>
         <span className="mt-2 block">{s.previewNote || "No note this time."}</span>
+        <span className="mt-1 block text-label text-muted">Sample footage</span>
       </figcaption>
     </figure>
   );

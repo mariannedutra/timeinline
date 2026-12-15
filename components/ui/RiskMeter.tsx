@@ -29,6 +29,7 @@ export function RiskMeter({
   asOf,
   comparedWith = "jupiter",
   sample = false,
+  reasons = [],
 }: {
   token: string;
   marginDec: string;
@@ -39,31 +40,48 @@ export function RiskMeter({
   comparedWith?: "jupiter" | "pool";
   /** true = números de exemplo, não uma cotação real. */
   sample?: boolean;
+  /** Motivos da prova de preço; aparecem quando o token é recusado. */
+  reasons?: string[];
 }) {
   const root = useRef<HTMLDivElement>(null);
-  const frac = Math.min(Math.max(Number(marginDec) / SCALE, 0), 1);
+  // margem zero = histórico insuficiente (a regra nunca dá menos de 5%): ponteiro no fim da escala, sem inventar número
+  const noMargin = !(Number(marginDec) > 0);
+  const frac = noMargin ? 1 : Math.min(Number(marginDec) / SCALE, 1);
   const [title, line] = head[light];
   const limit = Number(RULES.marginMax) / SCALE;
   const a = (f: number) => Math.PI * (1 - f);
   const lx = (f: number, r: number) => 100 + r * Math.cos(a(f));
   const ly = (f: number, r: number) => 100 - r * Math.sin(a(f));
 
+  // O ponteiro gira pelo atributo `rotate(graus 100 100)`: com CSS/svgOrigin o pivô saía do centro do SVG.
   useGSAP(
     () => {
       const mm = gsap.matchMedia();
       mm.add(FULL, () => {
-        const needle = root.current!.querySelector("[data-needle]");
-        const arc = root.current!.querySelector("[data-arc]");
-        gsap.set(needle, { rotation: -90, svgOrigin: "100 100" });
-        gsap.set(arc, { strokeDashoffset: 1 });
+        const needle = root.current!.querySelector("[data-needle]")!;
+        const arc = root.current!.querySelector("[data-arc]")!;
+        const at = { f: 0, arc: 0 };
+        const draw = () => {
+          needle.setAttribute("transform", `rotate(${-90 + 180 * at.f} 100 100)`);
+          arc.setAttribute("stroke-dashoffset", String(1 - at.arc));
+          arc.setAttribute("opacity", at.arc > 0.005 ? "1" : "0"); // ponta redonda não aparece no zero
+        };
+        draw();
+        const tl = gsap
+          .timeline({ paused: true, onUpdate: draw })
+          .to(at, { f: frac, duration: dur.slow * 2, ease: ease.settle }, 0)
+          .to(at, { arc: frac, duration: dur.slow * 2, ease: ease.out }, 0);
         const io = new IntersectionObserver(([e]) => {
           if (!e.isIntersecting) return;
           io.disconnect();
-          gsap.to(needle, { rotation: -90 + 180 * frac, svgOrigin: "100 100", duration: dur.slow * 2, ease: ease.settle });
-          gsap.to(arc, { strokeDashoffset: 1 - frac, duration: dur.slow * 2, ease: ease.out });
+          tl.play();
         });
         io.observe(root.current!);
-        return () => io.disconnect();
+        return () => {
+          io.disconnect();
+          at.f = at.arc = frac;
+          draw();
+        };
       });
       return () => mm.revert();
     },
@@ -72,7 +90,7 @@ export function RiskMeter({
 
   const when = asOf.slice(0, 16).replace("T", " ") + " UTC";
   const facts: [string, string, boolean][] = [
-    ["Margin", pct(marginDec), Number(marginDec) > Number(RULES.marginMax)],
+    ["Margin", noMargin ? "No history" : pct(marginDec), noMargin || Number(marginDec) > Number(RULES.marginMax)],
     [`Price vs ${comparedWith === "pool" ? "pool" : "Jupiter"}`, pct(deviationDec), Number(deviationDec) > Number(RULES.deviationMax)],
     ["Pool liquidity", usd.format(liquidityUsd), liquidityUsd < RULES.liquidityMinUsd],
   ];
@@ -83,7 +101,7 @@ export function RiskMeter({
         <svg
           viewBox="0 0 200 118"
           role="img"
-          aria-label={`${token} risk meter: margin ${pct(marginDec)} of a ${pct(RULES.marginMax)} limit. ${title}`}
+          aria-label={`${token} risk meter: margin ${noMargin ? "unknown" : pct(marginDec)} of a ${pct(RULES.marginMax)} limit. ${title}`}
           className="mx-auto w-full max-w-sm"
         >
           <path d="M20 100A80 80 0 0 1 180 100" fill="none" strokeWidth="14" strokeLinecap="round" className="stroke-line" />
@@ -93,7 +111,7 @@ export function RiskMeter({
             50%
           </text>
           <text x="20" y="116" fontSize="7" textAnchor="middle" className="fill-muted font-mono">0</text>
-          <g data-needle style={{ transformOrigin: "100px 100px", transform: `rotate(${-90 + 180 * frac}deg)` }}>
+          <g data-needle transform={`rotate(${-90 + 180 * frac} 100 100)`}>
             <path d="M97 100L100 34L103 100Z" className="fill-ink" />
           </g>
           <circle cx="100" cy="100" r="7" className="fill-ink" />
@@ -109,6 +127,9 @@ export function RiskMeter({
         <div>
           <p className="text-title font-medium">{title}</p>
           <p className="text-body text-muted">{line}</p>
+          {light === "red" && reasons.length > 0 && (
+            <ul className={`mt-2 list-disc pl-5 text-body font-medium ${bad}`}>{reasons.map((r) => <li key={r}>{r}</li>)}</ul>
+          )}
         </div>
         <dl className="grid gap-2">
           {facts.map(([k, v, flag]) => (
