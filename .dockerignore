@@ -1,0 +1,13 @@
+# Segredos nunca entram na imagem: as variáveis chegam pelo env_file do compose
+.env
+.env.*
+!.env.example
+wallets/
+*keypair*.json
+id.json
+.git
+node_modules
+.next
+local
+scripts/trailer
+*.log
