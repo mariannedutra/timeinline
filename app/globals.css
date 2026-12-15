@@ -1,0 +1,176 @@
+@import "tailwindcss";
+
+:root {
+  --paper: #0c0a08;
+  --surface: #181512;
+  --ink: #f5efe2;
+  --muted: #a39a88;
+  --line: #2b2620;
+  --focus: #8ab4d8;
+  --gold: #c9a45a;
+  --gold-ink: #d9b66c;
+  --lamp: #f2c98b;
+  --ok: #3dd68c;
+  --ok-ink: #3dd68c;
+  --warn: #f5b83d;
+  --warn-ink: #f5b83d;
+  --risk: #ff6369;
+  --risk-ink: #ff6369;
+  --brand-light: #f6f1e7;
+  --brand-dark: #0c0a08;
+}
+
+@media (prefers-color-scheme: light) {
+  :root {
+    --paper: #f6f1e7;
+    --surface: #fffdf8;
+    --ink: #0c0a08;
+    --muted: #6b6253;
+    --line: #e2d9c6;
+    --focus: #1d4f7a;
+    --gold-ink: #7a5a12;
+    --lamp: #e0a24a;
+    --ok: #1f9d55;
+    --ok-ink: #146c3a;
+    --warn: #e8a317;
+    --warn-ink: #8a5a00;
+    --risk: #e5484d;
+    --risk-ink: #b42318;
+  }
+}
+
+@theme inline static {
+  --color-paper: var(--paper);
+  --color-surface: var(--surface);
+  --color-ink: var(--ink);
+  --color-muted: var(--muted);
+  --color-line: var(--line);
+  --color-focus: var(--focus); /* anel de foco: azul frio, nunca gold */
+  --color-gold: var(--gold);
+  --color-gold-ink: var(--gold-ink);
+  --color-lamp: var(--lamp); /* luz de poste na landing: nunca dinheiro */
+  --color-on-gold: #0c0a08; /* texto sobre gold é sempre escuro */
+  --color-cream: #f3e6c4; /* mascote e balão de fala do rei */
+  --color-brand-dark: var(--brand-dark); /* contorno e texto do balão: igual nos dois temas */
+  /* Cores de clipe: decoração de timeline, nunca dinheiro, semáforo ou texto corrido. Iguais nos dois temas. */
+  --color-clip-teal: #3fa7a0;
+  --color-clip-rose: #e06c8c;
+  --color-clip-mango: #f08a3c;
+  --color-on-clip: #0c0a08; /* texto sobre clipe é sempre escuro */
+  --color-ok: var(--ok);
+  --color-ok-ink: var(--ok-ink);
+  --color-warn: var(--warn);
+  --color-warn-ink: var(--warn-ink);
+  --color-risk: var(--risk);
+  --color-risk-ink: var(--risk-ink);
+
+  --font-sans: var(--font-epilogue), system-ui, sans-serif;
+  --font-mono: var(--font-jetbrains), ui-monospace, monospace;
+  --font-comic: var(--font-sedgwick), Impact, sans-serif;
+
+  --text-money: clamp(3.815rem, 14vw, 7.451rem);
+  --text-money--line-height: 1;
+  --text-money--letter-spacing: -0.04em;
+  --text-display: clamp(2.441rem, 8vw, 5.96rem);
+  --text-display--line-height: 1;
+  --text-display--letter-spacing: -0.045em;
+  --text-title: clamp(1.563rem, 4vw, 1.953rem);
+  --text-title--line-height: 1.15;
+  --text-title--letter-spacing: -0.03em;
+  --text-body: 1rem;
+  --text-body--line-height: 1.6;
+  --text-small: 0.8rem;
+  --text-small--line-height: 1.5;
+  --text-label: 0.75rem;
+  --text-label--line-height: 1.4;
+  --text-label--letter-spacing: 0.08em;
+
+  --radius-sm: 4px;
+  --radius-md: 8px;
+  --radius-lg: 12px;
+}
+
+body {
+  background: var(--color-paper);
+  color: var(--color-ink);
+  font-family: var(--font-sans);
+}
+
+:focus-visible {
+  outline: 2px solid var(--color-focus);
+  outline-offset: 2px;
+}
+
+/* Fundos fixos das amostras de marca em /design, iguais nos dois temas */
+.brand-bg-light {
+  background: var(--brand-light);
+}
+.brand-bg-dark {
+  background: var(--brand-dark);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    transition-duration: 0s !important;
+    animation-duration: 0s !important;
+  }
+}
+
+/* Cenário "rua de Nova York à noite" da landing (Street.tsx). Decoração: baixo contraste, sem borda dura. */
+.street-fade {
+  mask-image: radial-gradient(ellipse 75% 70% at 50% 50%, black 20%, transparent 100%);
+}
+.street-wall {
+  background: var(--line);
+  mask-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='64' height='56'%3E%3Cpath d='M0 .5H64M0 28.5H64M.5 0V28M32.5 28V56' stroke='black' fill='none'/%3E%3C/svg%3E");
+}
+.street-lamp-l {
+  --lx: 0%;
+  --la: 118deg;
+}
+.street-lamp-r {
+  --lx: 100%;
+  --la: 186deg;
+}
+.street-lamp {
+  --ly: 18%;
+  background:
+    conic-gradient(from var(--la) at var(--lx) var(--ly), transparent 0deg, color-mix(in oklab, var(--lamp) 14%, transparent) 28deg, transparent 56deg, transparent 360deg),
+    radial-gradient(ellipse 45% 10% at var(--lx) 92%, color-mix(in oklab, var(--lamp) 10%, transparent), transparent);
+  mask-image: radial-gradient(ellipse 80% 100% at var(--lx) var(--ly), black 30%, transparent);
+}
+.street-grain {
+  opacity: 0.05;
+  mix-blend-mode: overlay;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.8' numOctaves='2' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+}
+.street-vignette {
+  background: radial-gradient(ellipse 120% 100% at 50% 50%, transparent 60%, color-mix(in oklab, var(--brand-dark) 35%, transparent));
+}
+
+/* Brand intro (app/landing/Intro.tsx): hidden unless the inline script marks a first, full-motion visit.
+   The 4 s fallback hides it even if the GSAP timeline never runs. */
+.intro {
+  display: none;
+}
+[data-intro="play"] .intro {
+  display: flex;
+  animation: intro-gone 0s 4s forwards;
+}
+/* start states before hydration: symbol not there yet, lockup centred on it, wordmark tucked behind it (SPLIT = 20.5%) */
+[data-intro="play"] .intro [data-sym] {
+  transform: scale(0);
+}
+[data-intro="play"] .intro [data-lockup] {
+  transform: translateX(39.75%);
+}
+[data-intro="play"] .intro [data-word] {
+  transform: translateX(-79.5%);
+}
+@keyframes intro-gone {
+  to {
+    visibility: hidden;
+  }
+}

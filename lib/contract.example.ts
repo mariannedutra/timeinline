@@ -1,0 +1,97 @@
+/**
+ * LT-03 · Exemplo de GET /api/jobs/{id} na visão do cliente.
+ * Valores FICTÍCIOS do plano (preço US$ 0,002, σ 0,08, 3 dias), não cotação real.
+ * Serve para a interface renderizar antes do servidor existir, e o `satisfies`
+ * garante que o exemplo tem todos os campos obrigatórios do contrato.
+ */
+import { feeCents, type JobView } from "./contract";
+
+const MINT = "KMNo3nJsBXfcpJTVhZcXLW7RmTwTt4GVFE7suUBo9sS";
+
+export const exampleJobView = {
+  job: {
+    id: "job_demo",
+    title: "Três cortes verticais para o lançamento",
+    editorWallet: "EdiTora1111111111111111111111111111111111111",
+    paymentMode: "escrow",
+    createdAt: "2026-12-12T12:00:00-03:00",
+  },
+  role: "client",
+  network: "devnet",
+  usdBrl: { rate: "5.40", sourceAt: "2026-12-12T12:00:00-03:00" },
+  contractedCents: 30000,
+  stages: [
+    {
+      id: "stg_original",
+      jobId: "job_demo",
+      parentStageId: null,
+      kind: "original",
+      termsVersion: 1,
+      title: "Três cortes",
+      scope: "Vertical 9:16, legendado, até 60 s cada. Uma rodada de revisão.",
+      items: [
+        { label: "Montagem de corte", quantity: 3, unitCents: 9000 },
+        { label: "Seleção de trechos", quantity: 1, unitCents: 3000 },
+      ],
+      totalCents: 30000,
+      deadline: "2026-12-15T18:00:00-03:00",
+      revisionLimit: 1,
+      revisionsUsed: 0,
+      status: "awaiting_deposit",
+      acceptedAt: "2026-12-12T12:10:00-03:00",
+      declinedAt: null,
+      events: [],
+      priceProof: {
+        id: "pp_1",
+        stageId: "stg_original",
+        mint: MINT,
+        symbol: "KMNO",
+        decimals: 6,
+        priceUsd: "0.002",
+        source: "coingecko_onchain",
+        pool: "3ndjN1nJVUKGrJBc1hhVpER6kWTZKHdyDrPyCJyX3CXK",
+        liquidityUsd: 1_165_000,
+        sourceAt: "2026-12-12T12:11:00-03:00",
+        jupiterImpliedUsd: "0.001995",
+        comparedWith: "jupiter",
+        deviation: "0.0025",
+        sigmaDaily: "0.08",
+        days: 3,
+        margin: "0.2771",
+        light: "green",
+        reasons: [],
+        expiresAt: "2026-12-12T12:13:00-03:00",
+        depositUnits: "191565000000",
+      },
+      attempts: [],
+      deliveryProof: null,
+      feeCents: feeCents(30000),
+      nextActor: "client",
+      actions: ["quote", "deposit", "request_extra"],
+    },
+    {
+      id: "stg_extra",
+      jobId: "job_demo",
+      parentStageId: "stg_original",
+      kind: "extra",
+      termsVersion: 1,
+      title: "Quarto corte (adicional)",
+      scope: "Mais um corte vertical, mesmo formato. Prazo próprio de mais um dia.",
+      items: [{ label: "Montagem de corte", quantity: 1, unitCents: 7000 }],
+      totalCents: 7000,
+      deadline: "2026-12-16T18:00:00-03:00",
+      revisionLimit: 1,
+      revisionsUsed: 0,
+      status: "sent",
+      acceptedAt: null,
+      declinedAt: null,
+      events: [],
+      priceProof: null,
+      attempts: [],
+      deliveryProof: null,
+      feeCents: feeCents(7000),
+      nextActor: "client",
+      actions: ["accept_scope", "decline_extra"],
+    },
+  ],
+} satisfies JobView;

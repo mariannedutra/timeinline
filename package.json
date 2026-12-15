@@ -1,0 +1,37 @@
+{
+  "name": "timeinline",
+  "version": "0.1.0",
+  "private": true,
+  "scripts": {
+    "dev": "next dev",
+    "build": "next build",
+    "start": "next start",
+    "lint": "eslint",
+    "test": "tsx lib/proposal.test.ts && tsx lib/job.test.ts && tsx lib/margin.test.ts && tsx lib/price.test.ts && tsx lib/devnet.test.ts && tsx lib/blink.test.ts && tsx lib/approval.test.ts && tsx lib/price.rede.test.ts && tsx lib/valores.test.ts",
+    "icons": "tsx scripts/build-icons.mts",
+    "devnet:setup": "tsx --env-file=.env.local scripts/devnet-setup.mts"
+  },
+  "dependencies": {
+    "@gsap/react": "^2.1.2",
+    "@solana/spl-token": "^0.4.15",
+    "@solana/web3.js": "^1.99.0",
+    "animejs": "^5.0.1",
+    "gsap": "^3.15.1",
+    "next": "16.5.1",
+    "react": "19.3.1",
+    "react-dom": "19.3.1"
+  },
+  "devDependencies": {
+    "@iconify-json/mingcute": "^1.2.10",
+    "@tailwindcss/turbopack": "4.3.3",
+    "@types/node": "^20",
+    "@types/react": "^19",
+    "@types/react-dom": "^19",
+    "eslint": "^10",
+    "eslint-config-next": "16.5.1",
+    "tailwindcss": "4.3.3",
+    "tsx": "^4.23.15",
+    "typescript": "^5"
+  },
+  "packageManager": "pnpm@11.23.0"
+}

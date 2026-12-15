@@ -1,2 +1,143 @@
-# timeinline
- Timeinline is a platform for freelance video editors to manage project scope, create quotes, track revisions, and receive milestone-based payments on Solana, powered by real-time CoinGecko API data.
+# Timeinline
+
+**Crypto escrow for freelancers. Paid in USDC, guarded by the Rat King.**
+*Every rat has a long tail.*
+
+- Demo: `<demo URL>` (TODO: fill in before submission)
+- Video: `<video URL>` (TODO: fill in before submission)
+
+Built for the **Long Tail** hackathon (CoinGecko x Superteam), **Consumer Apps** track.
+Authors: Marianne Dutra ([@mariannedutra](https://github.com/mariannedutra)) and Mario Matheus Pombal ([@MarioMatheusPombal](https://github.com/MarioMatheusPombal)).
+
+## The problem
+
+Freelancers get paid in crypto, but crypto moves. A client who holds a volatile token either overpays or shortchanges the freelancer by the time the work ships. Scope creep makes it worse: every "one more small thing" is an unpriced favor.
+
+Timeinline fixes three things:
+
+1. **The client pays in the token they hold.** The service reads the token's price, liquidity and 30-day volatility, and reserves the deposit with a safety margin.
+2. **Every extra request is an add-on** with its own price and deadline. A refused add-on is cut loose and the original scope stays untouched.
+3. **The freelancer receives USDC.** The service takes 2% on release (minimum $1).
+
+Plan example: a $300 job is 3 cuts x $90 + $30. A $70 add-on is a separate item. On release the editor receives **$294.00**, the fee is **$6.00**.
+
+## Network honesty
+
+| What | Network | Mode |
+|---|---|---|
+| Token price, liquidity, OHLCV history | Solana **mainnet** | Read only |
+| Jupiter quote (price cross-check) | Solana **mainnet** | Read only |
+| Deposit, release, fee, Memo | Solana **devnet** | Real transactions |
+| Token swap | Simulated | See below |
+
+- The swap is simulated. The client deposits a devnet **mirror token** whose amount is priced at the real mainnet token (KMNO). The release pays **test USDC** from the vault.
+- The demo client wallet is a devnet test wallet held by the server. No real funds are involved.
+- The UI shows `DEVNET`, `MAINNET · READ ONLY` and `Swap simulated` wherever they apply.
+
+**Known limits**
+
+- No database yet. Job state lives in the browser session.
+- The `/api/devnet/*` routes have no authentication. They only touch devnet test wallets.
+- Idempotency scans the vault's last 100 signatures for the matching Memo. Fine for a demo, a direct query once there is a database.
+- Solana Actions (Blinks) are not implemented.
+
+## How the CoinGecko API is used
+
+All calls run on the server (`lib/price.ts`, route `GET /api/price`). The key never reaches the browser. Base URL is `https://api.coingecko.com/api/v3/onchain` (Demo plan) or `https://pro-api.coingecko.com/api/v3/onchain` (`COINGECKO_PLAN=pro`). With no key the code falls back to the keyless GeckoTerminal public API (`https://api.geckoterminal.com/api/v2`), same paths.
+
+Endpoints, all under `/networks/solana`:
+
+| Endpoint | Used for |
+|---|---|
+| `/tokens/{mint}` | USD price and decimals of the token |
+| `/tokens/{mint}/pools?page=1` | Pool list. The pool with the highest `reserve_in_usd` is the reference pool, and that value is the liquidity |
+| `/pools/{pool}/ohlcv/day?limit=31` | 31 daily candles |
+
+What the numbers drive:
+
+- **Margin** = `max(5%, 2 x sigma x sqrt(days))`. Sigma is the standard deviation of the 30 daily log returns of the closes. Above 50% the token is refused and the client is offered USDC.
+- **Deposit** = `ceil(total x (1 + margin) / price x 10^decimals)`, in exact decimal arithmetic.
+- **Deviation** = distance between the CoinGecko price and the price implied by a Jupiter quote (`lite-api.jup.ag/swap/v1/quote`, 100 USDC in, mainnet). Above 3% is red.
+- **Liquidity**: below $50k is red, $50k to $100k is yellow.
+- **Risk meter** (the traffic light) combines deviation, liquidity and margin. Any red blocks the deposit.
+- A price proof expires 120 seconds after the source update.
+- **Attribution:** "Prices by CoinGecko" appears next to every price, liquidity and volatility figure.
+
+## How Solana is used
+
+All settlement is on **devnet** (`lib/devnet.ts`, routes under `app/api/devnet/`).
+
+- **Deposit** `POST /api/devnet/deposit`: an SPL `transferChecked` of the mirror token, client to vault, with Memo `timeinline:deposit:<job>:<stage>`.
+- **Approval** `POST /api/devnet/approval`: the approved scope (job, stage, version, preview URL, scope text, timestamp) is serialized as canonical JSON (sorted keys), hashed with SHA-256 and written as Memo `escopo:v1:<sha256>`. The receipt recomputes the hash in the browser, so anyone can check it against the chain (`lib/approval.ts`).
+- **Release** `POST /api/devnet/release`: one transaction that sends test USDC to the editor (amount minus fee), sends the fee to the fee wallet, returns the leftover mirror token to the client, and writes Memo `timeinline:release:<job>:<stage>`.
+- **The server decides the money.** Amounts are computed server-side. The browser never confirms a payment: each route re-reads the transaction from the RPC and checks `meta.err` is null, the signers, token account owners, mints and exact balance deltas.
+- **Devnet guard:** every route checks the RPC's genesis hash and refuses anything that is not devnet.
+- The UI only says "paid" after the RPC confirms.
+
+## Run it locally
+
+Prerequisites: Node.js 20+ and [pnpm](https://pnpm.io/) 11.
+
+```bash
+pnpm install
+cp .env.example .env.local     # then edit .env.local
+pnpm devnet:setup              # creates devnet wallets, mirror token and test USDC
+pnpm dev                       # http://localhost:3000
+```
+
+Variables in `.env.local` (see `.env.example` for the harmless defaults):
+
+| Variable | Meaning |
+|---|---|
+| `SOLANA_RPC_URL` | Devnet RPC. The code refuses any other cluster |
+| `COINGECKO_PLAN` | `demo` or `pro` (an Analyst key uses `pro`) |
+| `COINGECKO_API_KEY` | CoinGecko key. Optional: empty falls back to GeckoTerminal |
+| `REAL_TOKEN_MINT` | Mainnet token for price reads (KMNO in the demo) |
+| `COFRE_KEYPAIR_PATH` | Vault keypair file (`wallets/`, git-ignored) |
+| `ESPELHO_MINT`, `ESPELHO_DECIMALS` | Devnet mirror token and its decimals |
+| `USDC_TEST_MINT` | Devnet test USDC |
+| `EDITORA_WALLET`, `TAXA_WALLET`, `CLIENTE_WALLET` | Public addresses of editor, fee and client wallets |
+| `COFRE_SECRET_KEY`, `CLIENTE_SECRET_KEY` | Deploy only. Keypair as a JSON byte array on one line. Take priority over the files |
+| `DATABASE_URL` | Reserved for the database work. Not used by the demo yet |
+
+`pnpm devnet:setup` is idempotent. If the airdrop is refused (rate limit), get devnet SOL from <https://faucet.solana.com> and run it again. Copy the public addresses it prints into `.env.local`.
+
+Checks:
+
+```bash
+pnpm test    # unit tests, no network
+pnpm lint
+pnpm build
+```
+
+**Deploying:** set these server-side only: `COFRE_SECRET_KEY`, `CLIENTE_SECRET_KEY`, `COINGECKO_PLAN`, `COINGECKO_API_KEY`, `SOLANA_RPC_URL`, the wallet and mint variables above, and `NEXT_PUBLIC_SITE_URL` (public site URL). Never commit keys, `.env*` files or `wallets/`.
+
+## Demo walkthrough for judges
+
+1. **Landing** (`/`): the Rat King and a five-step timeline. The technical detail lives in `/how-it-works`.
+2. **App home** (`/home`): your jobs.
+3. **Open a job** (`/jobs`, then a job). The plan shows three cuts and one price each.
+4. **Accept the scope.**
+5. **Deposit.** The risk meter shows the price proof (CoinGecko price, pool liquidity, volatility margin, Jupiter deviation). Confirm and wait for Solana. The vault holds the deposit.
+6. **Deliver a preview**, then **approve** it. The approval Memo goes on-chain.
+7. **Release payment.** The editor gets $294.00 USDC, the fee is $6.00.
+8. **Receipt** (`/jobs/<id>/receipt`): Explorer links for deposit, approval and release, plus **Recompute** to rebuild the approval hash in your browser.
+9. **The refused add-on.** Refuse the $70 add-on: it separates from the timeline and the original scope is unchanged.
+
+Finding the proof on Explorer: open any link from the receipt (`https://explorer.solana.com/tx/<signature>?cluster=devnet`). Memos are shown under the transaction's instructions: `timeinline:deposit:...`, `escopo:v1:<sha256>` and `timeinline:release:...`. Always keep `cluster=devnet` in the URL.
+
+## Repo map
+
+```
+app/            Next.js routes: landing, (app) screens, how-it-works, /design, /contrato
+app/api/price   CoinGecko + Jupiter price proof (mainnet, read only)
+app/api/devnet  deposit, approval, release (devnet)
+lib/            price, margin, contract, devnet, approval, proposal, job
+components/ui   shared UI (design system, see /design)
+scripts/        devnet-setup.mts
+docs/           design system, brand voice (Portuguese, internal)
+```
+
+Tests (`pnpm test`): `lib/proposal`, `lib/job`, `lib/margin`, `lib/price`, `lib/devnet`, `lib/approval`. Each runs with `tsx`, offline.
+
+Stack: Next.js, React, Tailwind, GSAP, `@solana/web3.js`, `@solana/spl-token`.
