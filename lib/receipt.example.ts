@@ -4,7 +4,7 @@
  */
 import { feeCents } from "./contract";
 import { exampleJobView } from "./contract.example";
-import { contractedCents, type JobState } from "./job.example";
+import { chainJobId, contractedCents, type JobState } from "./job.example";
 
 const proof = exampleJobView.stages[0].priceProof!;
 
@@ -19,7 +19,10 @@ export interface ReceiptData {
   feeCents: number;
   symbol: string;
   leftoverUnits: string;
-  leftoverUsdCents: number;
+  /** `null` = sem preço na liberação, então a parte em US$ some. */
+  leftoverUsdCents: number | null;
+  /** true = números da cadeia (não do exemplo). */
+  onchain: boolean;
   depositUnits: string;
   priceUsd: string;
   priceAt: string;
@@ -44,6 +47,7 @@ export function fmtUnits(units: bigint, decimals: number): string {
 }
 
 export function buildReceipt(s: JobState, title: string, client: string, editor: string): ReceiptData {
+  const c = s.chain;
   const real = !!(s.sigs?.deposit && s.sigs?.release);
   const total = contractedCents(s);
   const fee = feeCents(total);
@@ -51,22 +55,26 @@ export function buildReceipt(s: JobState, title: string, client: string, editor:
   const price = BigInt(Math.round(Number(proof.priceUsd) * 1e9)); // preço em 1e-9 US$, basta para o exemplo
   const need = (BigInt(total) * 10n ** dec * 1_000_000_000n + 100n * price - 1n) / (100n * price); // unidades pelo valor contratado, arredondado para cima
   const left = BigInt(proof.depositUnits) > need ? BigInt(proof.depositUnits) - need : 0n;
+  const cdec = BigInt(c?.decimals ?? 0);
+  const refund = BigInt(c?.refundUnits ?? 0);
+  const rp = c?.releasePriceUsd ? BigInt(Math.round(Number(c.releasePriceUsd) * 1e12)) : 0n;
   return {
     jobId: s.jobId,
     title,
     client,
     editor,
-    editorWallet: exampleJobView.job.editorWallet,
+    editorWallet: c?.editorWallet ?? exampleJobView.job.editorWallet,
     contractedCents: total,
     editorCents: total - fee,
     feeCents: fee,
-    symbol: proof.symbol,
-    leftoverUnits: fmtUnits(left, proof.decimals),
-    leftoverUsdCents: Number((left * price * 100n) / (10n ** dec * 1_000_000_000n)),
-    depositUnits: fmtUnits(BigInt(proof.depositUnits), proof.decimals),
-    priceUsd: proof.priceUsd,
-    priceAt: proof.sourceAt,
-    memo: real ? `timeinline:release:${s.jobId}:s1` : "0".repeat(8) + "5a3c1e9b7d24f60812ac4be7d90135f6c8a2e47b19d03f5a6c7e8b21",
+    symbol: c?.symbol ?? proof.symbol,
+    leftoverUnits: c ? fmtUnits(refund, c.decimals) : fmtUnits(left, proof.decimals),
+    leftoverUsdCents: c ? (rp ? Number((refund * rp * 100n) / (10n ** cdec * 10n ** 12n)) : null) : Number((left * price * 100n) / (10n ** dec * 1_000_000_000n)),
+    onchain: !!c,
+    depositUnits: c ? fmtUnits(BigInt(c.depositUnits), c.decimals) : fmtUnits(BigInt(proof.depositUnits), proof.decimals),
+    priceUsd: c?.priceUsd ?? proof.priceUsd,
+    priceAt: c?.priceAt ?? proof.sourceAt,
+    memo: real ? `timeinline:release:${chainJobId(s)}:s1` : "0".repeat(8) + "5a3c1e9b7d24f60812ac4be7d90135f6c8a2e47b19d03f5a6c7e8b21",
     real,
     approval: s.approval,
     sigs: {

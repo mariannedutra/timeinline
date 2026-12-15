@@ -11,8 +11,8 @@ if (!/devnet/.test(RPC)) throw new Error(`Recusado: RPC não é devnet (${RPC})`
 const DIR = "wallets"; // no .gitignore: nunca entra no Git
 const STATE = `${DIR}/devnet.json`;
 const ESPELHO_DECIMALS = Number(process.env.ESPELHO_DECIMALS ?? 6); // use os decimais do token real (LT-01)
-const ESPELHO_CLIENTE = 1_000_000n; // tokens; cobre o depósito do exemplo (191.565)
-const USDC_COFRE = 10_000n; // USDC de teste para liberar pagamentos
+const ESPELHO_CLIENTE = 1_000_000_000n; // tokens; BONK precisa de dezenas de milhões
+const USDC_COFRE = 1_000_000n; // USDC de teste: cada rodada da demo gasta 300
 
 const conn = new Connection(RPC, "confirmed");
 mkdirSync(DIR, { recursive: true });

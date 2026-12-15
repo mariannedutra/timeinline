@@ -1,5 +1,5 @@
 import assert from "node:assert/strict";
-import { buildProof, depositUnits, plainDec, type ProofInputs } from "./price";
+import { buildProof, depositUnits, fetchProof, MINT_RE, plainDec, type ProofInputs } from "./price";
 
 const now = new Date("2026-12-13T12:00:00Z");
 // 31 fechamentos com σ pequena e estável (±1%)
@@ -30,4 +30,7 @@ assert.equal(buildProof(base, new Date(now.getTime() + 121_000)).light, "red"); 
 assert.equal(depositUnits(30000, "0.2771", "0.002", 6), "191565000000");
 assert.equal(depositUnits(30000, "0.2771", "2e-3", 6), "191565000000");
 assert.equal(plainDec("1.5e-5"), "0.000015");
-console.log("price: ok");
+// mint malformado nunca vira URL (falha antes da rede)
+assert.ok(MINT_RE.test("KMNo3nJsBXfcpJTVhZcXLW7RmTwTt4GVFE7suUBo9sS"));
+assert.ok(!MINT_RE.test("../../x") && !MINT_RE.test("0OIl" + "1".repeat(30)));
+assert.rejects(fetchProof({ stageId: "s1", totalCents: 30000, days: 3, mint: "../admin?x=1" }), { code: "bad_mint" }).then(() => console.log("price: ok"));
