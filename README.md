@@ -3,7 +3,7 @@
 **Crypto escrow for freelancers. Paid in USDC, guarded by the Rat King.**
 *Every rat has a long tail.*
 
-- Demo: `<demo URL>` (TODO: fill in before submission)
+- Demo: https://timeinline.ghosttp.dev
 - Video: `<video URL>` (TODO: fill in before submission)
 
 Built for the **Long Tail** hackathon (CoinGecko x Superteam), **Consumer Apps** track.
